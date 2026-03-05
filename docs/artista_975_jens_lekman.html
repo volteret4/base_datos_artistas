@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jens Lekman — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Jens Lekman</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">J</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Jens Lekman</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Sweden</strong></span><span class="meta-chip">est. <strong>1981</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>10</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">seen live</span><span class="tag">swedish</span><span class="tag">singer-songwriter</span><span class="tag">indie</span><span class="tag">indie pop</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/7tzI4rSFTHafjF18ZrNZWx" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://jenslekman.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Jens_Lekman" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/41aa2734-ec86-4197-a074-d44886e7da8d" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/317007" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Jens Lekman es un músico sueco nacido en la ciudad portuaria de Goteborg y bautizado como the swedish crooner por su voz y estilo musical, que si bien dentro del medio de los crooners se consideraría bastante alternativo, no por eso deja de apegarse a sus bases.</p><p>Su música puede describirse como pop barroco; mucho uso de cuerdas y samples. Sus letras tratan temas primordialmente románticos pero con un toque especial y a veces con letras un tanto bizarras, que recuerdan a las letras de Stephin Merrit de The Magnetic Fields o Stuart Murdoch de Belle and Sebastian.</p><p>Jens Lekman comenzó su carrera grabando sus canciones de forma artesanal en CD-R desde 2000 hasta 2003. Debido a que una de sus primeras canciones se llamó &quot;Rocky Dennis&#x27; farewell song to the blind girl&quot;, Lekman comenzó a ser llamado Rocky Dennis. La canción fue escrita desde el punto de vista de Rocky Dennis, el personaje principal de la película de 1985 Mask. En el año 2003 editó de forma independiente un EP titulado Maple Leaves en forma de vinilo 7&quot; el cual causó gran revuelo gracias principalmente a su infiltración en internet. Para cuando el mismo EP fue lanzado en CD por la disquera independiente sueca Service Records, Jens Lekman ya era un nombre conocido. Luego firmaría un contrato con Secretly Canadian Records para editar sus discos fuera de Suecia.</p><p>Su primer álbum &quot;When I said I wanted to be your dog&quot; fue lanzado en el año 2004 e incluyó algunos tracks de sus primeras grabaciones. Las canciones &quot;Maple leaves&quot; y &quot;Black cab&quot; son constantemente tocadas en las radios suecas. El disco llamó la atención de la escena alternativa tanto en Suecia como en el resto del mundo. La canción &quot;You are the light&quot; fue un hit instantáneo en las radios y comenzó a ser rotado en Nordic MTV y ZTV. En Suecia el álbum alcanzó el número 6 en los charts y fue nominado para tres Grammies suecos, tres P3 Guld y tres Manifest awards así como &quot;Album del año&quot; según Nöjesguiden.</p><p>En junio del 2005 lanzó una compilación de sus tres EP&#x27;s y algunos tracks extras bajo el título &quot;Oh you&#x27;re so silent, Jens&quot;.</p><p>Su último álbum fue lanzado en septiembre de 2007 en Suecia y en octubre en el resto del mundo. El primer single del disco fue &quot;Friday night at the drive-in bingo&quot;</p><p>Discografía:</p><p>When I Said I Wanted to Be Your Dog.</p><p>Oh You&#x27;re So Silent, Jens.</p><p>Night Falls Over Kortedala.</p><p>www.jenslekman.com . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>1/109 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_344272','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Accelerator 2004</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344246','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">I Killed A Party Again</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344242','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Julie EP</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344244','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Maple Leaves</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344243','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Rocky Dennis In Heaven</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344306','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Spunk Under The Sea</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344247','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">When I Said I Wanted To Be Your Dog</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344245','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">You Are The Light</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344307','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">[We Deliver The Goods]</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344308','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">åtömström</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344273','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Comes With A Smile Volume 13 (Every Minute A Mystery)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344249','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Oh You&#x27;re So Silent Jens</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344313','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Play Station (#22&#x27;05)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344311','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Rallye Cloak 2 &quot;The Swim Sweet Swedish&quot; Compilation</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344310','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Risky Dazzle - A Service Party Shuffle</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344312','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Secretly Canadian / Jagjaguwar</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344309','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Soundvenue Sampler #02 Summer 2005</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344248','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">The Opposite Of Hallelujah</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344251','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">USA October 2005</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344314','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Vice CD/DVD #1 Presented By Puma - Volume 12 Number 1</div><div class="disco-sub">CD, Comp + DVD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344250','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">You Deserve Someone Better Than A Bum Like Me</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344275','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Arts &amp; Crafts Sampler Vol. 3</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344315','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Foggy Fairytales - Volume II</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344281','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Here Comes The Rain EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344278','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">In Colour</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344277','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">New Buffalo EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344274','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">New Noises Vol. 75</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344279','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">On The Radio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344319','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Road Dog Rock</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344318','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Rolling Stone 36 (January 2006)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344280','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Svensk Indie 1988-2006 (En Kärleks Historia)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344276','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">The Last Beautiful Day</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344317','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Wide Awake 2 (It’s All About Songs)</div><div class="disco-sub">CD, Comp + CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344316','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Wishbone - Inradio 3.6 March // April *2006 Sampler</div><div class="disco-sub">CD, Comp, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344289','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">A Number Of Small Things - A Collection Of Morr Music Singles From 2001-2007</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344327','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">A Taste Of 2007&#x27;s End Of The Road Festival</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344291','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Adult Baby</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344292','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Four Songs By Arthur Russell</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344254','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Friday Night At The Drive-In Bingo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344288','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">GAFFA Klub CD #16</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344329','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Juice</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344290','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Kajak</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344252','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Kalendervägen 113.D</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344287','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Kingdom Came</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344326','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Motion Heat Noise And Waste - Secretly Canadian + Jagjaguwar Sampler</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344320','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Music For Hairy Scary Monsters</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344321','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Music Mania Winter Sampler Volume 11</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344284','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Musikexpress 131 - Sounds Now!</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344285','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">New Noises Vol. 86</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344253','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Night Falls Over Kortedala</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344256','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Night Falls Over Kortedala</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344286','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Något Dåligt Nytt Har Hänt</div><div class="disco-sub">CD, MiniAlbum</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344323','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Rallye Label Compilation 2007</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344282','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">SC100</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344324','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Secretly Canadian + Jagjaguwar Sampler</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344255','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Sipping On The Sweet Nectar</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344328','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Sonically Speaking Vol 35: Juni 2007</div><div class="disco-sub">CD, Comp, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344325','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Sonically Speaking Vol 36: September 2007</div><div class="disco-sub">CD, Comp, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344322','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Paste Magazine CD Sampler Dec 07 / Jan 08 Issue 38</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344283','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">¬ 75</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344333','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Afrika Är Inte Ett Land</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344334','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Las Mejores Canciones Del 2007</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344350','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Luger 2008</div><div class="disco-sub">CD, Comp, Promo, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344331','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Momentos 2007 Volumen II Canciones Internacionales</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344332','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Secretly Canadian Compilation</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344293','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Set Sail Tomorrow</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344257','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Sipping On The Sweet Nectar - The Epic Remixes By Ultracity &amp; Bogdan Irkük a.k.a. Bulgari</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344330','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Thank You For The Music</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344335','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Wild Combination - A Portrait Of Arthur Russell</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344337','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Café Mambo Ibiza 09 - Celebrating 15 Years</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344338','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Mi Mix</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344336','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Score! 20 Years Of Merge Records: The Covers!</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344271','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Show</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344294','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Whip It - Music From The Motion Picture</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344297','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Heart That&#x27;s Pounding</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344295','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Love And Its Opposite</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344296','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Mena</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344270','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Night Light</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344339','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Sonically Speaking Vol 53: Juni 2010</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344340','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Sunset And Sunrise 10 (An Eclectic Soundtrack By Alexandros Christopoulos)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344258','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The End Of The World Is Bigger Than Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344259','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">An Argument With Myself EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344300','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Best Of Gloucester County</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344298','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Ready For The Sunshine - Indie Artists For The Smile Train</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344299','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">This Silence Kills</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344260','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Become Someone Else´s</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344261','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Erica America</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344343','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Heaven Scent - Spunk Sampler 2012</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344262','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">I Know What Love Isn&#x27;t</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344263','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">I Know What Love Isn&#x27;t</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344341','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Momentos 2011. Canciones Internacionales Vol. I</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344342','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Sound Of Winter (8 Coole Songs Für Einen Gemütlichen Winter)</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344344','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Momentos 2012 - Canciones Internacionales Vol. II</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344301','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Your Flesh Against Mine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344302','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Det Ordnar Sig</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344345','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Hostess Sampler 2017 Mar - May</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_344265','1',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Life Will See You Now</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_344265"><div class="tl-header"><span class="tl-header-name">Life Will See You Now</span><span class="tl-header-info">Indie Pop · Secretly Canadian</span></div><div class="tl-song has-lyrics" data-song-id="87501"><span class="tl-num">1</span><span class="tl-title">To Know Your Mission</span><span class="tl-dur">4:56</span></div><div class="tl-song has-lyrics" data-song-id="87507"><span class="tl-num">2</span><span class="tl-title">Evening Prayer</span><span class="tl-dur">4:15</span></div><div class="tl-song has-lyrics" data-song-id="87506"><span class="tl-num">3</span><span class="tl-title">Hotwire the Ferris Wheel</span><span class="tl-dur">4:13</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">What&#x27;s That Perfume That You Wear?</span><span class="tl-dur">3:30</span></div><div class="tl-song has-lyrics" data-song-id="87503"><span class="tl-num">5</span><span class="tl-title">Our First Fight</span><span class="tl-dur">2:40</span></div><div class="tl-song has-lyrics" data-song-id="87509"><span class="tl-num">6</span><span class="tl-title">Wedding in Finistère</span><span class="tl-dur">3:24</span></div><div class="tl-song has-lyrics" data-song-id="87504"><span class="tl-num">7</span><span class="tl-title">How We Met, The Long Version</span><span class="tl-dur">4:16</span></div><div class="tl-song has-lyrics" data-song-id="87508"><span class="tl-num">8</span><span class="tl-title">How Can I Tell Him</span><span class="tl-dur">3:56</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Postcard #17</span><span class="tl-dur">4:21</span></div><div class="tl-song has-lyrics" data-song-id="87500"><span class="tl-num">10</span><span class="tl-title">Dandelion Seed</span><span class="tl-dur">5:36</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_344346','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Our First 100 Days</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344303','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Tune In! (15 Tracks Of The Best New Music)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344264','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Two Young Lovers</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344347','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Momentos Rockdelux. Canciones Internacionales. 2017 / Vol. 1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344266','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Correspondence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344348','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Lyrical</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344349','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Nice Try, Sunshine!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344304','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Road Trip</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344268','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Cherry Trees Are Still In Blossom</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344267','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Linden Trees Are Still In Blossom</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344305','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Rare Tracks Vol. 153 - Erben Des Sophisti-Pop</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_344269','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Songs For Other People&#x27;s Weddings</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>20</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/the-jazz-butcher-the-highest-in-the-land/" target="_blank" rel="noopener">The Jazz Butcher: The Highest in the Land Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  While he was making his final album as the Jazz Butcher, Pat Fish knew he was going to die. According to people close to him, he’d managed to outrace cancer, but decades of pint-hoisting good times were catching up with him. He passed away last October at age 6</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/rhye_home_album_review" target="_blank" rel="noopener">Rhye Starts His Pop Pivot on &#x27;Home&#x27; │ Exclaim!</a></div><div class=feed-snippet>Before   Rhye   emerged from a haze of identity-obscuring mystery, it seemed like that voice could have belonged to anyone. The project&#x27;s sensuous, mellifluous driving force, now long-known to be Canadian musician Michael Milosh, eschewed traditional markers of gender and identit</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/68509-jens-lekman-life-will-see-you-now.php" target="_blank" rel="noopener">AOTY Summary - Jens Lekman - Life Will See You Now (User: 75/Critic: 78)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 75/100 (based on 2017 ratings) Critic Score: 78/100 (based on 29 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>irishtimes.com</span></div><div class="feed-title"><a href="https://www.irishtimes.com/culture/music/jens-lekman-life-will-see-you-now-happy-sad-swede-goes-1980s-1.2971061" target="_blank" rel="noopener">Jens Lekman: Life Will See You Now – happy-sad Swede goes 1980s – The Irish Times</a></div><div class=feed-snippet>Life Will See You Now              Artist:     Jens Lekman  Genre:     Singer / Songwriter  Label:     Secretly Canadian  A musician who has always worn his lovelorn heart on his sleeve, Jens Lekman&#x27;s self-deprecating humour and happy-sad style has won him a multitude of adm</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/life-will-see-you-now/jens-lekman" target="_blank" rel="noopener">Metacritic Summary - Jens Lekman - Life Will See You Now (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 23 critic reviews Distribution: +22 ±23 -23</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>slantmagazine.com</span></div><div class="feed-title"><a href="https://www.slantmagazine.com/music/jens-lekman-life-will-see-you-now/" target="_blank" rel="noopener">Review: Jens Lekman, Life Will See You Now - Slant Magazine</a></div><div class=feed-snippet>Jens Lekman’s   Life Will See You Know   is propelled by an emphasis on tropical music and the Swedish musician’s sonorous croon and eclectic instrumentation. It once again finds Lekman employing striking sensory imagery in his acutely detailed recollections about friends and lov</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>theskinny.co.uk</span></div><div class="feed-title"><a href="https://www.theskinny.co.uk/music/reviews/albums/jens-lekman-life-will-see-you-now" target="_blank" rel="noopener">Jens Lekman - Life Will See You Now album review: The Skinny</a></div><div class=feed-snippet>Album title:              Life Will See You Now               Artist:              Jens Lekman               Label:              Secretly Canadian               Release date:              17 Feb                  If you’re familiar with the work of Swedish pop veteran Jens Lekman </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/jens-lekman-life-will-see-you-now/" target="_blank" rel="noopener">Jens Lekman - Life Will See You Now - Album review - Loud And Quiet</a></div><div class=feed-snippet>Conversation has been a staple of Jens Lekman’s work from the get-go. Most of the songs in his fifteen-year-deep career contain dialogue, and the one track on ‘Life Will See You Now’ without additional characters (‘Postcard #17’) sees him talk to himself when no-one is around. It</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>rollingstone.com</span></div><div class="feed-title"><a href="https://www.rollingstone.com/music/music-album-reviews/review-indie-singer-jens-lekman-spins-tales-on-life-will-see-you-now-195774/" target="_blank" rel="noopener">Review: Jens Lekman&#x27;s &#x27;Life Will See You Now&#x27;</a></div><div class=feed-snippet>Rolling Stone Review:  Rollingstone Logo        Click to expand the Mega Menu         Click to Expand Search Input               	Music    	Politics    	TV &amp; Movies    	Culture    	RS Recommends          	Got A Tip?     	Account     	Welcome    	Manage Account    	Manage Print Ac</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/19823/reviews/4150798" target="_blank" rel="noopener">Album Review: Jens Lekman - Life Will See You Now / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>Once it all seemed to come so easily for   Jens Lekman  . During the mid-Noughties, the Swedish baroque pop troubadour churned out a spate of perfectly-crafted singles, EPs and full-lengths, peaking with cult LP   Night Falls Over Kortedala  .     Lekman’s tunes of sample-heavy h</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2017/02/16/jens-lekman-life-will-see-now-secretly-canadian/" target="_blank" rel="noopener">Jens Lekman - Life Will See You Now (Secretly Canadian) - God Is In The TV</a></div><div class=feed-snippet>Jens Lekman   has had a tough time following his beautifully understated last album,   I Know What Love Isn’t  . When touring the record, he noticed his shows were half-full and felt people only wanted to hear his older material, so he became racked with self-doubt. Lekman attemp</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2017/feb/19/jens-lekman-life-will-see-you-now-review" target="_blank" rel="noopener">Jens Lekman: Life Will See You Now review – fresh lyrical vim | Pop and rock | The Guardian</a></div><div class=feed-snippet>T  his fourth album by   Gothenburg’s master of the indie story song song   finds him reinvigorated after 2012’s heartbroken   I Know What Love Isn’t  , kicked up the arse by drum machines. It’s also infused with fresh lyrical vim by the   Ghostwriting   project, in which he work</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/jens-lekman-gives-you-a-therapy-session-you-can-dance-to-on-life-will-see-y" target="_blank" rel="noopener">Jens Lekman gives you a therapy session you can dance to on Life Will See You Now | The Line of Best Fit</a></div><div class=feed-snippet>In it, you set yourself a time limit and just write whatever comes to mind without stopping until the time is up. What you usually end up with is usually riddled with errors and mostly nonsense, but there’s always something there to push you on.   When Jens Lekman was going throu</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/jens_lekman-life_will_see_you_now" target="_blank" rel="noopener">Jens Lekman │ Exclaim!</a></div><div class=feed-snippet>In 2015, Swedish troubadour Jens Lekman released 68 new cuts between his two songwriting experiment series&#x27;,   Postcards   and   Ghostwriting  . With that volume of output, it&#x27;s only natural that his quality control was a little less strict than usual. For his fourth official ful</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>themusic.com.au</span></div><div class="feed-title"><a href="https://themusic.com.au/reviews/jens-lekman-life-will-see-you-now-dylan-stewart/DegeAQADAgU/08-02-17" target="_blank" rel="noopener">Album Review: Jens Lekman - Life Will See You Now</a></div><div class=feed-snippet>More Jens Lekman     The Swedish crooner with a voice like a Cherry Ripe - smooth, sweet, but with a little bit of flavour that snuggles in behind your back tooth - is back with his fourth record.     Although it&#x27;s more upbeat in nature than some of his earlier work, Lekman&#x27;s gon</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/jens-lekman-life-will-see-you-now-review-both-great-and-grating-a3463731.html" target="_blank" rel="noopener">Jens Lekman - Life Will See You Now review: &#x27;both great and grating’ | London Evening Standard | The Standard</a></div><div class=feed-snippet>Anyone worried that Jens Lekman’s extended hiatus might have dulled his lyrical eccentricities need only listen to this album’s opening track to have those fears allayed.  “I write songs sometimes but they’re kind of bad; if this doesn’t work out I want to be a social worker, jus</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/22876-life-will-see-you-now/" target="_blank" rel="noopener">Jens Lekman: Life Will See You Now Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  “Postcard #17” is the penultimate track on Jens Lekman’s fourth album Life Will See You Now, and also its darkest. A morose Mingus-sampling piano ballad with handclaps and a disco backbeat, there’s no cute story to unfurl, no quirky character to imbue pearls of</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/jens-lekman-life-will-see-you-now/" target="_blank" rel="noopener">Jens Lekman - Life Will See You Now | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>There’s no other way to describe this than utterly life-affirming pop music.   Jens Lekman   doesn’t shy away from the dark stuff, but actively tackles it – with such deft grace and detail that you find much to celebrate in both the light and the shadow.     From opener &#x27;To Know </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2017/02/20/jens-lekman-life-will-see-now/" target="_blank" rel="noopener">Jens Lekman: Life Will See You Now - Spectrum Culture</a></div><div class=feed-snippet>“  The wind is like a string section  ,” are the last words Jens Lekman sings on   Life Will See You Now  . That seems to be how Lekman observes the entire world: every buzzing piece of electronics, the movements of nature, the couple laughing to each other on the sidewalk, each </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2017/feb/09/jens-lekman-life-will-see-you-now-review-secretly-canadian" target="_blank" rel="noopener">Jens Lekman: Life Will See You Now review – mordant but joyous indiepop | Indie | The Guardian</a></div><div class=feed-snippet>I  t’s been more than four years since   the last Jens Lekman album  , years in which, by his own account, he struggled to make music that seemed worthwhile. His muse was rekindled in 2015, when he decided to write a song for each week, and it’s burning brightly on his fourth, br</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Sweden</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1981</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Camera Obscura,The Magnetic Fields,Allo Darlin&#x27;,Belle and Sebastian,Hello Saferi</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">seen live,swedish,singer-songwriter,indie,indie pop</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Jens Martin Lekman</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">1 tengo / 109 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">20</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">8</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/JensLekmanOfficial" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/JensLekman" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://jenslekman.bandcamp.com/music" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://soundcloud.com/jens-lekman" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/317007" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/Jens_Lekman" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Camera Obscura</div><div class="similar-item">The Magnetic Fields</div><div class="similar-item">Allo Darlin&#x27;</div><div class="similar-item">Belle and Sebastian</div><div class="similar-item">Hello Saferide</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Jens Lekman</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"87504": {"lyrics": "Nothing became something\r\nTurned itself inside out\r\nSubatomic particles became atoms, became stars, became galaxies\r\nThe earth's crust became solidified\r\nThe planets became perfectly aligned\r\nJupiter blinked with its little red eye\n\n\n\nOxygen replaced methane\n\nA party started in the ocean\n\nTrilobites and crustaceans\n\nA Cambrian explosion\n\n\n\nA conga line headed up on land\n\nOut of the water and into the frying pan\n\nA layer of iridium paved the way\n\nFor furry mammals with big, beautiful brains\n\n\n\nThe Congo River divided the chimpanzees\n\nThe peaceful bonobos from the ones like you and me\n\nAs soon we stood up, picked an apple from a tree\n\nSomeone pointed a finger, said, \"That apple belongs to me\"\n\n\n\nAnd people fought and loved and died\n\nAnd everywhere babies opened their eyes\n\nAnd had their hearts broken, laughed, and cried\n\nWatched the planets slowly collide\n\n\n\nAnd one day I asked if I could borrow your bass guitar\n\nNot that I needed one\n\nBut I didn't know where to start\n\n\n\nOne magic night in an empty backyard\n\nYou grabbed my arm and kissed me quick\n\nUnder a heaven full of stars\n\n\n\nAnd that's the story of how we met\n\nThe long version\n\nAnd you can call it fate or chance\n\nBut we made it happen\n\nWe made it happen, we made it happen", "source": "lyrics.ovh", "title": "How We Met, The Long Version", "album": "Life Will See You Now"}, "87500": {"lyrics": "Lisa, I came to think of us before\r\nAs I walked through our old town\r\nPreparing for a storm\r\nI bought water and candles like the prepper I've always been\r\nOh, Lisa, Lisa\n\nI always waited for the worst\n\nWhile you just smiled and dived in head first\n\n\n\nThere's a sadness in everything I never did\n\nAnd everything that I did do\n\nWhile not really being there\n\nNever stepped over the threshold with both shoes\n\nMade sure I never got close to anything that I could lose\n\n\n\nOh, Lisa, Lisa\n\nI couldn't really see\n\nHow I built a bomb shelter under every dream\n\n\n\nAnd how I slowly came to be a dandelion seed\n\nBlaming the wind for where it carried me\n\n\n\nThe storm's picking up\n\nBeen waiting long enough at this bus stop\n\nSo I turn around, make a beeline past domkyrkan\n\n\n\nDripping down Västra hamngatan\n\nDown to the harbor\n\nTo what's left of this old town\n\nI sit there and listen to the wind and how it's playing\n\nThrough the cranes over at Hisingen\n\nThe wind is like a\n\n\n\nThe wind is like a string section\n\nThe wind is like a string section\n\nThe wind is like a string section\n\nThe wind is like a string section", "source": "lyrics.ovh", "title": "Dandelion Seed", "album": "Life Will See You Now"}, "87501": {"lyrics": "A Mormon missionary walks through Vasa lane\r\nThrough a clear-as-crystal Gothenburg morning\r\nRemoving his suit jacket, loosening his tie\r\nWiping the sweat from his neck and the sleep from his eyes\r\nIt's 1997, the last morning of August\n\nAt the corner of 7-Eleven he hears the broadcast\n\nAnother saint is lost, Lady Di's returned to stardust\n\nHe listens to the tragic news, followed by the Top 10 tunes\n\n\n\nAll, all\n\nWe have left\n\nAll, all\n\nWe have left\n\nAll, all\n\nWe have left\n\nAll, all\n\nWe have left\n\n\n\nWill Smith, Puff Daddy, Gala, Chumbawamba\n\nOn the other side of the street he passes Café Java\n\nWhere no listens to that crap\n\nOh, coffee and hair dyed raven black\n\nAll so sure of everything except one question\n\n\n\nWhat's our mission?\n\nWhat are we here for?\n\nWho are we serving?\n\nWhat can we do?\n\nWhat's our mission?\n\nWhat are we here for?\n\nWho are we serving?\n\nWhat can we do?\n\n\n\nHe bumps into a teenage boy leaning 'gainst the fence\n\nWho takes his headphones off and introduces himself as Jens\n\nRiffling through the Book of Mormon, says it's way too early in the morning\n\nInstead of talking about religion can we just talk about how it feels\n\n\n\nTo know your mission\n\nTo know what you're here for\n\nTo know who you're serving\n\nTo know what to do\n\nTo know your mission\n\nTo know what you're here for\n\nTo know who you're serving\n\nTo know what to do\n\n\n\nTo have a dream\n\nA GPS in your heart\n\nA path to follow\n\nThrough the dark\n\nWell, Jens says I write songs sometimes\n\nBut they're kinda bad\n\nSo if that doesn't work out\n\nI want to be a social worker just like my dad\n\nI just want to listen to people's stories\n\nHear what they have to say\n\nMy friends say, \"Just be a shrink then\"\n\n\"But I don't know. I don't think I'll have the grades.\"\n\nBut in a world of mouths\n\nI want to be an ear\n\nIf there's a purpose to all this\n\nThen that's why God put me here\n\n\n\nI know what I'm here for\n\nI know who I'm serving\n\nI'm serving you\n\nI'm serving you\n\n\n\nAll, all\n\nWe have left\n\nAll, all\n\nWe have left\n\nAll, all\n\nWe have left\n\nAll, all", "source": "lyrics.ovh", "title": "To Know Your Mission", "album": "Life Will See You Now"}, "87509": {"lyrics": "I was booked for a wedding on the coast of Finistère\r\nAfter the rehearsal I took a walk down to the harbor\r\nThey say, \"This is where the world ends\"\r\nOr maybe where it's beginning\r\nOut on the pier sat the bride on the rail smoking\r\nI wasn't sure if she wanted to talk\n\nBut she nodded and waved me in\n\nHer eyes were on the horizon\n\nI asked how she was feeling\n\n\n\nShe said, \"Like a five-year-old watching the ten-year-olds shoplifting\n\nTen-year-old watching the fifteen-year-olds French kissing\n\nFifteen-year-old watching the twenty-year-olds chain-smoking\n\nTwenty-year-old watching the thirty-year-olds vanishing\"\n\n\n\nIs this where the world ends?\n\nOr is it where it's beginning?\n\nYou open one door to find all the other doors closing\n\nI said, \"Marry and regret it\n\nDon't marry, regret it too\n\nWhether you marry or you don't\n\nEither way you'll wish you hadn't\"\n\n\n\nWe laughed and she dried a tear\n\nWe walked back to the town front\n\nAnd later that night I sang \"You Are the Light\"\n\nWe all danced and got drunk\n\n\n\nI felt like a five-year-old watching the ten-year-olds shoplifting\n\nTen-year-old watching the fifteen-year-olds French kissing\n\nFifteen-year-old watching the twenty-year-olds chain-smoking\n\nTwenty-year-old watching the thirty-year-olds vanishing\n\n\n\nOh, please, distract me\n\nFrom every life unlived\n\nEvery path I haven't taken\n\nThe heart's still a little kid\n\n\n\nA scared little five-year-old watching the ten-year-olds shoplifting\n\nTen-year-old watching the fifteen-year-olds French kissing\n\nFifteen-year-old watching the twenty-year-olds chain-smoking\n\nTwenty-year-old watching the thirty-year-olds\n\n\n\nFive-year-old watching the ten-year-olds shoplifting\n\nTen-year-old watching the fifteen-year-olds French kissing\n\nFifteen-year-old watching the twenty-year-olds chain-smoking\n\nTwenty-year-old watching the thirty-year-olds vanishing", "source": "lyrics.ovh", "title": "Wedding in Finistère", "album": "Life Will See You Now"}, "87508": {"lyrics": "It's the morning after\r\nAnd we're on a train zigzagging 'cross the countryside\r\nOn our way home from a party\r\nThat turned insane\r\nHe dozes off on my shoulder\n\nWakes up suddenly, apologizes\n\nLooks the other way\n\n\n\nSo tell me how\n\nTell me how I can tell him I love him\n\nSo tell me how\n\n\n\nThe neighbor came a-knocking\n\nSaid she'd call the cops\n\nHe said, \"I'll turn down the stereo\"\n\nPretended to adjust the volume knob\n\n\n\nHe's my best friend\n\nAnd we can talk about anything\n\nAs long it's about nothing\n\nAs long as it don't cut deeper than the skin\n\n\n\nTell me how\n\nTell me how I can tell him I love him\n\nSo tell me how\n\nTell me how I can tell him I love him, so\n\nTell me how\n\n\n\nI mean I guess he knows\n\nJust like I know when he says something funny and I laugh from my belly\n\nOr when Sandra left him and I held him when he cried\n\nFor a moment he left his guard down and so did I\n\n\n\nBut it's so deep within me, the way a man should be\n\nPassed on through generations of men before me\n\nA line drawn in the sand to keep us apart\n\nA rusty, old padlock hanging on our hearts\n\n\n\nSo tell me how\n\n\n\nWe part ways at the station\n\nHe's got his bike and he rides into the gap\n\n'Tween day and night\n\nBefore he's gone he shouts, \"Later, dude\"\n\nI think, \"Yeah\n\nI love you too\"", "source": "lyrics.ovh", "title": "How Can I Tell Him", "album": "Life Will See You Now"}, "87507": {"lyrics": "At Babak's school, there is a 3D printer\r\nAnd he prints out a model of the tumor\r\nThat was surgically removed from his back this winter\r\nIn its rugged gray plastic, it looks lunar\r\nHe puts the tumor in his breast pocket\r\nAs we head out for a beer\n\n\n\nIt's been a long, hard year\n\nFor a friend who's not sure if he's close enough\n\nTo be allowed to care or just be there\n\nTo include you in his evening prayer\n\n\n\nHow I prayed that I could stop the pain\n\nWhen the pain needed more than ibuprofen\n\nHow I prayed that I could take away your worries\n\nWhen they ran deeper than the West Pacific Ocean\n\nHe puts the tumor on our table\n\nSays, \"So, this is what caused all my fears\"\n\n\n\nIt's been a long, hard year\n\nFor a friend who's not sure if he's close enough\n\nTo be allowed to care or just be there\n\nTo include you in his evening prayer\n\n\n\nLast orders, the waitress slides\n\nDown from her bar stool\n\nLooks at the tumor, says, \"What is this?\"\n\n\"It looks kinda cool\"\n\n\n\nBabak's okay despite what he's been through\n\nBut he sees I'm made uneasy by the model he's done\n\nHe says, \"It's helped me a lot to have a friend like you\n\nWhen I saw you worry, I knew I had to be strong\"\n\nHe gives the tumor to the waitress\n\nSays, \"Give my friend here a beer\"\n\n\n\nIt's been a long, hard year\n\nI just wasn't sure if we were close enough\n\nBut I want you to know how much I cared\n\nThat you were in my evening prayer\n\n\n\nI want you to know that you were in my prayer\n\nI want you to know that you were in my prayer", "source": "lyrics.ovh", "title": "Evening Prayer", "album": "Life Will See You Now"}, "87506": {"lyrics": "There's a carnival in town\r\nWalking your dog past the old fairground\r\nFrom inside we hear screaming and laughter\r\nFrom roller coasters and merry-go-rounds\r\nLately you've been a wreck\n\nLife called, it wanted its dreams back\n\nI'm here if you want to chat\n\nOr just keep my mouth shut\n\nIf you prefer that\n\n\n\nThe lonely cry of a seagull (You say)\n\nI say, \"Let's do something illegal\n\nLet's get ourselves in trouble\n\nLet's just live a little\"\n\n\n\nSo when the moon rolled in over the buildings like bowling pins\n\nWe climbed over the wired fences\n\nYou dropped one of your contact lenses\n\nPast the point of slumbering seals\n\nUp the hill to the Ferris wheel\n\n\n\nHot-wire the Ferris wheel\n\nHot-wire the Ferris wheel\n\n\n\nFrom up here I can see all the way to the royal palace\n\nWhere did you develop those hot-wiring talents?\n\nI say, \"My brother was an electrician\n\nBut when he was younger he had other ambitions\"\n\n\n\nI say, \"If you're gonna write a song about this then please don't make it a sad song\"\n\nYou say, \"If you're gonna write a song about this then please don't make it a sad song\"\n\nI say, \"If you're gonna write a song about this then please don't make it a sad song\"\n\nI say, \"Okay, if I'm gonna write a song about this I promise I won't make it a sad song\"\n\nYou'll go like this: woo!\n\n\n\nHot-wire the Ferris wheel\n\nHot-wire the Ferris wheel\n\n\n\nHot-wire the Ferris wheel\n\nHot-wire the Ferris wheel\n\nHot-wire the Ferris wheel\n\nHot-wire the Ferris wheel\n\nHot-wire the Ferris wheel", "source": "lyrics.ovh", "title": "Hotwire the Ferris Wheel", "album": "Life Will See You Now"}, "87503": {"lyrics": "We just had our first fight\r\nUnresolved, we head back out into the night\r\nPutting my face back on as we drive\r\nNot a word is spoken, not a blink of an eye\r\nAnd in my head my thoughts go nuts\n\nMaybe I should have kept my mouth shut\n\nMaybe our love was hanging by a thread\n\nShouldn't have showed you how I really felt\n\n\n\nAt the restaurant with your friends (At the restaurant with your friends)\n\n(At the restaurant with your friends)\n\nAnother discussion about some TV show that never ends\n\nNo, I haven't seen Season Three\n\nGod, I wish that you would just look at me\n\n\n\nThen I feel your hand under the table\n\nAnd you smile the smile that only you smile\n\nI feel your hand under the table\n\nAnd you smile the smile that only you smile\n\n\n\nAnd you mouth out \"I love you\"\n\nThe way a parent spells out ice cream:\n\n\"I-L-O-V-E-Y-O-U,\" like there's kids in the room, woo hoo\n\n\"I-L-O-V-E-Y-O-U,\" like there's kids in the room, hoo hoo hoo hoo", "source": "lyrics.ovh", "title": "Our First Fight", "album": "Life Will See You Now"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

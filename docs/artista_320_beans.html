@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beans — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Beans</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">B</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Beans</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>1971</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>14</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">Hip-Hop</span><span class="tag">punk</span><span class="tag">streetpunk</span><span class="tag">hip hop</span><span class="tag">street punk</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/03dlT1wdnhRBavp2hsrmoY" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://beansiswack.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Beans_(MC)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/94232a04-13fb-40a1-a21a-303fb0643623" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/9970" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>There are at least 5 Beans:</p><p>1. New York MC &amp; producer Robert Stewart. Member of AntiPop Consortium.</p><p>2. Vancouver post-rock band, formed in 1995. Added a ‘The’ to the name by 2004. See The Beans.</p><p>3. Dutch steetpunk band formed in 1996.</p><p>4. Ska group from the 60s.</p><p>5. Garage-Psych band from Melbourne/Geelong, Australia. Formerly known as Baked Beans.</p><p>1. Beans is a rapper from White Plains, New York. He was a member of the underground hip hop group Antipop Consortium. He is a founder of the record label Adored And Exploited. With his distinctive, fast-flowing and poetic style, Beans amalgamates witty, thoughtful lyrics with his own productions of &quot;Chunky psychedelic electro-hop.&quot; According to the Pitchfork Media review for the album Thorns, &quot;The MC is simply good at what he&#x27;s good at, putting together bushy, crooked beats with rhymes that are both confessional and evasive.&quot;</p><p>Beans has released two LPs and one EP on AntiPop Consortium&#x27;s former label Warp Records since launching his solo career in 2003: Tomorrow Right Now, Now Soon Someday EP and Shock City Maverick. The third solo album Only was released on Thirsty Ear Recordings in 2005, followed by the fourth album Thorns on Adored And Exploited in 2007.</p><p>In 2011, Beans released the fifth solo album, End It All. on Anticon. It features productions by Four Tet, Sam Fogarino of Interpol, Clark, Tobacco, Fred Bigot, Nobody, Son Lux, Ade Firth, In Flagranti, and The Bumps.</p><p>Beans has collaborated with Vernon Reid of Living Colour, Kool AD, Ghislain Poirier, Arto Lindsay, Alec Empire, Funkstörung, Holy Fuck, Evil Nine, DJ Shadow among others.</p><p>3. Beans was formed in February 1996. They started out covering some songs (most of them by Operation Ivy) during rehearsals to hone their musical skills, which were then basically non-existent (Sander and Ronald had picked up the guitar just a few months earlier). After the first bassplayer left the band due to lack of motivation, Sander, Ronald and Bikkel went on to play together even without a bassplayer. After about 9 months of doing this and having taken the first steps towards writing their own songs, they were asked to play their first show in february 1997 at a party in a nearby town. Two weeks before this show, Blok joined the band on bassguitar. Blok was already a great guitarist and his bassplaying skills helped define the sound of the band in the early days. For this first show a bandname had to be put on the flyer, so in a hurry the band came up with the name BEANS and kind of got stuck with it as people started to recognise the name.</p><p>After about two years of playing shows they decided to record their first full length album &#x27;weapons of the weak&#x27; in 1999 (Since no other punkbands were active in the area at the time, a split record or something comparable was never really an option). They recorded it in two days. Their friends liked the album so much that they decided to send a copy of it to a large dutch metal/punk/hardcore magazine just to see what the reaction would be. Onno cromag (a reviewer for the magazine and something of a Hardcore/punk guru) reviewed the album. After hearing it he gave the band a phonecall, saying he was shocked about the high quality of the album. He had also called his friend Laurens, founder and owner of the Belgian hardcore/punk label I-Scream Records and played some songs over the telephone. Laurens offered them a deal to release two full length BEANS albums. They recorded the second album &#x27;C&#x27;mon, Get it on!!!&#x27; in february 2000, a year after &#x27;Weapons of the weak&#x27;. Again 16 songs, again with Menno Bakker. After this release things started to take off and they went on to play more and more shows, some of them with major bands like Dropkick Murphys, U.S. Bombs Oxymoron and Bombshell Rocks among others. In the spring of 2001 their friends from Antidote asked them to go on a european tour with them, which, of course, they did.</p><p>Their third CD &#x27;SO IT GOES&#x27; was recorded at the end of september 2001, again b…</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/113 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_218064','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">A Head Nadda&#x27;s Journey To Adidi Skizm</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218113','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">I Magici Anni &#x27;60 • &#x27;70 • &#x27;80 Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218066','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Mistaken Identity</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218065','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Mistaken Identity Advanced Sampler</div><div class="disco-sub">CD, Advance, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218068','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">3ree (A Means To Be)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218067','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Easy Listening 4 Armageddon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218070','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">DJ-Kicks:</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218069','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Orators Of Advanced Thought</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218072','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Rise</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218071','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Curse Of The Golden Vampire</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218076','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Prize</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218077','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Project Logic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218073','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Promo Only Rhythm Club: January 99</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218074','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Refuge - A Benefit For The People of Kosova</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218078','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Isolationist</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218075','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">You&#x27;ve Got The Fucking Power</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218079','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">#01 SPEX-CD</div><div class="disco-sub">CD, Enh, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218081','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Deltron 3030</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218115','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Gun Hill Road</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218114','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">I Gruppi Italiani</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218037','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Nude Paper / Star Killer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218080','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">The Art Of War: Who Dares Wins</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218054','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Tragic Epilogue</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218082','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">What Am I?</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218086','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Major Flavours</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218116','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">No Watches. No Maps</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218084','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Points Of Order</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218055','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Shopping Carts Crashing</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218085','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">The Brotherhood Of The Bomb</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218056','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">The Ends Against The Middle</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218083','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Viceversa. CD</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218057','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Arrhythmia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218090','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Deadly Wiz Da Disko</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218091','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Ghostlawns</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218088','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Klan Nr 23</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218089','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Lie Low</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218087','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Orgasmic Le Toxicologue Est Secrètement Amoureux De Vous</div><div class="disco-sub">CD, Comp, Mixed, Mixtape</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218092','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Understanding</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218118','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Advanced Listening Opportunity</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218123','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Diminishing Returns Party Pak</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218122','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Groove Sampler #01</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218120','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Incite 09</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218058','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Juice CD Vol.28</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218059','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Juice CD Vol.31</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218038','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Now Soon Someday</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218121','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Sonically Speaking Vol 10: Februari 2003</div><div class="disco-sub">CD, Comp,  Ca</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218039','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Tomorrow Right Now</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218119','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Trax Hors Série #6 : Warp</div><div class="disco-sub">CD, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218051','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Walk The Line</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218117','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Warp WIFOF2003 Mix</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218052','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Books</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218094','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Cold As Hell</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218040','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Down By Law</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218130','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Incite 22</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218126','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Listen To Chill 01</div><div class="disco-sub">CD, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218124','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Margin</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218129','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Sbum 02</div><div class="disco-sub">CD, Comp, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218041','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Shock City Maverick</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218127','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Sonar 04 - British Label Sampler</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218095','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Spacesettings</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218132','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Sónar 2004</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218125','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Trax #79</div><div class="disco-sub">CD, Enh, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218128','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Unheard And Un-Released From The Urban Outfitters Playlist, Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218093','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Version Born</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218131','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">WarpVision:  The Videos 1989 - 2004</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218097','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Additional Productions Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218096','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Breakbeat Science Exercise 5</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218100','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Breakupdown</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218061','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Future Sound Of Hip Hop</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218101','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">I Am Metal</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218134','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">January 2005 Part 5</div><div class="disco-sub">CD, Comp, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218133','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Live @ Nasa Labs</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218099','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Rap Cats</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218135','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Super Hits &#x27;60 &#x27;70 &#x27;80</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218098','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Surrounded By Silence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218060','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Thrill Of Colette</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218062','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Toxic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218138','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">20 Etnies [Twenty Years]</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218103','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Dub Selector 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218105','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Frankie Splits</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218043','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">I Am Metal (Martyn&#x27;s 3024 Robot Mix) / Heroine (Dinky Link)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218137','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Incite 42</div><div class="disco-sub">CD, Album, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218042','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Only</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218102','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Real To Reel</div><div class="disco-sub">CD, Enh</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218139','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Slam Jam &amp; Spoken Word</div><div class="disco-sub">CD, Comp, Enh, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218136','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Thirsty Ear Blue Series Sampler</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218104','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Two/Three</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218142','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">All Star Drum &amp; Bass</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218141','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">El-P Essentials</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218140','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Remixes Vol. II</div><div class="disco-sub">CD, Album, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218044','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Thorns</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218045','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Starkey Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218106','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">They Live!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218143','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Cool Guys Always Finish First</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218063','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Fluorescent Black</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218107','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">LA UTI</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218144','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Superclassifica 70/80</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218047','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">End It All</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218046','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Knives From Heaven</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218146','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Sampler Vol. 20</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218145','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Untitled</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218048','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Ups &amp; Downs VIP / I Am Metal (Compound One Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218108','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">The Halocline EPs</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218109','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Under The Sun</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218053','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Cosmic Flush</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218049','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Wolves of the World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218110','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Prefecture</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218050','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Someday This Will All Be Ash</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218111','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Let Me Out</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218148','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Best Of liveDEMO (2003-2006)</div><div class="disco-sub">CD, Comp, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218147','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Hvy.23.Sumosonic</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218149','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Primetime Blends Volume 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_218112','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">The Witches Of Bushwick</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>6</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/18812/reviews/4149012" target="_blank" rel="noopener">Album Review: Unknown Mortal Orchestra - Multi-Love / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>The Sixties is ingrained in Western lore as the golden decade of the twentieth century. Popular depictions focus on a new self-determinant youth, freed from the shackles of parental conservatism and angry with an outdated status quo. No other decade before or since has garnered t</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pastemagazine.com</span></div><div class="feed-title"><a href="https://www.pastemagazine.com/music/black-country-new-road/black-country-new-road-watch-their-past-detonate-on-the-stunning-gentle-forever-howlong" target="_blank" rel="noopener">Black Country, New Road, &#x27;Forever Howlong&#x27; Album Review</a></div><div class=feed-snippet>Listen to this article      Your browser does not support the audio element.   By the time Black Country, New Road released   Ants From Up There   in early 2022, they had built a mythology around themselves: art-school multi-instrumentalist wunderkinds, with songs as long and win</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/black-country-new-road-forever-howlong" target="_blank" rel="noopener">Black Country, New Road - Forever Howlong review • DIY Magazine</a></div><div class=feed-snippet>‘Forever Howlong’ is so distinct from   Black Country, New Road  ’s past albums that you’d be forgiven for thinking it was made by a different band altogether. If   ‘Live at Bush Hall’   (2023) was their tentative first step towards finding their footing after vocalist Isaac Wood</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2014/jan/30/young-fathers-dead-review" target="_blank" rel="noopener">Young Fathers: Dead – review | Pop and rock | The Guardian</a></div><div class=feed-snippet>A   few years back,   a listings magazine was required to come up with a snappy description   of Young Fathers. In the end it plumped for &quot;Liberian/Nigerian/Scottish psychedelic hip-hop electro boy band&quot;. You could argue that&#x27;s less a description than someone desperately flinging</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/902908-beans-zwaard.php" target="_blank" rel="noopener">AOTY Summary - Beans - ZWAARD (User: 71)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 71/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-05-26</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/four-tet-there-is-love-in-you-album-review/" target="_blank" rel="noopener">Four Tet — There Is Love In You | The Quietus</a></div><div class=feed-snippet>Published 1:14pm 2 February 2010           I mean, really – don’t you just hate marketeers? Granted, in these recessionary times recruitment consultants have become the estate agents of the early 21st century but marketeers are relentless, bloodless breed unto themselves. Where t</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1971</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Antipop Consortium,Wine Lips,Teen Mortgage,The Chats,Prefuse 73</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">Hip-Hop,punk,streetpunk,hip hop,street punk</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Robert Stewart</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 113 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">6</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">12</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/beansiswack/" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/mrballbeam" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://beansiswack.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://soundcloud.com/user-280161187/" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/9970" target="_blank" rel="noopener">Discogs</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Wine Lips</div><div class="similar-item">Antipop Consortium</div><div class="similar-item">Teen Mortgage</div><div class="similar-item">The Chats</div><div class="similar-item">Del Tha Funkee Homosapien</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Beans</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"76964": {"lyrics": "1 ContributorZWAARD 1 Lyrics[Chorus]\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\n\n[Verse 1]\nWhen I die bury my ashes when pressing up the vinyl of my latest release so I can die as I lived - creatively\nYou wasted yours and walked softly - then wonder why your wave never made a ripple\nBBuilt up hope for a lеt down, let off your slings and arrows flaming at my submarine- you no injury me - Ballbеam pull your card like Yu-Gi-Oh! - watch the tone of your voice  - lower your bass - you ain’t a 808 - hamster - stay in your place - still life -  hung over a fireplace stay in your place-\nSalute rank of your elder gracefully approaching his golden age\nStill scorch a scroll and bring  peril to the page while some of his peers careers have tongue kissed their graves - my every utterance is a wigshot and I’m still writing better than rappers half my age\nNone does how I do it, the Merrill Stubing of rap music\nWhile y’all trying to get put on with a GroupON and weak pixelated porn\nThe Mozart of Mars: none of these MCs is freezer burn free to match me beyond stars\n\n[Chorus]\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\n\n[Verse 2]\nSometimes I stay up late just to stall the prolonged inevitable of life's daily repetition until I reduce breath then expire upon my unforeseen when, the last gasp inevitable\nEverybody is G.O.D.: growing old and dying - and it's coming in increments - slowly - but it's coming - rappers are edible - fear is a vegetable - your despair my nectar- vector- on point -  the business end of a rapier - fashionably Doug E. Fresh so fresh wit my get fresh - bass felt like it stepped on your chest - geologist I rock igneous - in all the world - none to match me - none to rival this mastery - unfadeable\nI never made music that functioned - for weak general consumption - no substitute\nGum ain’t toothpaste - your breath is a conspiracy of stale biscuits for dogs and desperation - misplaced the faith you’ve mustered - summer is 2 flies fucking over your aunties potato salad and rappers is they nuisance maggots offsprings out of wedlock\nI heard you working on a project, you say its ominous but when we heard it, it’s pretty fluffy - a pearly white bunny - you a fluffer who spit up a mouthful of jizz -on how to be a rap dummy - dung of brains you rap dummies - get bowel purged, yo\n\n\n[Chorus]\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\n\n[Verse 3]\nThe way to stop the voices in my head is to chop yours off - torture is the stupidity of you as an MC - in stereo your idiot idioms and your need for approval flaunting treasury - shiny - such audacity - but can’t get past the memory of broken homes and absentee daddies - men who failed to raise themselves- the absolute worthlessness of you - seeks desperately to deploy- an attempt to feel exempt and above it all - invalid orally - you’re ordinary\nAlready a walking obituary on the backpage of a newspaper at the bottom of a bird cage, in the filthy corner of a hoarder cat lady\nWhose house smells like an overflowing litter box - the stench - of loneliness between her legs and bad life choices\nA heartender, her finger painting with dog poop - comedy is your calling  rappers - bad back sciatica-  see me only works one-way like a webcam -\nIt’s Rob Ski, the uncanny, off the edge a flat earther surfer - riding the wave of a severed carotid artery\nA Red Sea - depart from ME - the ugly, the ugly, and the ugly - quit rhyming, b - with that you miss me or death will be unjust, untimely\n\n[Outro]\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\n\nFlames\nFlames\nFlames\n\n\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames\nRappers got burned and learned the color of flames", "source": "Genius", "title": "ZWAARD 1", "album": "ZWAARD"}, "76965": {"lyrics": "1 ContributorZWAARD 14 LyricsClap, you basics, everything is offline\nHatchet redundancy, hostage to my loves - loyalty is an expensive gift - cheap people can’t afford that real - they're allergic- to the thunder in your footsteps - it's Heavy - Dwight Myers\nSuper fuck’em like Porn Depot - Ballbeam - the metal in the microwave - the fuel to fire- the people’s panic - hyper viper King Hiss - longhorn- you a wash but hate water\nYour vibe is shamblеs; shame got you shoe gazing - brains is jelly - mildеw - a dinner plate is your IQ\nBarry Manilow at the zoo - like a pop up shop for polyps - pointless like a skinny stripper- can’t tell the difference between the pole and you\nWhat’s the point of you? A skirmish - no surprise warning, no bodies - no Neosporin- all blood - everything is offline -  disclaimer- funky - before I started - I sharted-  that hole in my head is a highway - that Beans kid is so - ill- that when he walks by - instead of hi - they say - get well -musings musically mind meld- the box cutter breath - bespoke- Beast Throat-  no joke - no comedian - bashed in his cabeza\nLike mass shootings, it's normalized, how K through 5 are learning - how to hide - under a desk behind bulletproof backpacks - rather than learn - that some families have two dads\nThe Goodbye Man - get money Handsome - Hand Grenade Rob - laced the beats - it’s a blessing -  tip over your teapots - it’s teatime - when I tee off- why you let that\nBuilt up earwax - moisturize your moustache - mazel  tov to the wall - your ass is smashed glass - snorkeling in the trash, I’m nair to your ingrown toe hairs - BEWARE!!\nAviso, ominous like stranger danger van’s slow moving - circling like drains - around - kid's playgrounds - turbulent phenomenal - no other options optional - fold’em like tacos - liar, liar - your pants fire - consuming us - there’s no such beasts - as peace- for the everyday that you wake up - and pray to the God that you made up\nThat you’ll wake up the next day- and pray - that you don’t lose - like Max Von Sydow - did - playing chess - in his game with Death - prematurely the end comes - your still left to for-fill - your life’s path purpose - worthless - and everything is offline -  I come more correct then correct - stress test your system- happiness - tethered in orbit around a black hole-  blink then obliterated- inside these walls lies a secret  -only a ghost knows -  cause they’re stubborn and won’t leave - melted armor from traffic cones - paper mache giraffes - gifted  to the bereaved - blame the attack - on the wildcat - peeled your grape back - who split ya Kit-Kat - hell sent - pleasure in torment -  it’s early morning - outside your window - as you wake - the first thing that you see - is the sign that I’m holding up that I made up - it reads, ”I don’t care!”- I put it on a sticker - then slap it on your forehead- it says.\" I don’t care!!\"- later that night - glaring in clear view - carefully inscribed and laser-etched on the moon, a direct message to you -  it reads ” I don’t care “-  when mankind makes first contact - the treaty  - is an inscription addressed to you- in the voice of the Audio Two - it says\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t-\"\n\"I don’t care\"\n\"I don’t care\"\n\"I don’t-\"", "source": "Genius", "title": "ZWAARD 14", "album": "ZWAARD"}, "76971": {"lyrics": "1 ContributorZWAARD 7 LyricsFull throttle, no guardrail - the ox orbit unreal\nThe broken tooth in your brain - blast off - blast you outta ya bonnets Cut the sails out your 2nd wind - No wins - No wins\nAll my words got wins - left you to weep in the wind - snacking on MCs like sweets - caught diabetes -  bitter pill unsavory- you no happy - then self-delete - so somebody’s somebody can make you nobodies news on a tweet tweet-  sent you off on a one way trip to Harp Land\nThese kindergarten polluters - are smog factory repeats - dilapidated daffodils - no build -repeated kindergarten - couldn’t cut it - no scissor skills-\nDrowning in debt - underwater denying that you - out of your depth - save your breath - head shaped like a deflated silicon left titty Rappers is cliquey like little girls - braiding each other’s hair - giving each other bad dating advice - and trashy makeup tutorials - face is a platter of moldy foods - brain fog - synapses swimming in applesauce - under a hush - not to wake a baby - he had a crowd - quiet as clouds - you misguided missiles for rappers - no empathy - I’ve run dry of sympathy - Ballbeam - Tygr on Green -the afro-surrealist lyricist World of Hurt Sam -\nThe Arthouse Conan, on the mic stand\nWords turned your worlds to wasteland - sent you off on a one way trip to Harp Land -10 thousand -  thunderous typhoons - prose that prolonged grief disorder - every word resonates- abandoned like inhibitions - words anxious - off the rip - on the tip of the tongue and can’t wait to leave -every word resonates - lyrically- nasty like walking barefoot- in a port a potty -slipped on cat vomit- took a boo boo step - ankle snapped in half  - foot looked like a car turn signal- making a left - I'm your most -highly irregular - erasermaker -night’s black agent - magic science - exciting sounds - doused a marshmallow roasted burning skyscraper inferno with a garden hose\nThey had a sleepover - they caught sleeping  - sent you off on a one way to Harp Land - The Hilda af Klimt usurper unsung furnace gun -set myself on fire to warm up  - feed you your ears then take your temperature\nCut out your tongue as demon doctors rip your intestines out\nThen reinsert them in a different hole while you filling out insurance forms\nI’m all the World Wars at once - words are tremendous- stupendous- their capacity to astound is endless - moving the pen is an adventure - life makes no sense so they assign meaning to art - I felt no pressure from its constraints - nor its expectations sets me apart\nClean the litter out your mind - my facial expression scrunched up - looking at you like I smelled something bad - rappers is trash - they ain’t worth the Kohl’s cash -people who stay put ain't got no place to go - but y'all need to exit where you entered - they had a sleepover -they caught sleeping - connection error - lopsided valentine -demon bird with a human face -who cries demon blood - and slings a poorly mixed mixtape - with shitty song selections - dead flies on a windowsill rampant - lying completely still - in a hammock -  a deer with no eyes - no ideas- a scavenger hunt for skills that ends in tears\nBuilt my new world on top of your ashes\nBuilt my new world on top of your ashes\n\nWords turned your worlds to wasteland - on a one way trip to Harp Land\nWords turned your worlds to wasteland - on a one way trip to Harp Land\nWords turned your worlds to wasteland - on a one way trip to Harp Land\nOn a one way trip to Harp Land\n\nWords turned your worlds to wasteland - on a one way trip to Harp Land\nWords turned your worlds to wasteland - on a one way trip to Harp Land\nWords turned your worlds to wasteland - on a one way trip to Harp Land\nOn a one way trip to Harp Land\nOn a one way trip to Harp Land", "source": "Genius", "title": "ZWAARD 7", "album": "ZWAARD"}, "76966": {"lyrics": "1 ContributorZWAARD_OVER Lyrics[Verse 1: ?]\nY'all know how we give it up\nBreath in the circulatory system with all odds against [?]\n[?]\nStay walkin' the road less travelled on\n[?] patterns forecast [?]\n[?]\nWhile the game was in a coma, eyes glazed over\n[?]\nI send souls floating up\nTouch 'em and wake 'em up\nTen toes down to the clutch\n[?]\nSplitting the hemispheres of the medula with precision\n[?]\n\nShine like a crown with many gems\n[?] through a pen\nMe and my team for the win\nMe and my team for the win\n\n[Verse 2: Beans]\nI hear rappers on records and ask myself, \"why they hate me?\"\nThey act like I'm legally required to cry myself to sleep, a sailboat in a storm sinking, a relationship in shambles\nMy hope for y'all is unsatisfactory wish fulfillment\nA love in need of CPR - the throes of a fresh hell is listening to you lukewarms\nI hear a horde of yesterdays not worth the words, so hang and watch 'em grow purple\nCrushed paper cups, skeletons picked clean by predators - dinosaurs\nHere comes your comet to kill - I been collaring suckas with pet recovery cones to train 'em\nTo steer clear of a microphone\nYour lights at the end of the tunnel I turned off\nBlooper reel rappers some mistakes have no remedy\nTasmanian Tiger writer - it’s Handsome Hand Grenade Rob\nThe rap equivalent to Romulan ale\nI've been squirting lemon juice in your eyes, futile in the ear of brazen fire\nDon't Burn\nBarfing in your urns\n\n\n[Verse 3: ?]\n[?] marines and Black Panthers\nI grew up [?]\n[?] bannana peels and razor blade [?]\n[?]\nAstronaut campus, Malcolm X glasses\nHow many levels do I gotta juggle [?]\nFor me to be under a tunnel [?] in my pajamas\n[?]\n\nZWAARD_OVER, [?]\n[?]\n\nGridlock, strip poles, tobbaco, pneumonia\n[?]\nLiftoff, [?] and pitchforks that swarm ya\n[?]\n\nRepurposed and resurfaced I keep polished [?]\n[?]\nHere in Paris in the Eiffel with the baddest bitch on Earth\nZWAARD_OVER", "source": "Genius", "title": "ZWAARD_OVER", "album": "ZWAARD"}, "76975": {"lyrics": "1 ContributorZWAARD 10 Lyrics[Verse 1]\nOne Man Cerberus - David Berkowitz - fuck normal -I’m magic -invoker - cursed to do it first and further - in cursive - the cadence Cthulhu -callous - foreign like love - insurgent -  at your service - to singe superfluous - thunder speaks - no pity - for you put a - Baby on Board - bumper sticker on a Bent-ley- tacky MC’s - soft serve - defecate through your sunroof - can’t touch what I’m telling you- rendered toothless - stunner withered you to cinder extinguished - drift like debris - special needs MC’s - lost at sea  - end of story - blood-soaked blurs - is fly like over the corpse I peruse - mister turn lights off - I kill 2 win - let your end begin - no comparison - a BB gun to my Horowitzer - you hiccup - you’re a hologram - you uneventful - unsuspenseful - a mangled pencil -  a play - pretending to matter- you’re a dot to me - you’re Mercury’s  - stature in front of the Sun\nYou ain’t fly - wipers wipe you off a da windshield - for real - you food to ingest - a smudge to Windex - the sands of your story shift - flags suck - you wave the flag that says,”flags suck!!” - and If I lost an eye - I’d wear a monocle\n\n[Chorus]\nThe scrounge poured hot sauce on the sloth and slow minded\nThe scrounge poured hot sauce on the sloth and slow minded\n\n[Verse 2]\nAnd you’d still be Tarzan- swinging off my nostrils hair follicles - my snotty longhairs - I’m shark with it - blood shed like her undergarments - on beats - offbeat but in tune - tongue toss her salad like tongs - he ain’t fresh- he ain’t solid - he mesh - make him regret he enlist -he brand new out of breath -  bad Feng Shui - fabric frayed - like his words - fuddled - honk cause you hate yourself-  it’s - no wonder - that your bombast blundered - indeed - I am he- The Bigfoot in the Big City -  can’t touch what I’m telling you- this is art to outlast you - your failure to thrive - inscribed in scars - inked by pain - letters arranged - bad Feng Shui - fabric frayed - fun - like a hand grenade - can’t touch what I’m telling you- tactical text formation on a page - squadron strange - elated abrasive - by mister steel wool underwear - cotton is antiquated -  like all the clothes you like - that's overpriced - with your lyrics - they a alikes - cause you ain't rock'em right\n\n[Chorus]\nThe scrounge poured hot sauce on the sloth and slow minded\nThe scrounge poured hot sauce on the sloth and slow minded\n\n[Verse 3]\n2 lefts - he fumbled to think fast on his feet flamenco - it's the 32 storey rusty elevator cable - anoint the mic and jaws drop like Jay Leno - facts don't give a fuck to your feelings - Dr. Fauci infectious  - I’m cold wit it- your empire shriveled - I caught the sniffles - heavy is the Hole Puncher- you pulled a hernia  - I'm the Frank Wills to ya watergate - derailing like a metal detector failed expectations only to find - rusted cans - no buried treasure - benign - Dad beat Mom - I watched it - she wrote a book to heal - after his death - to deal with it - but that chapter in the book on her life - she omitted -\nThe audacity of you with an IQ of 2 - you broken blowholes - or get scold - yabba-dabba don’t do THAT- your day ticks away- iconoclast to take flight - like Joan Dorsey - on mics - I got it right and nailed it like-  the palms of Christ - every remark intended to wound - every answer to lacerate - you broken blowholes - on microphones - scorched like - Druella Jones\n\n[Chorus]\nThe scrounge poured hot sauce on the sloth and slow minded\nThe scrounge poured hot sauce on the sloth and slow minded\nThe scrounge poured hot sauce on the sloth and slow minded\nThe scrounge poured hot sauce on the sloth and slow minded\nThe scrounge poured hot sauce on the sloth and slow minded\nThe scrounge poured hot sauce on the sloth and slow minded\nThe scrounge poured hot sauce on the sloth and slow minded", "source": "Genius", "title": "ZWAARD 10", "album": "ZWAARD"}, "76974": {"lyrics": "1 ContributorZWAARD 2 Lyrics[Chorus]\nAnd the past is the life of a ghost that roams restless\nAnd the past is the life of a ghost that roams restless\nAnd the past is the life of a ghost that roams restless\nAnd the past is the life of a ghost that roams restless\n\n[Verse 1]\nIn the Summer of turning 50\nMy hairline is receding trying to escape and shake hands with my neck\nThat's when I knew I was about to be one of the flyest emcees on AARP\nBark on beats I bite back loudly, I’m not a people pleaser\nI won’t make music to make listening purposely harder or any easier\nWhat I am is both the pen and the sword, the disciple and the Lord\nAtomic breath  Rap-pit-ity Rap Rob untamed talented talky talk divine wrath incarnate\nOn phonics a Baryonyx -  Thriver -\nA do’er - full streaming’ Dr. King wasn’t dreaming; my dreams are images I manifest off mute\nThey rattled the world like big giant googly eye stickers on a phat ass twerking\nIn years past and days before today -\nI was first introduced to the comic that starred The Black Panther drawn by Jack Kirby\nSpending the night at my father’s girlfriend’s house -\nHer son shared his comic books we read - before we went to bed early  - so cheating once came easy to me- I’d tell my daughter’s mother I’d be right back- hop in the Chrysler from Brooklyn into the city to buy some ice cream - did dirt in-between -\nBy the time I got back, it’d be melted\nI’d drink the whole pint in front of the TV, when she\nKicked me out that house - I had nowhere to go -\nI almost moved into an SRO on 42nd. st., one hundred bucks a week\nA terrible predicament I put myself in - some had it more extreme - unlike me\nAbusing substances or copious amounts of alcohol to deal with atrocities they can't  unsee\nMCs unfuck the world and leave\nMCs unfuck the world and leave\nThat final notice from the debt collector ain’t a love letter - lights off!\nMicrosoft social engineering to dim the sun, to cool the planet from global warming sounds fun til it goes dumb\nBack then before child support held my passport\nHostage when touring was sexcapades, we had fun\nY’all inconsequential like names - a night of one and done - y’all better yield like a yellow light - lemonade mouth grill plaque built looking like a stick of butter gross\nTear their heads off and ate it like an apple while their mothers watched\nBlood taste like copper, a licked penny - feed them blood so they bloom\nThat boom bap is a bat to the back of your heads caught your lumps as the bat upside your heads cause your heads to bump - like a bass line\nThey listened then levitated\nWith ink, I inseminated a sentence and got a whole crowd pregnant\nApplause, erupts, they explode - like a balloon filled with meat or the bladder control of a frightened five year old\n\n\n[Chorus]\nAnd the past is the life of a ghost that roams restless\nAnd the past is the life of a ghost that roams restless\nAnd the past is the life of a ghost that roams restless\nAnd the past is the life of a ghost that roams restless\n\n[Verse 2]\nAs American as mass shootings\nYou a bus with no wheels going nowhere lyrically\nThank you kindly for a lifetime of laughter\nUnfriendly with yourself, self doubt is a prison you failed to escape from\nMiserable - but you’re stuck as yourself; you suck as yourself\nYou sad duck in a diaper dollar store dildo\nImpotent dick that handed in it’s resignation\nHe so full of shit hold your nose next to him close you can tell\nPotty mouth porcelain talking and walking words are turds flailing he ain’t shit  if he ain’t shit was an art form\nSo mercurial quick - in half a nano sec - his temper went from medium to x large, his temper bogus\nHis lady parts is a rat box - your ideas are offspring from a barren twat - too silly -as they sing to silly singalong stillborns\nRaise the roof off the roof - free falling aerial fail -\nHeld a feather in each hand flapping your arms no wings but flapping your arms like wings and your arms got tired\nGravity is your enemy - you just ain’t that fly\nAnd that’s word on Nick Fury’s good eye\nWords intermingled looking sexy on the page but not in love\nLecherous with limbs apart poking holes in every orifice dependent on the way it’s displayed - linked together displayed to display each display a new definition-  all another way to display - the anthem of your defeat - words are magic to inflict injury - laid to waste at the feet of weird wonderful me  Similar to VX, except more potent on a page to evaporate then absorbed through the touch\nThe door says push but you pull - rappers is so  gifted with the stupid - they overhyped on party vomit\nBut you loving it up\n\n\n[Chorus]\nAnd the past is the life of a ghost that roams restless\nAnd the past is the life of a ghost that roams restless\nAnd the past is the life of a ghost that roams restless", "source": "Genius", "title": "ZWAARD 2", "album": "ZWAARD"}, "76969": {"lyrics": "1 ContributorZWAARD 5 LyricsZ Z\nW W\nA A A A\nR R\nD D", "source": "Genius", "title": "ZWAARD 5", "album": "ZWAARD"}, "76967": {"lyrics": "1 ContributorZWAARD 4 Lyrics[Verse]\nDisgracer - roast a boast to burnt toast\nNowadays, most rap dudes sniff a line off clown pubes\nThey refuse reuse - your fate is lint\nWhile I’ll be top shit for eternity\nOrally - obviously bullshit free - spent most of my adult life on mics since 17\nExcel words; been doing that superb with growl and gusto - futurist -plant seeds for trees to grow - under shades that I'll never know\nMass panic - unsympathic to plight impaled by the auteur assailant\nOf your pronounced text impairment, you lost life's argument pagepuncher -punitive pen -got rid of men -\nA waste - hogging up oxygen - I’m Ballbeam - no vaccine -\nBend it back - heard it crack - likе code or old age - or the rеflection - from such an unfortunate face\nRapidity Rap Rob tires off the tarmac taking off\nNeon raptor - non-remedial - bars in bullion  your ERO\nEver Rocking On - forever that dude - all salutes - plunge a fork to fools\nCrews is food - snacks -   cashews - yum - eat’em up - yep\nThey  found you - hanged off the shower rod in your bathroom -a still life - dangling - back and forth - slow - a head nod at 72 BPM\nThe majority of your body permanently off-duty; choke the groove - he a garrote  - they bled red - the blood matched their socks\nYour bad thoughts wasn't as bad as you thought\nYours is a name to wipe my shoes on -  your fate is lint - nothing significant - insignificant -brunch - bite off ya head - it’s a bagel - upside your head with a ladle - embarrassed - quit your quips -fly shit deficit\nLoiters on a diseased dick similar to dog ticks\nY’all got left in the trash - the only way they exit out - there was a rip in the bag\nBum bath; you a wash - no bidet - render you monk in a monastery mute\nShine on his profile - his light low - too dim to see\nTried to raise the ISO on a camera to compensate\nFor the dim in his glow", "source": "Genius", "title": "ZWAARD 4", "album": "ZWAARD"}, "76973": {"lyrics": "1 ContributorZWAARD 3 Lyrics[Verse 1]\nDiamonds and Rust oxidized luxurious art crime rhymes and murder psalms always luminous stars laugh because you can’t touch orally opulent nullifier don’t sleep no somnolence passed out on the pavement with a slice of pizza for a pillow on this murderous - pen prolific Sam Little -\nLetters unleashed from the cage of golden era 88 nameplates\nMic like a blade - hand on the hilt - so know their place\n\n[Chorus]\nLetters unleashed from the cage of golden era 88 nameplatеs\nLetters unleashеd from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\n\n[Verse 2]\nWack rap no plunger prerequisite, they full of shit pointless as a cripple with feet failed to run from my ink -like ink on paper in rain\nDislodged hope - wrong to hope - hope is naive like gum could fix a leaky faucet dislodged fate - don’t test fate\nDead people party planner cadence coroner autopsy do not resuscitate - freeze up - molested by rats turned carcass to Grand Central- throw an alligator through the drive through window of a Wendy’s - appreciative of my mandible jabberjaw javelin magnificence - my ass is covered in lip prints - rhyming like I took a dog for a walk - scooped up the poop - saved - then hit you in the face wit it - now smear your face in it - so when you hear it - you screaming,” that’s my shit!!!! That’s my shit!!”  There, twice I said this! -\nMister oops outside ya lane avoid him so veer and steer clear he's unwavering\nYour life was a misery - until you heard I picked up the mic to MC\nThunderous - come off live in (steer -e- air - e -o) stereo like a stampede been that hype since you was high chair- collect tooth under the pillow paid from your pain -\nTongue out ya head a heist with a hacksaw then nailed it to the floor - no heat in their fajitas and it’s getting harder to tell the weak apart from their clothes, weak flows they all so - bitch macho - creatively never leaned into fear - fear is a failed trust fall - I only trust that y’all fall- this is weaponized fear -  the narrator of your nightmares - the dread of night is here - brain fog - mentally y’all is mayonnaise - confused view of you as you fail to engage - stumbling to voice your intent through a phrase - hand gestures we couldn’t guess- when words failed to convey\nThis must be the worst game of charades\n\n[Instrumental Break]\n\n\n[Chorus]\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\n\n[Verse 3]\nA hatchet part your hair the hard way - indented scar of a quarter moon to feed the meter\nStepping to me ain’t bravery - you must be brain free - another skull empty - MC - less exemplary - rappers ain’t playing dead just practicing- nuts and bolts screwdriver to skull\nListening to y’all is dull like you’ve already waited an hour and a half on a long line at the grocery store - collectively in a turtle pace - suffocating - sweaty walls - everything's sticky like sweaty balls\nHumid in the middle of summer oppressive - the air conditioner broke - armpits like burnt toast - it’s overcrowded  - crying- tantrum - toddlers screaming behind you - a test of endurance- its so fuckin exhaustive -\n\n[Chorus]\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\n\n[Verse 4]\nI'm The Big Cheese - Cheddar Daddy Rob Ski\nMoon wrecking brain stealers - moon of green cheese left quesy MCs like - Catholic Priest babysitting bad tickle boo boo debacle when no savior comes to call\nCall to the air - no one hears or miraculously appears from thin air - life of the broken hearted no one cares - famished- blood fed the quill - the bruiser beat brilliance instinctual - no doctor bill - but the kid stay ill\n\n\n[Chorus]\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates\nLetters unleashed from the cage of golden era 88 nameplates", "source": "Genius", "title": "ZWAARD 3", "album": "ZWAARD"}, "76972": {"lyrics": "1 ContributorZWAARD 6 Lyrics[Chorus]\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\n\n[Verse 1]\nY'all ain't touching me, I'm Captain Leprosy; a dangerous - to staggering  to get uphill lyricists - who need peddle assist -  into the sunset - pop a wheelie off a cliff -  beach volleyball -guillotine - no severed head sentimentality - sold ad space in your memories -camera ready - you salivate over prime trash bitches - looking like - salty wontons in thongs - their whoo-ha- sounds likе a waterlogged accordion singing opera offkеy loudly\nAs the evidence of your incompetence - they pussies stank - with the obnoxious scent - of burger sweat - her girl gash gooey with grease -  the leak from MCs - got’em losing liquid like Lake Mead - I’m low key - stir mischief like Loki- and kick a hole in your solar system - then nebula - nipple twist’em\nY'all ain't touching me, I'm Captain Leprosy razor wreath holiday halo intoxicating he’s a broken breathalyzer -mc with a bullet to head delivery- gravity pulled you to grave - he a wave - and recorded this underwater - that deity dent ya head flown - watch y'all eagerly corrode\nYour imaginations infertile - Ballbeam - I fertilize fear and lay seed to the bereaved\n\n[Chorus]\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\nY'all ain't touching me, I'm Captain Leprosy\n\n[Breakdown]\n\n[Verse 2]\nClose to ghost - abandoned the husk of a host - from the severed - femoral artery flow - spirit fled - respect the dead - of a hairdo that barely passed for a man - o ye of faith like broken pencil  - lost in 1 inch dwarf thoughts- full time delusional -  no love -  smash smiles like bugs-  slime balls in a sea of pus - giving crews the blues - E is for  Everybody - anybody - weak wit ya what what - yapping your jackal jaws - sour cream and onion -  in your face - I opened your bag of chips then dip\nThese toilet begs for mercy ashy knee MCs is not it  -Ballbeam, the - author and instigator of your lamp of life extinguished -  SAY LESS - breathless - ZWAARD is a double Windsor knot for they necks - for the cultural contaminated- for the wack abbreviated\nY’all ain't touching me, I'm Captain Leprosy - in a sloppy serenade - suck my Sinatra - throw it over airwaves- blast it out your tweet tweets- that barking at - Ballbeam is BLEAK - poison-toothed talon ripping butcher bacterium - warm life destroyer nova - all-exploding planet cremator - beast of judgement - the dark of everything - no power of dreams of Heaven in Hell - the gift of death I bring - with the enthusiasm of obtaining new things - rogue cadence - knife slice flesh -  turned your face into my fireplace - cozy - skin as a rug in my parlor - never delicate - been left - and all my life - I've been too intricate for the ill equipped - pruned you from the garden of the universe -  it's a gift - to share width - I just wanna spit", "source": "Genius", "title": "ZWAARD 6", "album": "ZWAARD"}, "76963": {"lyrics": "1 ContributorZWAARD 12 LyricsPunctuation of pugilist persistence - repeated blows to the head\nEyes rattled like dice - penance - freed of brain waves and words hurt - put you on the wrong side of the dirt\nChristmas ornament cobra cuddle these necks with a mic cord -  musically, -the musicality - been lyrically left you behind like your dads - had morons marooned for many moons - your mom’s failed - you a big ass nowhere - a destination why be there? - it’s evident and a clear distinction- from that self- deluded - 1 plus 1 equals 5 conviction -you're useta hearing - it's whiteout on a blank page rappers is bland -and wouldn’t know hot shit - if I pull down my pants - and hot shit - in the palm of they hands\nA heartless act without a heart from heartbreakers -you slack jawed - I'm never not killing it!!!! - the twist of the knife - turnt all up on your fraud squad - FOREVER- further than these past 50 Decembers - wipe your mouth - no toilet paper - talking shit -dung of brain - a 2 -minute walk from lame - before I pop the tops off a ya toupee\nMy patience is short staffed - the scourge poured hot sauce on the sloths and slow-minded - before I bring it to your front door like DoorDash - in an 80s vintage sleeveless Chams shirt, velcro Lotto's, and Jordache - with raps - I'm ALF - I eat cats - half ass cats eaten in half - MIDNIGHT MASS - breakout like shingles - with prose that prolonged grief\nUnprecedented peril prescribed malice -they need medication to love ya - soaked like cheap dollar store paper plates in a pool of your own plasma - yourself as an offering for ritual sacrifice for the likes- still couldn't get nice - you need to apologize, Sonny Jim - you just ain't cold enough for them corduroys - no frost all bite - weeping third eye mascara running - wrong move - took a boo boo step - over drum kicks kicked in the soft stuff -pillow fort fuckery - fear had your heart flutter like wings from a hummingbird -putting you to sleep for the long stay - your crew is dry vaginas -  THEY say your art is good but THEY got bad taste - razzle and dazzle y'all is disco ball dingleberries -weakend like toothpicks that buckle under the weight - trying to hold up a stack of plates - rap like you took a shit in your mouth from a bum - your head is odd-shaped like a giant thumb - on empty - your hat needs a new head - it's empty - clueless - brains is split pea soup spilled - your two cents buys you nothing, boys - WINDOW SHOPPING  YOUR WHOLE LIFE!!! - WINDOW SHOPPING YOUR WHOLE LIFE!!!  - an ill fit Miami Vice - speedboats and coke - but tides turned in my favor - exquisite since back when - no one was listening - that’s what it is - y’all the rap equiv-a-lent- of tainted lunch meat - for school kids -  trash juice elixir - you full grown and still your mama's milk areola nibblers - my mic ON and my act right OFF - peel banana brains back -spread the legs on these tracks - say grace - then scrape the plates -\n\n[Chorus]\nNeed somebody to love ya-  INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR\nNeed somebody to love ya - INVEST IN A MIRROR", "source": "Genius", "title": "ZWAARD 12", "album": "ZWAARD"}, "76970": {"lyrics": "1 ContributorZWAARD 11 LyricsI believe that art is the only form of activity in which man as man shows himself to be a true individual, and is capable of going beyond the animal state, because art is an outlet toward regions which are not ruled by time and space", "source": "Genius", "title": "ZWAARD 11", "album": "ZWAARD"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

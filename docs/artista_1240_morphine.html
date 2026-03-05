@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morphine — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Morphine</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">M</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Morphine</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>1990</strong></span><span class="meta-chip"><strong>5</strong> álbumes en colección</span><span class="meta-chip"><strong>61</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">jazz</span><span class="tag">alternative</span><span class="tag">rock</span><span class="tag">blues</span><span class="tag">indie</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/3QgSmABpItIdj908ek80n5" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://morphinerecords.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Morphine" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/42689657-cbec-4f66-a9ed-80f939ea23ed" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/256216" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Nunca un bajo, un saxo y una batería sonaron mejor. Un sonido brillante y original,  camaleónico entre el jazz y el rock. Mark Sandman (voz y bajo), Dana Colley (saxo) y Jerome Dupree (batería) sacaron su album debut en 1991, Good. Billy Conway fue el baterista en los siguientes discos.</p><p>Mark Sandman, cantante y lider del grupo muere en un escenario en Pallestrina, en las afueras de Roma en julio de 1999, a causa de un ataque al corazón. Se desplomó ante unos 5.000 espectadores, poco antes de la medianoche. Morphine era la segunda banda de la jornada rockera y estaba tocando su cuarto tema cuando Sandman cayó sobre el escenario. Lo que en un principio parecía parte de la actuación resultó ser un ataque cardíaco fatal. Sus compañeros de grupo, el saxofonista Dana Colley y el baterista Billy Conway, fueron quienes alertaron sobre el problema.Fue entonces que un médico que se encontraba entre los espectadores trepó al escenario, le practicó un masaje cardíaco y respiración boca a boca. Luego, Sandman fue trasladado en ambulancia hasta el hospital de la ciudad, ubicado a sólo 500 metros del lugar del concierto, pero cuando ingresó ya estaba muerto.La Policía, que al principio sospechó que su muerte estaba de algún modo relacionada con la gran cantidad de medicamentos que el músico tenía en la habitación del hotel, confirmó, sin embargo, que la causa de la muerte fue un colapso cardíaco, según consigna un cable de la agencia EFE.</p><p>Además de la ausencia de guitarras en su formación y de ese curioso bajo de dos cuerdas que tocaba Sandman, la voz cavernosa de su líder era otra de las particularidades de la banda. La voz y un regusto por los sonidos y letras oscuras, que fueron convirtiéndose en su marca registrada. Como también lo fueron la falta de divismo, el fácil acceso a sus integrantes durante las giras, y las giras mismas, con fechas en lugares pequeños de ciudades de todo el mundo o en festivales de verano de poca monta, como el de Pallestrina.La banda había empezado sus actuaciones a principios de esta década, tocando en fiestas y bares en los alrededores de Boston y Cambridge, donde habían cosechado un considerable volumen de admiradores. Mark Sandman había hablado sobre la particularidad y factibilidad de hacer rock sin guitarras. Decía entonces que fue una suerte para ellos haberse iniciado como banda en Boston: Es una ciudad muy experimental. Hay muchos clubes donde tocar. Todos están atentos a los sonidos nuevos. Pero -reconocía- cuando subíamos al escenario todos buscaban la guitarra. Y explicaba por qué elegían espacios pequeños para tocar: Preferimos los lugares chicos. Por otra parte, no somos famosos. Famosos son Michael Jackson y Madonna. Los estadios son para ellos. Lo nuestro es sonar mejor en vivo que en estudio; conocer países, personas.Decía Sandman, en perfecto castellano que había aprendido, contaba, en México y en Perú, donde se enamoró de una brasileña con la que vivió una temporada en Río de Janeiro: Mi apellido (literalmente, hombre de arena) es como los castillos que hacen los niños en las playas. Siento que vivo de imágenes que se construyen y destruyen en un solo día. Como la palabra morphine, tengo algo de ensueño.</p><p>&quot;Algún día habrá cura para el dolor,</p><p>ese va a ser el día en que abandonaré las drogas&quot; - Mark Sandman . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>4/191 en Discogs · 5 en colección</span></div><div class="disco-grid"><div class="disco-item owned " onclick="toggleTL('tl_387140','1',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Good</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_387140"><div class="tl-header"><span class="tl-header-name">Good</span><span class="tl-header-info">Alternative Rock · Yep Roc Records</span></div><div class="tl-song has-lyrics" data-song-id="73424"><span class="tl-num">1</span><span class="tl-title">Good</span><span class="tl-dur">2:34</span></div><div class="tl-song has-lyrics" data-song-id="73415"><span class="tl-num">2</span><span class="tl-title">The Saddest Song</span><span class="tl-dur">2:53</span></div><div class="tl-song has-lyrics" data-song-id="73427"><span class="tl-num">3</span><span class="tl-title">Claire</span><span class="tl-dur">3:08</span></div><div class="tl-song has-lyrics" data-song-id="73419"><span class="tl-num">4</span><span class="tl-title">Have a Lucky Day</span><span class="tl-dur">3:30</span></div><div class="tl-song has-lyrics" data-song-id="73421"><span class="tl-num">5</span><span class="tl-title">You Speak My Language</span><span class="tl-dur">3:26</span></div><div class="tl-song has-lyrics" data-song-id="73425"><span class="tl-num">6</span><span class="tl-title">You Look Like Rain</span><span class="tl-dur">3:40</span></div><div class="tl-song has-lyrics" data-song-id="73422"><span class="tl-num">7</span><span class="tl-title">Do Not Go Quietly Unto Your Grave</span><span class="tl-dur">3:19</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Lisa</span><span class="tl-dur">0:50</span></div><div class="tl-song has-lyrics" data-song-id="73426"><span class="tl-num">9</span><span class="tl-title">The Only One</span><span class="tl-dur">2:44</span></div><div class="tl-song has-lyrics" data-song-id="73416"><span class="tl-num">10</span><span class="tl-title">Test-Tube Baby/Shoot’m Down</span><span class="tl-dur">3:10</span></div><div class="tl-song has-lyrics" data-song-id="73423"><span class="tl-num">11</span><span class="tl-title">The Other Side</span><span class="tl-dur">3:53</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">I Know You, Part I</span><span class="tl-dur">2:17</span></div><div class="tl-song has-lyrics" data-song-id="73417"><span class="tl-num">13</span><span class="tl-title">I Know You, Part II</span><span class="tl-dur">2:46</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_387182','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">15èmes Rencontres Trans Musicales (Rennes 1-4 Déc 93)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387143','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Buena</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387141','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Cure For Pain</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387144','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Cure For Pain</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387185','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Expand-O CD Tune Up 41</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387186','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Exposed III - New Noise For The Nineties</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387183','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Indie-Gestion A.P. - A New Independent-Music Sampler</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387181','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">RCD Punk Plus Collection 14</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387184','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Request: A Selection Of The Best 1993</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387142','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Sexy Christmas Baby Mine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387199','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">2 Meter Sessies - Volume 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387172','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Audio CD</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387193','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Eleven Years And Counting: Spring &#x27;94 Collection</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387191','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Free CD! Celebrating Rip It Up Issue 200</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387187','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Love And Groove!  Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387197','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">May 1994 Soundcheck</div><div class="disco-sub">CD, Album, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387190','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Mountain Stage Sampler The Best Of Mountain Stage, Volumes 1-7</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387192','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Now That&#x27;s What I Call Big - Vol. 3</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387194','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Now That&#x27;s What I Call Big - Vol. 4</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387195','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Now That&#x27;s What I Call Big Vol. 5</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387196','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Now That&#x27;s What I Call Big Vol. 9</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387198','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">RPM Modern Rock - The Sampler</div><div class="disco-sub">CD, Comp, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387189','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Spin This V</div><div class="disco-sub">CD, Comp, Promo, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387324','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Super Sessions</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387200','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">The Best Of Mountain Stage Volume Seven</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387325','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">The Performers - New &amp; Rare Alternative Hits</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387188','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">The Rykodisc/Hannibal Fall &#x27;94 Collection</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387145','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Thursday</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387201','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Volume Nine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387213','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Alive in 95</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387206','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Audio CD</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387216','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Bianco Rock &amp; Verdone - Il Rock Nel Cinema di Carlo Verdone</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387204','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">CMJ New Music Monthly Volume 20 April 1995</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387203','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">CMJ Presents Certain Damage! - Volume 64</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387215','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Cd Difusion 005</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387211','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Collision 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387202','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">De Afrekening Volume 10</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387208','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Definitivt Beat Volume 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387205','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Encoreplus2bruit</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387225','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Get Shorty (Original MGM Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387220','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">HORDE Festival 1995</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387218','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">HitDisc 128B</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387148','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Honey White</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387146','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Mile High</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387224','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">National Lampoon&#x27;s Senior Trip</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387207','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Outstandingly Ignited (Lyrics By Ernest Noyes Brookings Volume Four)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387221','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Postcards From America (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387147','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Radar</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387222','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Sandbox (The Music Of Mark Sandman)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387223','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Sharks Patrol These Waters - The Best Of Volume Part 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387209','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Spin This Six</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387149','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Super Sex</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387210','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Sync Without Trace Volume One (One Stop)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387217','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">The Mountain New Music Sampler: An Audible Feast</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387212','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">The Rykodisc / Hannibal / Gramavision Fall &#x27;95 Mixer</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387219','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Things To Do In Denver When You&#x27;re Dead</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387214','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Underworld Magazine Presents: Medium Rare CD #3</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_387150','1',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Yes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_387150"><div class="tl-header"><span class="tl-header-name">Yes</span><span class="tl-header-info">Alternative Rock · Rykodisc</span></div><div class="tl-song has-lyrics" data-song-id="73383"><span class="tl-num">1</span><span class="tl-title">Honey White</span><span class="tl-dur">3:06</span></div><div class="tl-song has-lyrics" data-song-id="73391"><span class="tl-num">2</span><span class="tl-title">Scratch</span><span class="tl-dur">3:13</span></div><div class="tl-song has-lyrics" data-song-id="73381"><span class="tl-num">3</span><span class="tl-title">Radar</span><span class="tl-dur">3:28</span></div><div class="tl-song has-lyrics" data-song-id="73389"><span class="tl-num">4</span><span class="tl-title">Whisper</span><span class="tl-dur">3:28</span></div><div class="tl-song has-lyrics" data-song-id="73387"><span class="tl-num">5</span><span class="tl-title">Yes</span><span class="tl-dur">2:00</span></div><div class="tl-song has-lyrics" data-song-id="73388"><span class="tl-num">6</span><span class="tl-title">All Your Way</span><span class="tl-dur">3:04</span></div><div class="tl-song has-lyrics" data-song-id="73380"><span class="tl-num">7</span><span class="tl-title">Super Sex</span><span class="tl-dur">3:53</span></div><div class="tl-song has-lyrics" data-song-id="73382"><span class="tl-num">8</span><span class="tl-title">I Had My Chance</span><span class="tl-dur">3:05</span></div><div class="tl-song has-lyrics" data-song-id="73384"><span class="tl-num">9</span><span class="tl-title">The Jury</span><span class="tl-dur">2:07</span></div><div class="tl-song has-lyrics" data-song-id="73385"><span class="tl-num">10</span><span class="tl-title">Sharks</span><span class="tl-dur">2:22</span></div><div class="tl-song has-lyrics" data-song-id="73386"><span class="tl-num">11</span><span class="tl-title">Free Love</span><span class="tl-dur">4:14</span></div><div class="tl-song has-lyrics" data-song-id="73390"><span class="tl-num">12</span><span class="tl-title">Gone for Good</span><span class="tl-dur">2:52</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_387242','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">2 Days In The Valley (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387237','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Earplugs</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387243','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">East Side Story Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387226','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Il Suono Degli Anni Novanta</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387173','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">In Defense Of Animals (Volume 2)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_387152','1',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Like Swimming</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_387152"><div class="tl-header"><span class="tl-header-name">Like Swimming</span><span class="tl-header-info">Rock · DreamWorks Records</span></div><div class="tl-song has-lyrics" data-song-id="73397"><span class="tl-num">1</span><span class="tl-title">Lilah</span><span class="tl-dur">0:59</span></div><div class="tl-song has-lyrics" data-song-id="73396"><span class="tl-num">2</span><span class="tl-title">Potion</span><span class="tl-dur">2:00</span></div><div class="tl-song has-lyrics" data-song-id="73401"><span class="tl-num">3</span><span class="tl-title">I Know You, Part III</span><span class="tl-dur">3:31</span></div><div class="tl-song has-lyrics" data-song-id="73392"><span class="tl-num">4</span><span class="tl-title">Early to Bed</span><span class="tl-dur">2:57</span></div><div class="tl-song has-lyrics" data-song-id="73402"><span class="tl-num">5</span><span class="tl-title">Wishing Well</span><span class="tl-dur">3:32</span></div><div class="tl-song has-lyrics" data-song-id="73400"><span class="tl-num">6</span><span class="tl-title">Like Swimming</span><span class="tl-dur">4:00</span></div><div class="tl-song has-lyrics" data-song-id="73399"><span class="tl-num">7</span><span class="tl-title">Murder for the Money</span><span class="tl-dur">3:34</span></div><div class="tl-song has-lyrics" data-song-id="73398"><span class="tl-num">8</span><span class="tl-title">French Fries With Pepper</span><span class="tl-dur">2:53</span></div><div class="tl-song has-lyrics" data-song-id="73395"><span class="tl-num">9</span><span class="tl-title">Empty Box</span><span class="tl-dur">3:54</span></div><div class="tl-song has-lyrics" data-song-id="73393"><span class="tl-num">10</span><span class="tl-title">Eleven O’Clock</span><span class="tl-dur">3:19</span></div><div class="tl-song has-lyrics" data-song-id="73394"><span class="tl-num">11</span><span class="tl-title">Hanging on a Curtain</span><span class="tl-dur">3:48</span></div><div class="tl-song has-lyrics" data-song-id="73403"><span class="tl-num">12</span><span class="tl-title">Swing It Low</span><span class="tl-dur">3:16</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_387228','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Martini Lounge</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387151','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">MediaAmerica Radio Presents On Tour</div><div class="disco-sub">CD, Transcription</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387238','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Next @ Radio 014</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387245','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Pipeline! Live Boston Rock On WMBR</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387236','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Planeta Rock</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387240','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Polydor Bow Wow! Vol. 5</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387326','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Punk Collection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387235','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Repérages Couleur 3 Vol 8 1993</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387232','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Ryko 780</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387227','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Rykodisc 1996 Sampler</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387231','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Rykodisc Hannibal ESD Winter &#x27;96 Collection</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387170','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Safe And Sound: A Benefit In Response To The Brookline Clinic Violence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387229','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Spark Poster Gallery Special Volume 1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387230','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Spring Loaded</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387234','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The Independent Collection 1</div><div class="disco-sub">CD, Album, Comp, Enh</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387233','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The Ryko Disc</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387244','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Viva La Revolucion Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387241','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Volume 17 - Fifth Birthday Bumper Bonanza!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387246','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">WRAS 88.5FM Presents: Radio Oddyssey</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387239','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Wfuv New Music Sampler: Reflections</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387254','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Audio CD</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387256','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Audio CD</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387159','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">B-Sides And Otherwise</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387250','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">CMJ New Music Monthly Volume 45 May 1997</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387257','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Checklist File 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387247','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">De Afrekening Volume 13</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387252','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Don&#x27;t Pay To Play #1 (Md Promo 1997)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387158','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Early To Bed</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387160','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Eleven O&#x27;Clock</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387269','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">FMQB Progressions #27</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387276','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Freezone 4 : Dangerous Lullabies</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387268','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Hit Trax X234</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387272','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">HitDisc 191B</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387273','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">HitDisc 205B</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387157','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">I Know You (Pt. III)</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387260','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">KFOG CD Sampler 6</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387174','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Kerouac - Kicks Joy Darkness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387261','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Loaded</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387153','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Murder For The Money</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387253','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">New Rock - Sound Therapy</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387251','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">New Voices Vol. 9</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387154','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">One Fierce Beer Coaster / Like Swimming</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387155','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Potion</div><div class="disco-sub">CD, EP, Ltd, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387265','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Promo Only Modern Rock May 97</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387248','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Quart Festival Vol. 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387274','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Rampage! 10</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387249','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Rock Sound Volume 7</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387271','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Rocket.</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387266','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Rykodisc International Sampler</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387156','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Sampilation</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387259','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Snag This! Vol. 1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387263','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Sonic Winter A Rykodisc Sampler</div><div class="disco-sub">CD, Comp, Promo, Gre</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387270','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Sony Music Neuheiten November 1997</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387275','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Spawn (The Album)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387255','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">The H.O.R.D.E. Festival 1997</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387264','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Universal Music Radio Compilation #10 - July 1997</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387267','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Universal Music Radio Compilation #4 - March 1997</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387258','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Unvailed &#x27;97</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387262','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Yeah... It&#x27;s So Cool</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387278','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">206 Mix - Phat, Fast &amp; Phurious Feets...</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387285','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">A Rykodisc 15th Anniversary Sampler</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387286','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">MTV 120 Minutes Live</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387282','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Music From Still Breathing</div><div class="disco-sub">CD, Album, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387287','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Nikita (Music From The Television Series)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387279','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Phoenix (Soundtrack To The Motion Picture)</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387280','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Promo Verão</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387277','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Spawn: The Album 2nd</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387283','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Globe Film Co - Best Of - Vol 1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387281','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Very Bad Things (Motion Picture Soundtrack)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387284','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Wild Things (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387289','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">7 Selections From The MGM Motion Picture The Mod Squad</div><div class="disco-sub">CD, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387290','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Hearmuffs - Complimentary Music Sampler</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387291','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Music From The MGM Motion Picture The Mod Squad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_387161','1',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Night</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_387161"><div class="tl-header"><span class="tl-header-name">The Night</span><span class="tl-header-info">Rock · Rykodisc</span></div><div class="tl-song has-lyrics" data-song-id="73404"><span class="tl-num">1</span><span class="tl-title">The Night</span><span class="tl-dur">4:48</span></div><div class="tl-song has-lyrics" data-song-id="73410"><span class="tl-num">2</span><span class="tl-title">So Many Ways</span><span class="tl-dur">4:01</span></div><div class="tl-song has-lyrics" data-song-id="73413"><span class="tl-num">3</span><span class="tl-title">Souvenir</span><span class="tl-dur">4:40</span></div><div class="tl-song has-lyrics" data-song-id="73408"><span class="tl-num">4</span><span class="tl-title">Top Floor, Bottom Buzzer</span><span class="tl-dur">5:43</span></div><div class="tl-song has-lyrics" data-song-id="73406"><span class="tl-num">5</span><span class="tl-title">Like a Mirror</span><span class="tl-dur">5:26</span></div><div class="tl-song has-lyrics" data-song-id="73405"><span class="tl-num">6</span><span class="tl-title">A Good Woman Is Hard to Find</span><span class="tl-dur">4:14</span></div><div class="tl-song has-lyrics" data-song-id="73414"><span class="tl-num">7</span><span class="tl-title">Rope on Fire</span><span class="tl-dur">5:36</span></div><div class="tl-song has-lyrics" data-song-id="73411"><span class="tl-num">8</span><span class="tl-title">I’m Yours, You’re Mine</span><span class="tl-dur">3:46</span></div><div class="tl-song has-lyrics" data-song-id="73412"><span class="tl-num">9</span><span class="tl-title">The Way We Met</span><span class="tl-dur">2:59</span></div><div class="tl-song has-lyrics" data-song-id="73407"><span class="tl-num">10</span><span class="tl-title">Slow Numbers</span><span class="tl-dur">3:58</span></div><div class="tl-song has-lyrics" data-song-id="73409"><span class="tl-num">11</span><span class="tl-title">Take Me With You</span><span class="tl-dur">4:54</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_387288','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Vooruit Concertzaal 1982 1999</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387163','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Bootleg Detroit</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387293','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">CMJ New Music Monthly Volume 79 March 2000</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387294','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">City Rocks Boston</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387162','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Come In Houston</div><div class="disco-sub">CD, Single, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387175','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Condo Painting - Life From A Different Angle (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387298','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Fall / Winter 2000 (New Releases &amp; New Signings)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387297','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Fall/Winter 2000 New Releases &amp; New Signings</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387300','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Heaven Right Here</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387299','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">License To Drive</div><div class="disco-sub">CD, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387295','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Monitor This!</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387296','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Sweet &amp; Pungent (Dreamworks Sampler)</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387292','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Unconditionally Guaranteed 2000 (Uncut&#x27;s Guide To The Month&#x27;s Best Music)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387171','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Unconditionally Guaranteed 2000.3 (Uncut&#x27;s Guide To The Month&#x27;s Best Music)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387303','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Live @ The World Cafe: 10th Anniversary</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387302','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Open All Night | In The City</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387301','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Open All Night | In The Shadows</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387309','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">25 (1979-2003 Le Son Des Trans) - Volume 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387312','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Back To Mine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387165','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Bird / Buena</div><div class="disco-sub">CD, Maxi</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387166','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Blow Up / You Speak My Language</div><div class="disco-sub">CD, Maxi</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387307','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Guitar Star</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387164','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Honey Pie / Thursday</div><div class="disco-sub">CD, Maxi</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387306','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Liegen Lernen (Die Original Musik Aus Dem Film)</div><div class="disco-sub">CD, Comp, Copy Prot.</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387305','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Naïve</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387310','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Piece Of Cake 20 Years Of Ryko</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387313','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Ryko 20 1983 - 2003</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387311','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Rykodisc The Anthology</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387308','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Rykomusic Winter 2003 New Releases &amp; New Signings</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387167','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Best Of Morphine 1992 - 1995</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387304','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Αμετανόητα Ροκ!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387314','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">In Bed With Nova, Deuxième Nuit</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387316','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Definitely, Maybe (Music From The Motion Picture)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387315','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">O Melhor Do SuperBock SuperRock</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387168','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">At Your Service</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387169','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Ever Expanding Elastic Waste Band</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387176','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Untitled</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387177','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Live In Dresden</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387178','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Infernal Machine / Early To Bed</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387179','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Droneflower</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387317','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Flyoversx Presents Mixtape Series Volume 2: Jinjiang Mixtape</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387322','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">A Selection Of The Best</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387330','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Best - Dedicated To Mark Sandman Death</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387319','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">CD Difusion 003</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387320','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Classic Rock, Singer-Songwriter And Blues Volume One</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387328','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Cure For Pain / Yes</div><div class="disco-sub">CD, Comp, Unofficial, 2 i</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387329','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Good / Like Swimming</div><div class="disco-sub">CD, Comp, Unofficial, 2 i</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387323','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">KGSR New Music Sampler - Reflections</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387318','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Not For Sale - Vol I</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387327','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Opium</div><div class="disco-sub">CD, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387321','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">The Alternative Choice June &#x27;97</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_387180','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">The Path Of Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>12</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/beach-house-7/" target="_blank" rel="noopener">Beach House - 7 | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>Beach House – 7                                                       Could this be their masterpiece...?                                                     14 · 05 · 2018                                                      If you’ve ever stared out of the window on a rainy Sun</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/38542-morphine-like-swimming.php" target="_blank" rel="noopener">AOTY Summary - Morphine - Like Swimming (User: 77/Critic: 67)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 77/100 (based on 1997 ratings) Critic Score: 67/100 (based on 7 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/21843-morphine-the-night.php" target="_blank" rel="noopener">AOTY Summary - Morphine - The Night (User: 76/Critic: 71)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 76/100 (based on 2000 ratings) Critic Score: 71/100 (based on 10 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/the-night/morphine" target="_blank" rel="noopener">Metacritic Summary - Morphine - The Night (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 17 critic reviews Distribution: +12 ±17 -17</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/20437-morphine-cure-for-pain.php" target="_blank" rel="noopener">AOTY Summary - Morphine - Cure for Pain (User: 80/Critic: 82)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 80/100 (based on 1993 ratings) Critic Score: 82/100 (based on 5 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/10268-morphine-good.php" target="_blank" rel="noopener">AOTY Summary - Morphine - Good (User: 78/Critic: 60)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 78/100 (based on 0 ratings) Critic Score: 60/100 (based on 1 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/27743-morphine-yes.php" target="_blank" rel="noopener">AOTY Summary - Morphine - Yes (User: 76/Critic: 86)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 76/100 (based on 1995 ratings) Critic Score: 86/100 (based on 6 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>faroutmagazine.co.uk</span></div><div class="feed-title"><a href="https://faroutmagazine.co.uk/mercury-rev-born-horses-album-review/" target="_blank" rel="noopener">Mercury Rev - &#x27;Born Horses&#x27; album review</a></div><div class=feed-snippet>(Credits: Far Out / Mic Stand)        Mercury Rev – ‘Born Horses’ album review: whispered journeys of the soul        Thu 5 September 2024 17:17, UK     Mercury Rev - &#x27;Born Horses&#x27;  THE SKINNY:   Ever wondered what the works of Italo Calvino would be like set to free jazz and voi</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/public-image-ltd-end-of-world/" target="_blank" rel="noopener">Public Image Ltd: End of World Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  John Lydon has made a career out of being contrarian, so it seems less surprising that some fans had written him off as a frustrated old reactionary tarnished by his pro-Trump and pro-Brexit views than that he should follow up with something as moving as this y</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/17661-psychic-ills-one-track-mind/" target="_blank" rel="noopener">Psychic Ills: One Track Mind Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  &quot;I found out I never knew where it was going/ And it might take a while,&quot; Psychic Ills sing on One Track Mind. For the psych-dabblers (who celebrate their tenth birthday this year), this could have been the mantra all along. Following on from their debut Dins, </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/20425/reviews/4152000" target="_blank" rel="noopener">Album Review: Spiritualized - And Nothing Hurt / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>Imagine a world where Keith muscled his way past Mick to helm the Stones and somehow had Jimmy Webb for a songwriter partner. Ta-dah! You’ve got   Spiritualized  . Except these days Spiritualized consists of just Jason Pierce painstakingly assembling this music on his own, in the</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2015/05/album-review-blanck-mass-dumb-flesh/" target="_blank" rel="noopener">Album Review: Blanck Mass – Dumb Flesh</a></div><div class=feed-snippet>Benjamin John Power lucked out on his last name. The electronic drone musician founded   Fuck Buttons   in 2004 alongside Andrew Hung and they immediately began cultivating their combination of minimal techno and post-rock noise. With such intense music, his last name fit. In bet</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1990</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Treat Her Right,Mark Sandman,Mark Lanegan,Soul Coughing,Tom Waits</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">jazz,alternative,rock,blues,indie</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Morphine</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">4 tengo / 191 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">12</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">59</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/morphinemusic/?fref=ts" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="http://jazzbarisax.com/baritone-saxophonists/modern-rock/dana-colley/" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://www.discogs.com/artist/256216" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/Morphine_(band)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Treat Her Right</div><div class="similar-item">Mark Sandman</div><div class="similar-item">Mark Lanegan</div><div class="similar-item">Soul Coughing</div><div class="similar-item">Tom Waits</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Morphine</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"73403": {"lyrics": "I got buttons bursting in the air\r\nI got apple orchards everywhere\r\nI got grapes swinging from the vine\r\nSwinging in a line, lined up in the sunshine\r\nI'm on time, fresh, fast, a sweetheart\n\nWho'll watch your back, I'm all swing\n\nSwinging from the shoestrings\n\nRight or wrong, to me it's the same thing\n\nYou especially, you especially, you especially\n\nYou have my loyalty, yes\n\n\n\nYou in wartime, love, peace\n\nI need to walk you down the street\n\nI'm right here, I'll watch your back\n\nIn case the wind blows off your hat\n\nYou, you're on time, your eyes are like a diamond mine\n\nDeep and bright inside\n\n\n\nI got buttons bursting in the air\n\nI got apple orchards everywhere\n\nI got grapes swinging from the vine\n\nSwinging in a line, lined up in the sunshine\n\nMmm, mmm, mmm\n\n\n\nI got buttons bursting in the air\n\nIdeas run fingers through my hair\n\nMy shoes, they're ready to move\n\nMy shoes, they're ready to move\n\n\n\nSwing it low\n\nSwing it low\n\nSwing it low, low, low\n\nSwing it low\n\nSwing it low\n\nSwing it low, low, low\n\nMmm, mmm\n\n\n\nSwing it low", "source": "lyrics.ovh", "title": "Swing It Low", "album": "Like Swimming"}, "73392": {"lyrics": "Early to bed and early to rise\r\nMakes a man or woman miss out on the night life\r\nEarly to bed and early to rise\r\nMakes a man or woman miss out on the night life\r\nOne drink, call it an early night\n\nSoon you're curled up 'neath the reading light\n\nor you bathe in the TV's blue tint\n\nOn your pillow an after-dinner mint\n\n\n\nEarly to bed and early to rise\n\nMakes a man or woman miss out on the night life\n\nEarly to bed and early to rise\n\nMakes a man or woman miss out on the night life\n\n\n\nEarly to bed so you can wait\n\nfor three buses, a trolley and a train\n\nI think it's worth it for you to stay awake\n\nMaybe tomorrow you'll be a little late, but...\n\n\n\nEarly to bed and early to rise\n\nMakes a man or woman miss out on the night life\n\nEarly to bed and early to rise\n\nMakes a man or woman miss out on the night life\n\n\n\nMiss out on the night life\n\nMiss out on the night life", "source": "lyrics.ovh", "title": "Early to Bed", "album": "Like Swimming"}, "73394": {"lyrics": "Hanging on a curtain...curtain, curtain\r\nswinging like a clock, clock, clock\r\nBig hand on the seven, seven, seven\r\nthe little hand on top top top\r\nYou said you like to hear me talk, talk\r\nYou told me not to stop, You told me not to stop\n\nYou said you like to hear me talk, talk\n\nYou told me not to stop, You told me not to stop\n\n\n\nLittle red feet with big blue toes,\n\nlet me put my hands inside your clothes\n\nLittle red feet with big blue toes,\n\nlet me put my hands inside your clothes\n\nCute button like pointy little teeth\n\nOh...Don't bite please! Don't bite please.\n\nCute button like pointy little teeth\n\nOh...Don't bite please!\n\n\n\nLittle red feet with big blue toes,\n\nlet me put my hands inside your clothes\n\n\n\nHanging on a curtain...curtain, curtain\n\nswinging like a clock, clock, clock\n\nBig hand on the seven, seven, seven\n\nthe little hand on top top top\n\nYou said you like to hear me talk, talk\n\nYou told me not to stop, You told me not to stop", "source": "lyrics.ovh", "title": "Hanging on a Curtain", "album": "Like Swimming"}, "73395": {"lyrics": "I tore open the package it was an empty box\r\nNo meaning to me just an empty box\r\nSender was a woman\r\nSender was a woman\n\nShe said she's sending me everything that I... I... I never gave her... before, she said:\n\n\n\nFill it up and send it back\n\nFill it up and send it back\n\n\n\nSo I sent her back an empty box\n\nA big mistake, sent back an empty box\n\n\n\nHalf in the shadows, half in the husky moonlight\n\nAnd half insane just a sound [in the night]\n\n\n\nI crossed into a valley, a valley so dark that when I look back I can't see where I began, I can't see my hands, I don't even know if my eyes are open.\n\n\n\nIn the morning I was by the sea and I swam out as far as I could swim 'til I was too tired to swim anymore and then I floated and tried to get my strength back.\n\n\n\nAnd then an empty box came floatin' by, an empty box and I crawled inside.\n\n\n\nHalf in the shadows, half in the husky moonlight\n\nAnd half insane just a sound in the night\n\n\n\nHalf in the shadows, half in the hustky moonlight\n\nAnd half insane just a sound [in the night]", "source": "lyrics.ovh", "title": "Empty Box", "album": "Like Swimming"}, "73397": {"lyrics": "(instrumental)", "source": "lyrics.ovh", "title": "Lilah", "album": "Like Swimming"}, "73400": {"lyrics": "First I learned to crawl, and then some other strokes\r\nI can never remember any really good jokes\r\nDo you feel like swimming? Do you feel like swimming?\r\nYes right now, yes right now\r\nI know a way to swim all the way downtown\n\nI know a way to swim all the way downtown\n\n\n\nIt's a lot like swimming, first time over your head\n\nIt gets easier when you move your arms and legs\n\nand for air you lift your head\n\nwhy don't we try right now?\n\nYes right now, yes right now\n\n\n\nWell, I know a way to swim all the way downtown\n\nI know a way to swim all the way downtown\n\nWell, I know a way to swim all the way downtown\n\nI know a way to swim all the way downtown\n\n\n\nWe'll go by way of the garden\n\nfat with tomatoes and beans on the vine\n\nsweet, like the way it was\n\nlike swimming for the very first time\n\ndo you feel like swimming? do you feel like swimming?\n\n\n\nWell, I know a way to swim all the way downtown\n\nI know a way to swim all the way downtown\n\nI know a way to swim all the way downtown\n\nI know a way to swim all the way downtown\n\n\n\nDo you feel like swimming? Do you feel like swimming?", "source": "lyrics.ovh", "title": "Like Swimming", "album": "Like Swimming"}, "73399": {"lyrics": "Murder for the money\r\nYeah murder everyday\r\nMurder every inch of the goddamn way\r\nMurder in the morning yea murder in the night\r\nMurder every single moment of your god forsaken live\r\nYea it's murder for the money\n\nYea murder for the money\n\nMurder for the money you got to cry sweet and bleed\n\nI've seen a grown man have to get down on his knees\n\nMurder in the morning yea murder in the night\n\nMurder every single day of your goddamn life\n\nYea it's murder for the money (x2)\n\nMurder for the money (x3)\n\nMurder (x8 total)\n\nMurder every inch of the goddamn way\n\nMurder in the morning yea murder in the night\n\nMurder every single second of your god forsaken live\n\nYea it's murder for the money (x2)\n\nMurder for the money (x2)", "source": "lyrics.ovh", "title": "Murder for the Money", "album": "Like Swimming"}, "73398": {"lyrics": "On 06/06/66 I was little I didn't know shit\r\nAbout 07/07/77 eleven years later\r\nStill don't know any better\r\nBy 08/08/88 it's way too late\r\nFor me to change\r\nAnd by 09/09/99 I hope\n\nI'm sitting on the back porch\n\nDrinking red wine singing\n\n\n\nOh french fries with pepper\n\nOh french fries with pepper \n\n\n\nOn 06/06/66 I was little I didn't know shit\n\nAbout 07/07/77 eleven years later\n\nStill don't know any better\n\nBy 08/08/88 it's way too late\n\nFor me to change\n\nAnd by 09/09/99 I hope\n\nI'm sitting on the back porch\n\nDrinking red wine singing\n\n\n\nOh french fries with pepper\n\nOh french fries with pepper\n\nOh french fries with pepper\n\nOh french fries with pepper", "source": "lyrics.ovh", "title": "French Fries With Pepper", "album": "Like Swimming"}, "73402": {"lyrics": "I move smooth, underwater.\r\nI know my way around.\r\nEverybody knows me,\r\nI grew up in this town.\r\nI got one million,\n\nTwo million,\n\nI can't remember how many million,\n\nMillions.\n\nAnd I'm exactly where I want to be right now,\n\n\n\nOhh yeah.\n\nMhmm.\n\nI got a callback from the wishing well.\n\nOhh yeah.\n\nAlll right.\n\nI got a callback from the wishing well.\n\n\n\nI don't even have to shoot,\n\nDon't even have to aim, \n\nI just smile, deal me in.\n\n\n\nI got one million,\n\nTwo million, uh-huh,\n\nI can't remember how many million,\n\nMillions, I tell ya.\n\nI'm exactly where I want to be right now,\n\n\n\nAlll right.\n\nOhh-kay.\n\nI got a callback from the wishing well.\n\nOh!\n\n\n\nI move smooth, underwater.\n\nCrisp like a waterfall.\n\nSmooth, underwater.\n\nI know my way around. \n\n\n\nSee, I got one million,\n\nTwo million,\n\nI can't remember how many million,\n\nMillions.\n\nAnd I'm exactly where I want to be right now,\n\n\n\nAlll right.\n\nAlll right.\n\nI got a callback from the wishing well.\n\nAwwh yeah.\n\nOhhh!\n\nI got a callback from the wishing well.", "source": "lyrics.ovh", "title": "Wishing Well", "album": "Like Swimming"}, "73407": {"lyrics": "Lazy boys and shy Dianes\r\nOne at a time, single file\r\nThey counted the low numbers as they walked by\r\nI count a high number\r\nA low number\r\nAmong the slow numbers\n\n\n\nThe number four means nothing to me But the number four means death to Chinese\n\nNumber seven is lucky in Japan\n\nHere we don't give a damn\n\nBut on the elevator, no thirteenth floor\n\nOn the elevator, no thirteenth floor\n\nThirteenth going up\n\nGoing up\n\nGoing up\n\n\n\nRelaxing as I wait in line\n\nSome of the numbers lose their smiles\n\n'Specially the numbers one through nine\n\nBecause they're only seating parties of ten or higher\n\nFor the dancing, the question mark sticker\n\nAnd the mermaid kickers\n\n\n\nThe number four means nothing to me But the number four means death to Chinese\n\nNumber seven's lucky in Japan\n\nHere we don't give a damn\n\nBut on the elevator, no thirteenth floor\n\nOn the elevator, no thirteenth floor\n\nGoing up\n\nGoing up\n\nGoing up", "source": "lyrics.ovh", "title": "Slow Numbers", "album": "The Night"}, "73408": {"lyrics": "First we'll pick Priscilla up\r\nAnd then we'll stop for Jane\r\nAnd Mary Ellen needs a ride\r\nWe're going by her place\r\nWe're going to a party\r\nOur friends will all be there\n\nI got the directions\n\nIt's across the river somewhere\n\nWe rang the top floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nThe middle won't work\n\nRing the one under\n\n\n\nPriscilla's in the kitchen, she's mixing drinks\n\nShe's mixing one for me, I think\n\nAnd one for Mary Ellen and one for Jane\n\nPriscilla, she knows how to use a shaker\n\nShe doesn't get up as early as a baker, uh huh\n\nThere's a muchacha teaching me to mambo\n\nThere's my buddy Pete eying a bowl of combos\n\nRamona and a man do a tango dip\n\nCheek to cheek, hip to hip, come on\n\n\n\nThe window's open, it's the heart of the summer\n\nMore people coming looking for the number\n\nMary Ellen sees them, she has a little stutter\n\nShe yells:\n\nTop floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nThe middle won't work\n\nRing the one under\n\nCome on, woo\n\n\n\nIt was later, it was after two\n\nWe found a bottle of good chartreuse\n\nThe lights were green and gold\n\nWe played Latin soul\n\nBy the time Priscilla put the Al Green on\n\nThe bottle was gone\n\nOn the top floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nThe middle won't work\n\nRing the one under\n\nCome on, woo\n\n\n\nTop floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nTop floor, bottom buzzer\n\nThe middle won't work\n\nRing the one under\n\nCome on, woo", "source": "lyrics.ovh", "title": "Top Floor, Bottom Buzzer", "album": "The Night"}, "73406": {"lyrics": "Like a mirror I'm nothing. I'm nothing. I'm nothing till you look at me.\r\nI'm like a mirror. I'm like a mirror. I'm nothing till you look at me.\r\nI'm like a mirror. I'm like a mirror. I'm nothing till you look at me.\r\nI'm like a mirror. I'm like a mirror. I'm nothing till you look at me.\r\nMartha Lee.\r\nLeave your world, come to me. I'm closer to you than I seem.\n\nWish upon this melody and come to me Martha Lee.\n\n\n\nLeave your world and join me soon. Leave your world behind.\n\nYou can take the Saturn Line. In no time, no time.\n\n\n\nI know a ship that's leaving soon. Oh, in fact this afternoon.\n\nSo don't forget your parachute. I'll be there to catch you.\n\n\n\nAnd you my future constellation. Climb up here in the sky with me.\n\nLeave your world and come to me. I'm closer to you than I seem.\n\n\n\nOh, wish upon this melody and come to me. Come to me.\n\nLeave your world and join me soon. Martha Lee. Martha Lee.\n\n\n\nI know a ship that's leaving soon. In fact this very afternoon.\n\nSo don't forget your parachute and I'll be there to catch you.\n\n\n\nI'm like a mirror. I'm like a mirror. I'm nothing till you look at me.\n\nI'm like a mirror. I'm like a mirror. I'm nothing till you look at me.", "source": "lyrics.ovh", "title": "Like a Mirror", "album": "The Night"}, "73405": {"lyrics": "She painted a bullseye on my mind\r\nNo matter how I moved, her aim was never high\r\nI guess that was what I needed at the time\r\nA good woman is hard to find, a good woman is hard to find\r\nA good woman is hard to find, a good woman is hard to find\n\n\n\nShe was heavy, on the back beat\n\nShe played me just like a tambourine\n\nWell, she took me to church, prayed till it hurt\n\n\n\nA good woman is hard to find, a good woman is hard to find\n\nI'll live to love another one more time, a good woman is hard to find\n\n\n\nShe was a helluva woman, from a helluva town\n\nShe took me all the way, it was a long way down\n\nShe makes me wonder, wonder, all day long\n\nCan a good woman ever be found?\n\nCan a good woman never be found?\n\n\n\nShe was beaty and adventure\n\nShe seemed so glad to be alive\n\nI want to be happy, but not all the time\n\n\n\nA good woman is hard to find, a good woman is hard to find\n\nI'll live to love another one more time, a good woman is hard to find\n\n\n\nShe wrapped me up, saved me for later\n\nLeft me no way to penetrate her\n\nGuess that was what I needed at the time\n\n\n\nA good woman is hard to find, a good woman is hard to find\n\nI'll live to love another one more time, a good woman is hard to find", "source": "lyrics.ovh", "title": "A Good Woman Is Hard to Find", "album": "The Night"}, "73413": {"lyrics": "I remember meeting you, we were super low. Surrounded by the sounds of saxophones.\nAnd I remember being this close, but never alone. You gave me a little something to take home.\nI dropped it on the floor. I dropped it on the floor. Dropped it on the floor. I dropped it\n\n\n\n\n\n\nIf I can only remember the name that's enough for me because names hold the key. Names hold key.\n\n\n\nIf I can only remember the name that's enough for me because names hold the key. Names hold key.\n\n\n\nSouvenir of nothing.\n\n\n\nBrought home a souvenir of nothing. It fits into a pocket.\n\n\n\nA souvenir a souvenir of nowhere. Somewhere I've never been before.\n\n\n\nI dropped it on the floor. I dropped it on the floor. Dropped it on the floor. I dropped it\n\n\n\n\n\n\n\nIf I can only remember the name that's enough for me because names hold the key. Names hold key.\n\n\n\nIf I can only remember the name that's enough for me because names hold the key. Names hold key.\n\n\n\nA souvenir of nothing. A souvenir of nothing.\n\n\n\n\n\n\n\nI remember meeting you, we were super low. Surrounded by the sounds of saxophones.", "source": "lyrics.ovh", "title": "Souvenir", "album": "The Night"}, "73404": {"lyrics": "You're the night, Lilah\r\nA little girl lost in the woods\r\nYou're a folk tale\r\nThe unexplainable\r\nYou're a bedtime story\n\nThe one that keeps the curtains closed\n\nI hope you're waiting for me\n\nCause I can make it on my own\n\nI can make it on my own\n\n\n\nIt's too dark to see the landmarks\n\nI don't want your good luck charms\n\nI hope you're waiting for me \n\nAcross your carpet of stars\n\n\n\nYou're the night, Lilah\n\nYou're everything that we can't see\n\nLilah, you're the possibility\n\n\n\nYou're the bedtime story\n\nThe one that keeps the curtains closed\n\nAnd I hope you're waiting for me \n\nCause I can make it on my own\n\nI can make it on my own\n\n\n\nUnknown the unlit world of old\n\nYou're the sounds I never heard before\n\nOff the map where the wild things grow\n\nAnother world outside my door\n\nHere I stand I'm all alone\n\nDrive me down the pitch black road\n\nLilah you're my only home\n\nAnd I can't make it on my own\n\n\n\nYou're the bedtime story\n\nThe one that keeps the curtains closed\n\nAnd I hope you're waiting for me \n\nCause I can make it on my own\n\nI can make it on my own.\n\n\n\nYou're the paint can falling off the wall\n\nat the door that slams at the end of the hall\n\nWhere the kid rings sounds of basketball\n\nThe battle of the earth of the angels\n\nThe shifting snow drifts so realistic\n\nSo realistic - call you carpet of stars\n\nSee there is something in the yard\n\nIt's awful dark\n\nWith the painted strings, the cross, the good luck charm\n\nThe prayer, the extra layer", "source": "lyrics.ovh", "title": "The Night", "album": "The Night"}, "73409": {"lyrics": "You want to begin again\r\nPretend you're innocent\r\nIf you believe\r\nYou can convince yourself, I'm sure\r\nYou can convince yourself\n\nThis town never gave you much back\n\nJust rumors and a whispering attack\n\nThis town is not your friend\n\nNever mind the loose ends\n\n\n\nTake me with you when you go now\n\nDon't leave me alone\n\nI can't live without you\n\nTake me with you\n\nTake me with you when you go\n\n\n\nAnd I don't care about\n\nThe things I leave at home\n\n'Cause things can't really keep you company \n\nwhen you're alone\n\n\n\nYou want to burn your bridges\n\nI'll help you start the fire\n\nYou want to disappear\n\nI've got the manual right here\n\nYou say you want my help\n\nI can't help myself\n\nYou say you want my help\n\nI can't help myself\n\n\n\nTake me with you when you go now\n\nDon't leave me alone\n\nI can't live without you\n\nTake me with you\n\nTake me with you when you go\n\n\n\nYou want to begin again\n\nPretend you're innocent\n\nIf you believe\n\nYou can convince yourself, I'm sure\n\nYou can convince yourself\n\n\n\nTake me with you when you go now\n\nDon't leave me alone\n\nI can't live without you\n\nTake me with you\n\nTake me with you when you go", "source": "lyrics.ovh", "title": "Take Me With You", "album": "The Night"}, "73414": {"lyrics": "Hand over hand up the lifeline, luckily the knots stay tight.\r\nSilhouettes of the two of us climbing, \nclimbing up a rope on fire.\r\nClimbing up a rope on fire.\r\nTrapped in a room in a fortress, \n\nrunning outta air to breathe.\n\nOnly seconds to go and we'll break free, \n\nI didn't think that we would reach.\n\n\n\nOnly the two of us can disconnect the bomb.\n\nAnd save ourselves before the oxygen is gone.\n\nI'll call for backup, you start to scream.\n\nIt's not the first time we've been in this dream.\n\n\n\n\n\nShe ripped the wings right off my back.\n\nShe whispered deep, keep it on the track.\n\nShe said you're no angel, no angel anymore.\n\n\n\nAll the wheels are coming loose. \n\nClose-up shot of a burning fuse.\n\nThe sky is filled with question marks. \n\nWill the chains come apart?\n\nThese few seconds that I've left to go. \n\nFlames and chaos down below.\n\nAnd the earth opens wide. \n\nGot to climb a rope on fire.\n\n\n\n\n\nLook at the clock. Look at the clock.\n\nMake it to the car but the car won't start.\n\nMe try to move the car but there's no more time.\n\nWe'll have to climb a rope on fire.\n\n\n\nHand over hand up the lifeline, \n\nluckily the knots stay tight.\n\nSilhouettes of the two of us climbing, \n\nclimbing up a rope on fire.\n\nClimbing up a rope on fire. \n\nClimbing up a rope on fire.\n\n\n\nOnly the two of us can disconnect the bomb.\n\nThen save ourselves before the oxygen is gone.\n\nI'll call for backup. You start to scream.\n\nIt's not the first time we've been in this dream.", "source": "lyrics.ovh", "title": "Rope on Fire", "album": "The Night"}, "73436": {"lyrics": "Candy told me nothing really matters anymore\r\nAnd when I asked her what she means\r\nShe said I ought to know.\r\nCandy said she's made arrangements\r\nFor me in the sand\n\nAnd Candy said she wants me with her\n\nDown in Candyland\n\n\n\nCandy said she wonders why we try\n\nI couldn't think of what to say\n\nI had no ready reply\n\n\n\nBut Candy said I'd like it where she is\n\nShe says:\n\nIt's an opportuniuty that I don't want to miss\n\n\n\nCandy asked me if she died,\n\nIf I could go on\n\nOf course I said I couldn't\n\nAnd of course we know that's wrong\n\n\n\nBut Candy, I said, Candy no\n\nYou can't do that to me\n\nBecause you love me way too much\n\nFor you to ever leave\n\n\n\nCandy said she's made arrangements\n\nFor me in the sand\n\nAnd Candy said she wants me with her\n\nDown in Candyland", "source": "lyrics.ovh", "title": "Candy", "album": "Cure for Pain"}, "73434": {"lyrics": "I hear a voice from the back of the room\r\nI hear a voice cry out you want something good\r\nWell come on a little closer let me see your face\r\nYea come on a little closer by the front of the stage\r\nI said come on a little closer I got something to say\r\nYea come on a little closer wanna see your face\n\nYou see I met a devil named Buena Buena\n\nAnd since I met the devil I ain't been the same oh no\n\nAnd I feel all right now I have to tell ya\n\nI think it's time for me to finally introduce you to the\n\nBuena buena buena buena good good good\n\nIt's coming to me yea it's coming to me\n\nNow I I think I know what it is you need\n\nI know some people want to make you change\n\nWell I I know how to make'm go away\n\nYou see I met a devil named Buena Buena\n\nAnd since I met the devil I ain't been the same oh no\n\nAnd I feel all right I have to tell ya\n\nI think it's time for me to finally introduce you to the\n\nBuena buena buena buena good good good", "source": "lyrics.ovh", "title": "Buena", "album": "Cure for Pain"}, "73440": {"lyrics": "(instrumental)", "source": "lyrics.ovh", "title": "Dawna", "album": "Cure for Pain"}, "73428": {"lyrics": "She had black hair like ravens crawling over her shoulders\r\nAll the way down\r\nShe had a smile that swerved\r\nShe had a smile that curved\r\nShe had a smile that swerved all over the road\r\nIt's all wrong all wrong\n\nAll wrong all wrong\n\nShe had a way of making people feel good to be around her\n\nAs it should be\n\nIt's all wrong all wrong\n\nAll wrong all wrong (x2)\n\nAll wrong\n\nAnd when she laughs I travel back in time\n\nSomething flips the switch and I collapse inside\n\nIt's all wrong all wrong\n\nAll wrong all wrong (x2)\n\nAll wrong", "source": "lyrics.ovh", "title": "All Wrong", "album": "Cure for Pain"}, "73433": {"lyrics": "(instrumental)", "source": "lyrics.ovh", "title": "Miles Davis’ Funeral", "album": "Cure for Pain"}, "73432": {"lyrics": "Let's take a trip together\r\nHeadlong into the irresistible orbit\r\nBreathe in the cold black space\r\nWith the glistening edges\r\nLet's take a trip\n\nMe and you\n\nLet's go the scenic route\n\nGet to finally, get to finally, get to finally\n\nGet to know each other\n\nJust to be alone with you\n\nJust to be alone\n\nJust to be alone with me\n\n\n\nSomewhere there's no distractive breeze of information\n\nLeaking through the windows\n\nDripping from the trees\n\nSomewhere there's no earthquakes\n\nNo other people's anxious questions\n\nNo nervous wrecks\n\nGoing down\n\nNo nervous wrecks\n\nGoing down\n\n\n\nLet's take a trip together\n\nHeadlong into the irresistible orbit", "source": "lyrics.ovh", "title": "Let’s Take a Trip Together", "album": "Cure for Pain"}, "73438": {"lyrics": "Where is the ritual\r\nAnd tell me where where is the taste\r\nWhere is the sacrifice\r\nAnd tell me where where is the faith\r\nSomeday there'll be a cure for pain\r\nThat's the day I throw my drugs away\n\nWhen they find a cure for pain\n\nWhere is the cave\n\nWhere the wise woman went\n\nAnd tell me where\n\nWhere's all that money that I spent\n\nI propose a toast to my self control\n\nYou see it crawling helpless on the floor\n\nSomeday there'll be a cure for pain\n\nThat's the day I throw my drugs away\n\nWhen they find a cure for pain\n\nWhen they find a cure for pain \n\nWhen they find a cure find a cure for pain", "source": "lyrics.ovh", "title": "Cure for Pain", "album": "Cure for Pain"}, "73435": {"lyrics": "last night I told a stranger all about you\r\nthey smiled patienty with disbelief\r\nI always knew you would succeed\r\nno matter what you tried\r\nand I know you did it all\r\nin spite of me\n\n\n\nstill I'm proud to have known you\n\nfor the short time that I did\n\nproud to have been a step up on your way\n\nproud to be a part of your illustrious career\n\nand I know you did it all\n\nin spite of me\n\nin spite of me\n\n\n\nlate last night\n\nI saw you in my living room\n\nyou seemed so close but yet so cool\n\nfor a long time I thought that you'd be coming back to me\n\nthose kind of thoughts can be so cruel\n\nso cruel\n\n\n\nand I know you did it all\n\nin spite of me\n\nin spite of me", "source": "lyrics.ovh", "title": "In Spite of Me", "album": "Cure for Pain"}, "73429": {"lyrics": "Shelia has a cat, she pets the cat\r\nPuts a spell on the cat, a beautifully cat\r\nShelia has a cat, she pets the cat\r\nYeah the beautiful cat says Shelia, Shelia\r\nShelia has a cat, she pets the cat\n\nPuts a spell on the cat, a beautiful cat\n\nShe takes the cat, looks him in the eyes\n\nMakes him reply Shelia, Shelia\n\n\n\nOh most gracious of beings\n\nOh most gracious of beings my queen\n\nI'm yours to command\n\nYours to command\n\nI'm yours to command Shelia, Shelia\n\n\n\nShelia has a cat, she pets the cat\n\nPuts a spell on the cat\n\nShe runs her fingers down his back\n\n'Cause Shelia has a cat, puts a spell on the cat\n\nLooks him in the eyes, makes him reply\n\nShelia, Shelia\n\nShelia, Shelia", "source": "lyrics.ovh", "title": "Sheila", "album": "Cure for Pain"}, "73437": {"lyrics": "We used to meet every \nThursday Thursday Thursday in the afternoon\r\nFor a couple of beers and a game of pool\r\nWe used to go to a motel a motel\r\nA motel across the street\r\nAnd the name of the motel was the Wagon Wheel\n\nOh\n\nOne day she said come on come on she said\n\nWhy don't you come back to my house?\n\nShe said my husband's out of town\n\nYou know he's gone till the end of the month\n\nWell I was just so nervous so nervous\n\nYou know I couldn't really quite relax\n\nCause I was never really quite sure when her\n\nHusband was coming back\n\nSure one of the neighbors yeah one of the neighbors\n\nOne of the neighbors that saw my car\n\nAnd they told her yea they told her\n\nI think they know who you are\n\nWell her husband he's a violent man a very violent and jealous man\n\nNow I have to leave this town I got to leave while I still can\n\nWe should have kept it every\n\nThursday Thursday Thursday in the afternoon\n\nFor a couple of beers and a game of pool\n\nWe should have kept it every \n\nThursday Thursday Thursday in the afternoon\n\nFor a couple of beers and a game of pool\n\nShe was pretty good too", "source": "lyrics.ovh", "title": "Thursday", "album": "Cure for Pain"}, "73430": {"lyrics": "Cross my fingers and I hope to God\r\nI knock on wood and pray with all I've got\r\nCross my bow with a cannonball\r\nI see the writing on the wall\r\nHe!\n\n\n\nThere's no map and there's no clue of where to go\n\nAnd what to do\n\nWho to dog and who to ride\n\nAnd who to hold forever by your side\n\nForever by your side\n\n\n\nMary won't you call my name\n\nMary won't you call my (x2)\n\nMary won't you call my name\n\n\n\nI fell into the hands of a rich man's daughter\n\nShe led me like a lamb no bother\n\nTo go and live inside a barn\n\nOn her Daddy's 90 acres farm\n\n\n\nHide your daughters in the snow\n\nAnd watch out for the undertow\n\nHold both hands against the door\n\nAnd dig your feet into the floor\n\n\n\nTell you: There's no map and there's no clue of where to go\n\nAnd what to do\n\nWho to dog and who to ride\n\nAnd who to hold forever by your side\n\n\n\nMary won't you call my name? (x2)\n\nMary won't you call my (x2)\n\nMary won't you call my name?", "source": "lyrics.ovh", "title": "Mary Won’t You Call My Name?", "album": "Cure for Pain"}, "73426": {"lyrics": "Whatever you confess\r\nThe feelings you express\r\nNo matter how you dress\r\nYou're different from the rest\r\nThe way you live your life\r\nThe way you live your life\n\nYou are the only one who thinks like you\n\nYou are the only one who dreams like you\n\nYou are the only one the only one\n\n\n\nBehind the bluest flame\n\nThey'll never guess your game\n\nYour version of success\n\nIs different from the rest\n\nAnd the way you live your life\n\nThe way you live your life\n\nYou are the only one who thinks like you\n\nYou are the only one who dreams like you\n\nYou are the only one the only one\n\n\n\nYou are the only one\n\nYou are the only one\n\nYou are the only one\n\nYou are the only one\n\nYou are the only one\n\nYou are the only one", "source": "lyrics.ovh", "title": "The Only One", "album": "Good"}, "73419": {"lyrics": "I feel lucky I just feel that way\r\nI'm on a bus to Atlantic City later on today\r\nNow I'm sitting at a blackjack table and I swear to God my dealer has a tag says Mabel\r\nHit me hit me I smile at Mabel soon they're bringing complimentary drinks to the table\r\nPlayers win and winners play have a lucky day (x2)\r\nMabel gives me a great big smile she's getting to know me she's on my side\n\nI'm a winner (x4)\n\nAnd I came to play now I know why they say\n\nPlayers win and winners play have a lucky day (x2)\n\nHave a lucky day\n\nNow I'm down a little in fact I'm down a lot I'm on a roller coaster ride that I can't stop\n\nYea my luck has changed but she'll come back\n\nThat's the beauty of a game of chance\n\nI can't loose forever but I'm doomed to try because I keep on hearing a voice inside\n\nPlayers win and winners play have a lucky day (x2)\n\nHave a lucky day\n\nCome on Mabel hit me one time come on baby", "source": "lyrics.ovh", "title": "Have a Lucky Day", "album": "Good"}, "73417": {"lyrics": "I know what the problem is\r\nI know you\r\nI know what the matter is\r\nI know you\r\nCause you're just like me\r\nAnd you're just like me and I know you\n\nCause you're just like me\n\nAnd you're just like me and I know you", "source": "lyrics.ovh", "title": "I Know You, Part II", "album": "Good"}, "73425": {"lyrics": "Your mind and your experience call to me\r\nYou have lived and your intelligence is sexy\r\nI want to know what you got to say\r\nI want to know what you got to say\r\nI want to know what you got to say\n\nI can tell you taste like the sky\n\n'Cause you look like rain\n\nYou look like rain\n\nYou look like rain\n\nYou look like rain\n\nYou look like rain\n\n\n\nYou think like a whip on a horse's back\n\nStretched out to the limit you make it crack\n\nSend that horse 'round and 'round the track\n\nI want to know what you got to say\n\nI want to know what you got to say \n\nI want to know what you got to say \n\n\n\nI can tell you taste like the sky\n\n'Cause you look like rain\n\nYou look like rain\n\nYou look like rain\n\nYou look like rain\n\nYou look like rain", "source": "lyrics.ovh", "title": "You Look Like Rain", "album": "Good"}, "73423": {"lyrics": "Going down to the river\r\nThere's a man I wanna see\r\nYea he's the ferryman\r\nHe'll recognize me\r\nI'm going down now to the riverside\r\nThere's a place I wanna be\n\nI'm going to talk to the ferryman\n\nHe'll be expecting me\n\nI'm crossing over now to the other side\n\nLife is better there on the other side\n\nThe grass is greener there on the other side\n\nAnd I, I get even there on the other side\n\nAnd everything will turn out all right\n\nOn the other side\n\nI'm crossing over now to the other side\n\nThe other side\n\nI walked by the church house late last night\n\nYeah I walked by the church house but I didn't go inside\n\n'Cause I, I once slept with the preacher's wife\n\nShe handed me a ticket to the other side\n\nI'm crossing over now to the other side\n\nTo the other side", "source": "lyrics.ovh", "title": "The Other Side", "album": "Good"}, "73415": {"lyrics": "On my first day back \nFirst day back in town\r\nMy first day, my first day back in town\r\nThe clouds up above they were hummin' our song\r\nHummin, hummin' our song\r\nMy biggest fear is if I let you go you'll come and get me in my sleep\n\nMy biggest fear is if I let you go you'll come and get me in my sleep\n\nCome and get me\n\n\n\nI set my course sailed away from shore\n\nSteady, steady as she goes\n\nA crash in the night\n\nTwo worlds collide \n\nWhen two worlds collide no one survives\n\nNo one survives the reddest of reds the bluest of blues\n\nThe saddest of songs I'll sing for you\n\nAnd my biggest fear \n\nIs if I let you go you'll come and get me in my sleep \n\nMy biggest fears is if I let you go you'll come and get me in my sleep\n\nCome and get me\n\nCome and get me in my sleep", "source": "lyrics.ovh", "title": "The Saddest Song", "album": "Good"}, "73424": {"lyrics": "you're good, good, good\r\ngood\r\nyou're good, good, good\r\nyou're good\r\nsomethin tells me, somethin tells me, somethin tells me\n\nyou can read my mind\n\nsomethin tells me, somethin tells me, somethin tells me\n\nyou can read my mind\n\n\n\nsomethin tells me you can read my mind\n\nyour brain is callin to me one more time\n\n\n\nyour brain, your brain, your brain\n\nis callin to me one more time\n\nyour brain, your brain, your brain\n\nis callin to me one more time\n\nyou're good\n\n\n\nyou push, push, push\n\nso good\n\nyou push, push, push\n\nyou're good\n\n\n\nsomethin tells me, somethin tells me, somethin tells me\n\nyou can read my mind\n\nsomethin tells me, somethin tells me, somethin tells me\n\nyou can read my mind\n\n\n\nsomethin tells me you can read my mind\n\nyour brain is callin to me one more time\n\nsomethin tells me you can read my mind\n\nyour brain is callin to me one more time\n\n\n\nyour brain, your brain, your brain\n\nis callin to me one more time\n\nyour brain, your brain, your brain\n\nis callin to me one more time\n\n\n\nyou're good, good, good\n\nso good", "source": "lyrics.ovh", "title": "Good", "album": "Good"}, "73427": {"lyrics": "Treat me wrong honey I don't care\r\nYou never liked much anyway\r\nYou told me meet you about half past eight\r\nYou said you'd kill me if I was late Claire\r\nOh Claire\n\nYou drove me up and down the street\n\nYou used me up like gasoline\n\nI still remember everything you said\n\nThat's the reason had to say away from Claire\n\nOh Claire\n\nOh Claire\n\n\n\nYou know what that's funny you know\n\nI don't miss you at all not even a little you bitch\n\nI still love ya\n\nI still remember seeing you sleep all twisted up inside the sheets\n\nAnd I still remember everything you said\n\nEvery time I hear your name Claire\n\nOh Claire\n\nOh Claire\n\nClaire", "source": "lyrics.ovh", "title": "Claire", "album": "Good"}, "73421": {"lyrics": "All around the world everywhere I go\r\nNo one understands me no one knows\r\nWhat I'm trying to say\r\nEverywhere I go no one understands me\r\nThey look at me when I talk to them\r\nAnd they scratch their head\n\nThey go what's he trying to say\n\nBut you you speak my language (x2)\n\nYea yes\n\nAll around the world everywhere I go\n\nNo one understands me no one knows\n\nWhat I'm trying to say\n\nEven in my home town\n\nMy friends make me write it down\n\nThey look at me when I talk to them\n\nAnd they shrug their shoulders\n\nThey go what's he talking about\n\nBut you you speak my language (x2)\n\nYes\n\nKabrula kaysay Brula Amal amala senda Kumahn Brendhaa (x2)\n\nKabrula kaysay Brula Amal amala senda (x2) Kumahn Brendhaa (x2)Brendhaa Yea you you speak my language\n\nYou you speak my language\n\nYea yes\n\nKabrula kaysay Brula Amal amala senda Kumahn Brendhaa (x3)\n\nKumahn Brendhaa (x2)\n\nKabrula kaysay Brula Amal amala senda Kumahn Brendhaa (x2)\n\nBrendhaa\n\nKumahn Brendhaa\n\nOh\n\nBrendhaa oh ha ha ha\n\nYou speak my language\n\nYea you speak my language\n\nYes", "source": "lyrics.ovh", "title": "You Speak My Language", "album": "Good"}, "73381": {"lyrics": "Got to the driver of my car, past the dogs and past the guards\r\nPast all my alamrs\r\nSupposed to be so state of the art\r\nYou penetrate my radar\r\nYou penetrate my radar\n\nDrop a bone in my backyard\n\nYou penetrate my radar\n\n\n\nYou played me like a chess game and now you say:\n\nCheckmate\n\nWhile you go running freely spending money everyplace\n\nAnd me I got to hide and \n\nI don't dare show my face\n\nIf I am guilty so are you - It was March 4, 1982\n\n\n\nRiding 'round forever on an empty tank of gas\n\nAnd an empty pocketbook I better get it to the bank\n\nAnd now I'm high up in a glider high up here without you a care\n\nI got all the time in the world\n\nAll the time in the world to spare", "source": "lyrics.ovh", "title": "Radar", "album": "Yes"}, "73389": {"lyrics": "Don't worry I'm not looking at you\r\nGorgeous and dressed in blue\r\nDon't worry I'm not looking at you\r\nGorgeous and dressed in blue\r\nI know it drives you crazy\r\nWhen I pretend you don't exist\n\nWhen I'd like to lean in close and run my hands against your lips\n\nThough we haven't even spoken still I sense there's a rapport\n\n\n\nSo whisper me your number, I'll call you up at home\n\nSo whisper me your number, I'll call you up at home\n\nDon't worry I'm not looking at you\n\n\n\nDon't worry I'm not looking at you\n\nGorgeous and dressed in blue\n\nDon't worry I'm not looking at you\n\nI know you see me see you as you see me walk on past\n\nWhen there's nothing more I'd like to do than come in close and hear you laugh\n\nThough we haven't even spoken still I sense there's a rapport\n\nSo whisper me your number, I'll call you up at home\n\nYeah, whisper me your number, I'll call you up at home\n\nWhisper me your number, I'll call you up at home\n\nWhisper me your number, I'll call you up at home", "source": "lyrics.ovh", "title": "Whisper", "album": "Yes"}, "73388": {"lyrics": "Whoa (x4)\r\nLet's put it to bed let's put it down\r\nI can't talk about it not right now\r\nOn my dying day I might be able to say\r\nOn a still sea full of manly rage\n\nOn my dying day I might be able to say\n\nI might be able to say\n\nYou know I finally see things all your way\n\nAll your way\n\nWhoa (x4)\n\n\n\nI was raised with the strong of heart\n\nBut if you touch me wrong I fall apart\n\nI found a woman who's soft but she's also hard\n\nWhile I slept she nailed down my heart\n\nI run good but I'm hard to start\n\nAnd the brakes are bad so I'm hard to stop\n\nI found a woman who's soft but she's also hard\n\nWhile I slept she nailed down my heart\n\nLet's put it to bed let's put it down\n\nI can't talk about it not right now\n\nOn my dying day I might be able to say\n\nOn a still sea full of manly rage\n\nOn my dying day I might be able to say\n\nWhere every word explodes in my face\n\nI might be able to say\n\nYou know I finally see things all your way\n\nI finally see things all your way", "source": "lyrics.ovh", "title": "All Your Way", "album": "Yes"}, "73387": {"lyrics": "Get in your go-kart and go, \nLittle sister,\r\nAnd swing your swift sword now.", "source": "lyrics.ovh", "title": "Yes", "album": "Yes"}, "73386": {"lyrics": "Free love\r\nWhat is it?\r\nFree love\r\nI can't stand it\r\nNormally love costs a bundle and plenty of trouble, but you fooled me, fooled me\r\nYou ran away to Italy with your psychiatrist who's now a Scientologist\n\nI should have foreseeen this business with your psychiatrist\n\n\n\nFree love\n\nDon't bank on it Baby\n\nDon't bank on it... Baby\n\nFree love\n\n\n\nSo the next time someone offers you free love your better run for shelter, run for help, run for the cynical arms of a stranger, run for the open arms of a unknown tomorrow\n\nBecause love, love is expensive\n\n\n\nFree love\n\nDon't bank on it Baby\n\nDon't bank on it... Baby\n\nFree love\n\nDon't bank on it Baby\n\nDon't bank on it... Baby\n\nFree love", "source": "lyrics.ovh", "title": "Free Love", "album": "Yes"}, "73385": {"lyrics": "Sharks patrol these waters\r\nDon't let your fingers dangle in the water\r\nSwim...", "source": "lyrics.ovh", "title": "Sharks", "album": "Yes"}, "73390": {"lyrics": "I'm never going back\r\nI'm never going back to you\r\nI'm never gonna see you again\r\nI'm never gonna dig out your picture\r\nI'm never gonna look you up someday\n\nLife is very short\n\nAnd you don't love me anymore\n\nSo, I'm never gonna see you again\n\n\n\nI'm never gonna write you a letter\n\n'Never gonna call you on the phone\n\n\n\n'Never gonna drive by your house\n\n'Never gonna catch you coming outside\n\n\n\n'Never gonna walk up your walk\n\nAnd ring your bell\n\nFeel you fall into my arms\n\nNo, I'm never gonna see you \n\nNo, I'm never gonna see you \n\nNo, I'm never gonna see you again\n\n\n\nYou're gone for good", "source": "lyrics.ovh", "title": "Gone for Good", "album": "Yes"}, "73391": {"lyrics": "I was once sittin' on top of the world\r\nI really had things in my hands\r\nBut something went wrong I'm not sure what\r\nAnd now I'm sittin' here at home alone\r\nPeople - They want to give you free advice\n\nAnd that's something that I've always tried\n\nBut you get what you pay for that's what I say\n\nAnd now I'm payin' and payin' and payin'\n\n\n\nI lost everything I had\n\nI'm startin' over from scratch\n\nI lost everything I had\n\nI'm startin' over from scratch\n\n\n\nEverything I wanted cooking on the stove\n\nEverything I needed right in the home\n\nI had the best thing you can have\n\nYou can have it, you can have it now\n\n\n\nI lost everything I had\n\nI'm startin' over from scratch\n\nI lost everything I had\n\nI'm startin' over from scratch\n\n\n\nWiped that smile off my face\n\nPut me down in my proper place\n\nBut the world just keeps on spinning around\n\nAnd I'm still hanging around this world\n\n\n\nI lost everything I had\n\nI'm startin' over from scratch\n\nI lost everything I had\n\nI'm startin' over from scratch", "source": "lyrics.ovh", "title": "Scratch", "album": "Yes"}, "73383": {"lyrics": "Honey White, Honey hite\r\nHoney White made a deal for some angel food\r\nHoney white, honey white everybody told her it was sweet and good\r\nOhh Honey, Ohh Honey, Ohh Honey, Ohh Honey\r\nShe said you'll see me later yeah you'll see me later well you'll See me later yeah its all too soon \nAnd when he smile he knows honey's coming back honey's Gonna want some more angel food\n\nDevil made of honey....Devil made of honey...Devil made of honey....Devil made of honey....She said you'll get me when I'm old and withered and not a day before that\n\nThe devil says Honey it wont be that long besides i'd like to see a little more fat yeah i'd like to see a little more fat you know i'd like to see a little more fat\n\nHoney white Honey white Honey white Honey white tell me, how is your angel food? \n\nHoney White owe Honey White she says it's sweet and good\n\nHoney White Honey White Honey white your sweetness starts to fade....Honey white Honey White thought you could get away\n\nOhh honey, Ohh honey, Ohh honey, Ohh honey", "source": "lyrics.ovh", "title": "Honey White", "album": "Yes"}, "73384": {"lyrics": "The defendant will be remanded to the bailiff and\r\nFresh mint in sparkling water and fresh lime so nice\r\nServe 2-4 years in the county correctional institution\r\nNew mowed lawn a hammock kids playing in a sprinkler\r\nIn Cañon City or until such time as the defense\r\nCarefree beautiful woman entwined sand fruits sunshine\n\nCan see no reason for leniency in this case considering\n\nCandlelight red wine a Caesar salad all in sparkling\n\nAn example to others who might be likewise tempted to\n\nFriends woman's lips dogs canaries woman's hips\n\nAnd as for you miss will you please rise and\n\nFace the tranquility and all it's charm\n\nAnd all in blessed privacy that blessed privacy\n\nAll in blessed privacy", "source": "lyrics.ovh", "title": "The Jury", "album": "Yes"}, "73401": {"lyrics": "Give me a kiss hello, goodbye, what's the difference?\r\nYou just end everything you say with a smile\r\nWave goodbye, hello- with that look in your eye\r\nForwards backwards back it down the drive\r\nthe curtains in the window wave goodbye,\n\ncurtains in the window wave goodbye, hello\n\nthere's that look in your eye and your crazy smile\n\n\n\nI know you and you know me too\n\nI know everything that you're gonna do\n\nI know you and you know me too\n\nI know everything that you're going through\n\nI know you and you know me too\n\nI know everything that you're going through\n\nI know you you know me and I know you you know me and I know you\n\n\n\nGive me an invitation and I'll be there\n\nunless, of course, I got to be somewhere\n\nGive me your wishlist, let's shake hands,\n\nif you don't like it you can have your money back\n\n\n\nGive me a kiss hello, goodbye, what's the difference?\n\nYou just end everything you say with a smile\n\nWave goodbye, hello- \n\nthere's that look in your eye and your crazy smile\n\n\n\nI know you and you know me too\n\nI know everything that you're going through\n\nI know you and you know me too\n\nI know everything that you're gonna do\n\nI know you and you know me too\n\nYou know everything that I'm going through\n\n\n\nI know you and you know me and I know you you know me and I know you\n\n\n\nI know you", "source": "lyrics.ovh", "title": "I Know You, Part III", "album": "Like Swimming"}, "73412": {"lyrics": "No, there's nothing too romantic about the way we met\r\nThat's not to say it doesn't make a certain sense\r\nMaybe it's just the kind of people that we are\r\nThat's not to say whether it's right or wrong\r\nIt's not right or wrong\r\nIt's not right or wrong\n\n\n\nThere's no cute story that we tell together\n\nLaughing and finishing each other's sentences so charmingly\n\nTruth is it was all an accident\n\nJust like it is for everybody else\n\nBut then again it was all an accident\n\nJust like the way it is for everybody else\n\n\n\nLater we had toast, took turns sitting on the windowsill\n\nLike two fields of wheat\n\nSent signals cross the kitchen sharp and sweet\n\n\n\nThere's no cute story about the way we met\n\nWe just woke up one day in bed\n\n\n\nShouted out for alarm clocks\n\nWhere's the remote control?\n\nPut the blankets and the chairs\n\nAgainst the windows and doors\n\nAnd stayed close together\n\nTrying to stay warm, oh\n\n\n\nNow there's nothing too romantic about the way we met\n\nThat's not to say it doesn't make a certain sense\n\nMaybe it's just the kind of people that we are\n\nIt's gone too far to be right or wrong\n\nNow, now, now, now", "source": "lyrics.ovh", "title": "The Way We Met", "album": "The Night"}, "73431": {"lyrics": "I'm free now to direct a movie\r\nSing a song or write a book about yours truly\r\nHow I'm so interesting I'm so great I'm really just a fuck-up\r\nAnd It's such a waste to burn down these wall around me\r\nFlexing like a heartbeat we don't like to speak\r\nDon't talk to me for about a week I'm sorry it just hurts to explain\n\nThere's something going on that makes my guts ache\n\nI got guilt I got fear I got regret\n\nI'm just a panic stricken waste I'm such a jerk\n\n\n\nI was honest I swear the last thing I want to do\n\nHonest I swear the last thing I want to do\n\nIs ever cause you pain\n\n\n\nI'm free now\n\nFree to look out the window\n\nFree to live my story\n\nFree to sing along\n\n\n\nI'm free now to direct a movie\n\nSing a song or write a book about yours truly\n\nHow I'm so interesting I'm so great but I'm really just a fuck-up\n\nIt's such a waste to burn down these wall around me\n\nFlexing like a heartbeat we don't like to speak\n\nDon't talk to me for about a week I'm sorry it just hurts to explain\n\nThere's something going on that makes my guts ache inside\n\n\n\nI got guilt I got fear I got regret\n\nI'm just a panic stricken waste I'm such a jerk\n\nI was honest I swear the last thing I want to do\n\nHonest I swear the last thing I want to do\n\nIs ever cause you pain", "source": "lyrics.ovh", "title": "I’m Free Now", "album": "Cure for Pain"}, "73439": {"lyrics": "I got a head with wings (x3)\r\nAnd I can see so far away I can see so clear\r\nYou would not believe the view up hear\r\nI got a head with wings\r\nA head with wings\r\nNow I'm floating around up here way above the clouds\n\nSo high about the ground\n\nAnd the only thing that holds my head to the ground\n\nIs this one little skinny string\n\nI got a head with wings\n\nA head with wings\n\nI got a head with yea oh\n\nA head with wings\n\nI got a head with wings (x3)\n\nAnd I can see so far away yea so far away\n\nI can see the shadows fall across your face\n\nI got a head with wings\n\nA head with wings\n\nI got a head with yea yea\n\nA head with wings (x2)\n\nYea (x2)", "source": "lyrics.ovh", "title": "A Head With Wings", "album": "Cure for Pain"}, "73422": {"lyrics": "Listen young people I'm 74\r\nAnd I plan to live 60 or 70 more\r\nYeah I've been all around I've done a few things\r\nAnd I spent a few nights on the floor, oh!\r\nDid everything wrong but I never got caught\n\nSo of course I would do it all over again\n\nI surprised many people who'd written me off\n\nYears ago now they're way underground\n\n\n\nNobody asked me but here's my advice\n\nTo a young man or woman who's living this life\n\nIn a world gone to hell where nobody's safe\n\nDo not go quietly unto your grave\n\nDo not go quietly unto your grave\n\n\n\nLearned a few tricks and I'll learn a few more\n\nAnd I got enough bullets to fight a small war\n\nNobody asked me so here's my advice\n\nTo a young man or woman who's living this life\n\nIn a world gone to hell where nobody's safe\n\n\n\nDo not go quietly unto your grave\n\nDo not go quietly unto your grave\n\nDo not go quietly unto your grave\n\nDo not go quietly unto your grave", "source": "lyrics.ovh", "title": "Do Not Go Quietly Unto Your Grave", "album": "Good"}, "73380": {"lyrics": "Taxi, taxi\r\nHotel, hotel\r\nI got the whiskey, baby\r\nI got the whiskey\r\nI got the cigarettes\n\nAutomatic Taxi Stop Electric Cigarette Love Baby\n\nHotel Rock'n'roll Discotheque Electric Super Sex\n\nAutomatic Taxi Stop Electric Cigarette Love Baby\n\nHotel Rock'n'roll Discotheque Electric Super Sex\n\n\n\nI got the whiskey, baby\n\nI got the whiskey\n\nI got the cigarettes\n\n\n\nYou are a super ultra maxi mega super funky American love baby\n\nOh I need a super star\n\nI need a candy bar\n\n\n\nAutomatic Taxi Stop Electric Cigarette Love Baby\n\nHotel Rock'n'roll Discotheque Electric Super Sex\n\nAutomatic Taxi Stop Electric Cigarette Love Baby\n\nHotel Rock'n'roll Discotheque Electric Super Sex\n\n\n\nYou are a super ultra maxi funky American love baby\n\n\n\nHey there mama, hey there pa\n\nGot sexy googoo baby talk\n\nGot california baby dolls alright\n\nYes hello my name is Mark\n\nNot super rich, nor super star\n\nDid you know the president is super super super sexy\n\n\n\nAutomatic Taxi Stop Electric Cigarette Love Baby\n\nHotel Rock'n'roll Discotheque Electric Super Sex\n\nAutomatic Taxi Stop Electric Cigarette Love Baby\n\nHotel Rock'n'roll Discotheque Electric Super Sex\n\n\n\nDid you know the president is super super super sexy\n\n\n\nI got it all year long", "source": "lyrics.ovh", "title": "Super Sex", "album": "Yes"}, "73396": {"lyrics": "3 ContributorsPotion Lyrics[Verse 1]\nGive me a potion to make me love you\nGive me a potion to make me care\nGive me a potion to make me love you\nMake it a double\nMake it a double\nBelow the ocean, i make a bed down there\nBelow the ocean, i gotta live somewhere\nMaybe a graveyard. yeah maybe. i don't care\n\n[Chorus]\nWhy can't love be blind\nInstead of just a blind man cryin'\nWhy can't love be\nWhy can't love be blind?\n\n[Verse 2]\nThanks for the potion to make me love you\nThanks for the potion to make me care\nYour charms are workin' on me\nYour charms are workin' hard\nYour charms are workin' on me\nYour charms are workin' hard\nThanks for the potion to make me love you\nMake it a double\nMake it a double", "source": "Genius", "title": "Potion", "album": "Like Swimming"}, "73393": {"lyrics": "2 ContributorsEleven O’Clock Lyrics[Refrain]\nAh! Hey!\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nI go out\nI go out\nOh!\n\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nI go out\nI go out\nOut\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nEvery night about\nEvery night about\nEvery night about\nEleven O'Clock\n\nI go out\nI go out\nI go out", "source": "Genius", "title": "Eleven O’Clock", "album": "Like Swimming"}, "73411": {"lyrics": "3 ContributorsI’m Yours, You’re Mine Lyrics[Verse 1]\nOn my fingertips\nOn the tip of my tongue\nI register your every touch\nI hear your smell\nI hear your smile\nFast as light\nTwo hundred miles\n\n[Chorus]\nAnd all across that line\nStretched between your bed and mine\nAll alone just for tonight\nI'm yours and you're mine\n\n[Verse 2]\nI got birds that shiver in a forest so thick\nI got hands full of magic tricks\nAnd I'll part those branches with my hands\nClear the landmines from your path\n\n[Chorus]\nAnd all across that line\nStretched between your bed and mine\nAll alone just for tonight\nI'm yours and you're mine\n\n\n[Chorus]\nAnd all across that line\nStretched between your bed and mine\nAll alone just for tonight\nI'm yours and you're mine\n\n[Verse 3]\nOn my fingertips\nOn the tip of my tongue\nI register your every touch\nI'll row the boat across the lake\nWe got smoke, we got perfume in our wake\n\n[Chorus]\nAnd all across that line\nStretched between your bed and mine\nAll alone just for tonight\nI'm yours and you're mine", "source": "Genius", "title": "I’m Yours, You’re Mine", "album": "The Night"}, "73410": {"lyrics": "3 ContributorsSo Many Ways Lyrics[Verse 1]\nIs this the way that you like it?\nIs this what you had in mind\nWhen you called above to the angels\nFor the six hundred and sixty sixth time?\nHey, what about this?\nWhat about this\nShake it\n\n[Verse 2]\nWhat do you want and how do you like it?\nHow many times? Is this the right socket?\nWhat do I wear and what do I say?\nPlease tell me again how we get there\nPlease tell me again how we get there\n\n[Chorus]\nSo many ways to get a lift\nSo many ways to get your head unzipped\n\n[Bridge]\nToo late for anymore questions\nThe preamble is done\nThe overture's ended\nThe drawbridge is up\nCat's out of the bag\nAnd looking for a sofa to scratch\nLooking for a sofa to scratch\n\n\n[Verse 3]\nThis the way that you like it\nThis what you had in mind\nWhen you called above to the angels\nFor the six hundred and sixty sixth time\nHey, what about this?\nWhat about this\nWhat about this\nShake it\n\n[Chorus]\nSo many ways to get a lift\nSo many ways to get your head unzipped\nSo many ways to get a lift\nSo many ways to get your head unzipped\nSo many ways to get a lift\nSo many ways to get your head unzipped\n\n(Mark talking backwards for a second)", "source": "Genius", "title": "So Many Ways", "album": "The Night"}, "73416": {"lyrics": "6 ContributorsTest-Tube Baby / Shoot’m Down Lyrics[I. Test-Tube Baby]\n\n[Chorus]\nI'm just a test-tube baby, I'm just a test-tube baby\nI start out clean each day, I start out fresh and clean\nI start out clean each day, I'm just a test-tube baby\n\n[Verse]\nI have a pinch of this, I have a taste of that\nI have a glass of this, I have a jug of that\nI have a bag of this, I have a box of that\n\n[Chorus]\nI start out clean each day, I start out fresh and clean\nI start out clean each day, I'm just a test-tube baby\n\n[II. Shoot'm Down]\n\n[Chorus]\nShoot a crack smoker down, shoot a crack dealer down\nShoot'm down, shoot'm down\nShoot'm down, shoot'm down\nShoot a crack smoker down\n\n[Verse]\nShoot a beer drinker down, shoot a beer drinker down\nShoot a pot smoker down, shoot a bartender down\nShoot'm down, shoot'm down\nShoot'm down, shoot'm down\nHey, shoot Colombia down, shoot Mexico down\nShoot Panama down, shoot El Salvador down\nShoot'm down, shoot'm down\nShoot'm down, shoot'm down\n\n\n[Outro]\nShoot'm down, shoot'm down\nShoot'm down, shoot'm down\nShoot'm down, shoot'm down", "source": "Genius", "title": "Test-Tube Baby/Shoot’m Down", "album": "Good"}, "73382": {"lyrics": "5 ContributorsI Had My Chance Lyrics[Chorus]\nI had my chance and I let it go\nI had my chance and I let it go\nWell, if I ever have myself another chance like that\nI'm gonna grab it and I won't look back\nI'm gonna grab it and I won't look back\n\n[Verse]\nSometimes I'm too careful\nI walk just like I'm carrying a hand grenade\nIt's going tick tick tick tick tick tick tick tick\nTicking ticking ticking in my hand\nIt's going tick tick tick tick ticking in my hand\nTick tick ticking in my hand\n\n[Chorus]\nAnd if I ever have myself another chance like that\nI'm gonna grab it and I won't look back\nYeah, if I ever have myself another chance like that\nI'm gonna grab it and I won't look back\nI'm gonna grab it and I won't look back", "source": "Genius", "title": "I Had My Chance", "album": "Yes"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

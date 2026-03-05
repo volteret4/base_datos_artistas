@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swans — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Swans</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">S</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Swans</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>1982</strong></span><span class="meta-chip"><strong>5</strong> álbumes en colección</span><span class="meta-chip"><strong>64</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">post-punk</span><span class="tag">industrial</span><span class="tag">experimental</span><span class="tag">noise rock</span><span class="tag">no wave</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/79S80ZWgVhIPMCHuvl6SkA" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/user/OfficialSwans" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://swans.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Swans" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/3285dc48-9505-469d-ad8a-bdf2d3dba632" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/154588" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Swans es una influyente banda estadounidense de rock experimental, folk y post-industrial activa desde 1982, dirigida por el vocalista, compositor y multi-instrumentalista Michael Gira. Siendo uno de los primeros grupos emergentes de la escena neoyorquina de los ochenta, tuvo un constante cambio de músicos. Además de Gira, los otros semi-constantes miembros fueron la teclista y vocalista Jarboe y el guitarrista Norman Westberg. Desde 1982 a 1985 Swans se conformó por Gira como vocalista y bajista, Jonathan Kane en la batería y Sue Hanel como guitarrista, la cual colaboro únicamente con la banda en la compilación “Body To Body, Job To Job”. Hanel no estuvo mucho tiempo en el grupo y fue remplazada por Bob Pelozza. En este periodo de tiempo en la banda estuvo el saxofonista Daniel Galli-Duani. Su álbum debut “Swans” es notablemente diferente de cualquier trabajo posterior. La prensa lo catalogo como un ruido lento de guitarras estruendosas, y una gran palpitación de tambores, todo esto seguido por las mórbidas y violentas líricas de Gira.</p><p>Su primer lanzamiento oficial “Filth” (1983)  fue el primero en el que el guitarrista Norman Webstern participó y después de este en todos los demás excepto en “Love of Life”. Su siguiente proyecto “Cop+Young God” (1984) continua con la misma línea musical que los anteriores con sonidos pesados extremadamente lentos. En uno de sus conciertos la banda estaba tocando a unos niveles de volumen tan extremadamente altos hasta inducir al vomito a algunos miembros de la audiencia y la policía cancelo el show, esto le dio una reputación al nombre Swans que contribuyo con la retirada de Gira de la banda.</p><p>En 1986 con el álbum “Greed” se vio una nueva adición al grupo con la vocalista y tecladista Jarboe. Su presencia despojo a la banda de una parte de esa brutalidad para convertirla en algo mas siniestro. Este fue seguido por su álbum “gemelo” “Holy Money” en el cual Jarboe participó por primera vez como voz principal. “Holy Money” también fue el primer álbum que tuvo elementos acústicos en particular la harmónica. “Children of God” (1987) expandió la parte vocal de Jarboe, las historias retratadas aquí, son aun más insólitas, considerando la adición con imágenes religiosas. La intención era, ni burlarse, ni abrazar la religión, pero experimentar con el poder inherente en sus mensajes y la hipocresía de muchos de sus líderes.</p><p>Después del “Children of God” Gira dijo estar cansado de la reputación que llevaba la banda como dolorosamente ruidosa  y tomó una decisión respecto al nuevo sonido que debería tomar la banda introduciendo más elementos acústicos y destacando a Jarboe como cantante. El primer resultado de este cambio fue un álbum “Skin” (para Europa) y “World of Skin“ (para Estados Unidos) con la participación vocal de Gira como de Jarboe por igual. La banda siguió con esta transformación con un inesperado cover de “Love Will Tear Us Apart” canción de Joy Division lanzada en 1988, Gira y Jarboe son la voz principal en diferentes versiones de esta, años después Gira admitió el lanzamiento como un error.</p><p>El sencillo fue seguido por “The Burning World” (1989) el primer gran lanzamiento de la banda. Para este álbum  Gira, Jarboe y Webstern mezclaron elementos de trabajo previos con Folk. Y otros elementos mundiales. En este se ven melodías más pop aunque la letras estaban dirigidas a temas como la depresión, muerte, avaricia y desesperación. Incluso hicieron el cover de “Can’t Find My Way Home” popular por Steve Winwood.</p><p>“White Light from the Mouth of Infinity” (1991) fue el siguiente gran lanzamiento, una mezcla acertada de sus previos trabajos de rock duro y estilos de pop posteriores. A este álbum lo siguió “Love of Life” (1992) llevando al grupo aún más hacia lo experimental y luego “The Great Annihilator” (1995) considerado uno de los albumes más accesible por el curso tan definido que ya llevaba la banda.</p><p>Con otros proyectos ocupando su tiempo Michael Gira decide terminar el grupo con un úl…</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>4/130 en Discogs · 5 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_270443','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Swans</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270444','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Filth</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270446','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Cop</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270445','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Young God</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270533','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Plow!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270509','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Speed Trials</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270449','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">A Long Slow Screw</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270447','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">A Screw</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270448','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Greed</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270450','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Holy Money</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270451','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Public Castration Is A Good Idea</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270453','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Time Is Money (Bastard)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270452','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Time Is Money (Bastard) / A Screw</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270454','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Children Of God</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270511','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">It&#x27;s Clean, It Just Looks Dirty</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270456','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Kings Of Independence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270566','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Live In Brno 1987</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270455','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">New Mind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270510','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Smack My Crack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270567','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Živi V Ljubljani</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270457','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Feel Good Now</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270534','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Indie Top 20 Volume V - Spirit Of Independents</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270458','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Love Will Tear Us Apart</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270537','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">AOR CD Sampler</div><div class="disco-sub">CD, Promo, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270535','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">CMJ Presents Certain Damage! Volume 17</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270459','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Can&#x27;t Find My Way Home</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270536','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">MCA New Music AOR/Alternative</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270460','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Saved</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270461','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">The Burning World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270462','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Anonymous Bodies In An Empty Room</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270463','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Filth (L.P.#1, E.P.#1) 1982/83</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270464','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Body To Body Job To Job</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270465','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">White Light From The Mouth Of Infinity</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270540','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">111A Progressive</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270468','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Cop / Young God</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270539','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Going Underground</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270469','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Greed / Holy Money</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270467','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Love Of Life</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270471','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Love Of Life / Amnesia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270470','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Omniscience</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270466','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Real Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270538','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Soft Rock Sampler</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270472','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Celebrity Lifestyle · Mother / Father</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270473','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">The Great Annihilator</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270541','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Volume 2 July 1994</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270568','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">And God Created Indie...The Best Of New Wave Remix</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270542','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Indie♦Pendent</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270474','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Kill The Child - 1985,1986,1987 Live</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270512','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Quitters Club</div><div class="disco-sub">CD, Album, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270475','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Die Tür Ist Zu</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270476','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Soundtracks For The Blind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270543','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Urbanwear</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270477','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Children Of God / World Of Skin</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270513','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Fractuur</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270478','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">I Am The Sun</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270479','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Swans Are Dead</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270480','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Cop/Young God · Greed/Holy Money</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270481','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Various Failures 1988-1992</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270514','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Edge Of The Night</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270482','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Filth / Body To Body, Job To Job</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270483','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Forever Burned</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270515','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Shockwave</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270544','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Wave 180</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270545','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Die Nacht Singt Ihre Lieder - Original Soundtrack</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270516','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Retrogression</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270517','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">From The Kitchen Archives No.3 / Amplified: New Music Meets Rock, 1981-1986</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270546','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Some Bizzare Artists - Redefining The Prologue 1981-2006</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270569','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">The Post Punk Singles Volume. 3</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270519','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">The Unscathed Pulsation Of Decay</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270518','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Trembled</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270570','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Disc Is Eighties 2 - Rare Remixes From The Past</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270571','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Ten Inches Of Fear / 60 Minutes Of Fear</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270520','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">VTERVS</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270547','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Art Of Sysyphus - Extra &quot;Cover-Songs&quot;</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270548','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">CD Side 60</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270484','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">My Father Will Guide Me Up A Rope To The Sky</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270521','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Pantheon Of The Lesser</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270522','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Amen</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270549','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Mother Always</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270524','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Keringők (Valses)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270523','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Redrot</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_270485','1',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Seer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_270485"><div class="tl-header"><span class="tl-header-name">The Seer</span><span class="tl-header-info">post Punk · Young God Records</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">A Piece of the Sky, Part 2</span><span class="tl-dur">9:29</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Lunacy</span><span class="tl-dur">6:02</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">The Wolf</span><span class="tl-dur">1:33</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">93 Ave. B Blues</span><span class="tl-dur">5:17</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">The Apostate, Part 1</span><span class="tl-dur">13:12</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">The Seer, Part 1</span><span class="tl-dur">18:47</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">The Apostate, Part 2</span><span class="tl-dur">9:35</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">The Daughter Brings the Water</span><span class="tl-dur">2:34</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">The Seer, Part 2</span><span class="tl-dur">13:07</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">A Piece of the Sky, Part 1</span><span class="tl-dur">9:30</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Song for a Warrior</span><span class="tl-dur">3:49</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">The Seer Returns</span><span class="tl-dur">6:10</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Mother of the World</span><span class="tl-dur">9:49</span></div><div class="tl-song has-lyrics" data-song-id="63583"><span class="tl-num">6</span><span class="tl-title">Avatar</span><span class="tl-dur">8:43</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_270486','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">We Rose From Your Bed With The Sun In Our Head</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270525','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Failure</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270551','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">III</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270526','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">The Daughters (B​-​Sides)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270550','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Tunnelblind</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270554','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Mute Special Sampler 2014</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270552','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">N° 353</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270488','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Oxygen</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270553','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Best Of 2014</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_270487','1',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">To Be Kind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_270487"><div class="tl-header"><span class="tl-header-name">To Be Kind</span><span class="tl-header-info">post Rock · Young God Records</span></div><div class="tl-song has-lyrics" data-song-id="63573"><span class="tl-num">1</span><span class="tl-title">Screen Shot</span><span class="tl-dur">8:04</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Screen Shot</span><span class="tl-dur">8:04</span></div><div class="tl-song has-lyrics" data-song-id="63567"><span class="tl-num">1</span><span class="tl-title">She Loves Us</span><span class="tl-dur">17:00</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">She Loves Us</span><span class="tl-dur">17:00</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Just A Little Boy (For Chester Burnett)</span><span class="tl-dur">12:39</span></div><div class="tl-song has-lyrics" data-song-id="63570"><span class="tl-num">2</span><span class="tl-title">Just a Little Boy (For Chester Burnett)</span><span class="tl-dur">12:39</span></div><div class="tl-song has-lyrics" data-song-id="63568"><span class="tl-num">2</span><span class="tl-title">Kirsten Supine</span><span class="tl-dur">10:32</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Kirsten Supine</span><span class="tl-dur">10:32</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">A Little God In My Hands</span><span class="tl-dur">7:08</span></div><div class="tl-song has-lyrics" data-song-id="63574"><span class="tl-num">3</span><span class="tl-title">A Little God in My Hands</span><span class="tl-dur">7:08</span></div><div class="tl-song has-lyrics" data-song-id="63565"><span class="tl-num">3</span><span class="tl-title">Oxygen</span><span class="tl-dur">7:59</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Oxygen</span><span class="tl-dur">7:59</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Bring The Sun/Toussaint L’Ouverture</span><span class="tl-dur">34:05</span></div><div class="tl-song has-lyrics" data-song-id="63572"><span class="tl-num">4</span><span class="tl-title">Bring the Sun / Toussaint L’Ouverture</span><span class="tl-dur">34:05</span></div><div class="tl-song has-lyrics" data-song-id="63566"><span class="tl-num">4</span><span class="tl-title">Nathalie Neal</span><span class="tl-dur">10:14</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Nathalie Neal</span><span class="tl-dur">10:14</span></div><div class="tl-song has-lyrics" data-song-id="63571"><span class="tl-num">5</span><span class="tl-title">Some Things We Do</span><span class="tl-dur">5:09</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Some Things We Do</span><span class="tl-dur">5:09</span></div><div class="tl-song has-lyrics" data-song-id="63569"><span class="tl-num">5</span><span class="tl-title">To Be Kind</span><span class="tl-dur">8:22</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">To Be Kind</span><span class="tl-dur">8:22</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_270557','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Exclusive Mixtape For Industrial Soundtrack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270489','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Holy Money / A Screw</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270556','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Mix Tape 2014 - Die Songs Des Jahres</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270555','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Momentos 2014 Vol. I Canciones Internacionales</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270490','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">White Light From The Mouth Of Infinity / Love Of Life</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270527','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Land Beyond The Forest</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270559','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">ME-CD Nr. 0716</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270560','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Music From Time &amp; Space Vol. 61</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270561','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Mute Tonal Evidence 2016</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270558','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Signs Of The Times (15 Tracks Of The Month&#x27;s Best Music)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270492','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">The Glowing Man</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270491','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">When Will I Return?</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270493','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">The Great Annihilator - Drainland</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270494','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Soundtracks For The Blind / Die Tür Ist Zu</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270496','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Leaving Meaning.</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270562','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Musikexpress 11/19</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270495','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">What Is This?</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270497','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Children Of God / Feel Good Now</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270528','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Qualities Of Naught</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270572','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Country Worse</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270529','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Desolation Center</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270531','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Red Demo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270530','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Self Sabotage</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270498','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Is There Really A Mind?</div><div class="disco-sub">CD, Ltd, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270563','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">All Areas Volume 263</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270499','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Thank You Too</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_270500','1',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">The Beggar</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_270500"><div class="tl-header"><span class="tl-header-name">The Beggar</span><span class="tl-header-info">Experimental Rock · Mute</span></div><div class="tl-song has-lyrics" data-song-id="63609"><span class="tl-num">1</span><span class="tl-title">The Beggar Lover (Three)</span><span class="tl-dur">44:01</span></div><div class="tl-song has-lyrics" data-song-id="63614"><span class="tl-num">1</span><span class="tl-title">The Parasite</span><span class="tl-dur">8:27</span></div><div class="tl-song has-lyrics" data-song-id="63615"><span class="tl-num">2</span><span class="tl-title">Paradise Is Mine</span><span class="tl-dur">9:23</span></div><div class="tl-song has-lyrics" data-song-id="63608"><span class="tl-num">2</span><span class="tl-title">The Memorious</span><span class="tl-dur">8:39</span></div><div class="tl-song has-lyrics" data-song-id="63617"><span class="tl-num">3</span><span class="tl-title">Los Angeles: City of Death</span><span class="tl-dur">3:29</span></div><div class="tl-song has-lyrics" data-song-id="63612"><span class="tl-num">4</span><span class="tl-title">Michael Is Done</span><span class="tl-dur">6:09</span></div><div class="tl-song has-lyrics" data-song-id="63618"><span class="tl-num">5</span><span class="tl-title">Unforming</span><span class="tl-dur">5:55</span></div><div class="tl-song has-lyrics" data-song-id="63616"><span class="tl-num">6</span><span class="tl-title">The Beggar</span><span class="tl-dur">10:15</span></div><div class="tl-song has-lyrics" data-song-id="63611"><span class="tl-num">7</span><span class="tl-title">No More of This</span><span class="tl-dur">6:55</span></div><div class="tl-song has-lyrics" data-song-id="63610"><span class="tl-num">8</span><span class="tl-title">Ebbing</span><span class="tl-dur">11:04</span></div><div class="tl-song has-lyrics" data-song-id="63613"><span class="tl-num">9</span><span class="tl-title">Why Can&#x27;t I Have What I Want Any Time That I Want?</span><span class="tl-dur">7:45</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_270501','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Live Rope</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_270502','1',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Birthing</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_270502"><div class="tl-header"><span class="tl-header-name">Birthing</span><span class="tl-header-info">Unknown · Mute</span></div><div class="tl-song has-lyrics" data-song-id="63581"><span class="tl-num">1</span><span class="tl-title">The Healers</span><span class="tl-dur">21:41</span></div><div class="tl-song has-lyrics" data-song-id="63579"><span class="tl-num">2</span><span class="tl-title">I Am a Tower</span><span class="tl-dur">19:17</span></div><div class="tl-song has-lyrics" data-song-id="63577"><span class="tl-num">3</span><span class="tl-title">Birthing</span><span class="tl-dur">22:20</span></div><div class="tl-song has-lyrics" data-song-id="63580"><span class="tl-num">4</span><span class="tl-title">Red Yellow</span><span class="tl-dur">6:51</span></div><div class="tl-song has-lyrics" data-song-id="63575"><span class="tl-num">5</span><span class="tl-title">Guardian Spirit</span><span class="tl-dur">10:57</span></div><div class="tl-song has-lyrics" data-song-id="63576"><span class="tl-num">6</span><span class="tl-title">The Merge</span><span class="tl-dur">15:19</span></div><div class="tl-song has-lyrics" data-song-id="63578"><span class="tl-num">7</span><span class="tl-title">(Rope) Away</span><span class="tl-dur">19:10</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_270564','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">With</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270507','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">1982-83 CBGB’s, Sin Club, Pyramid</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270508','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Amsterdam 88</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270506','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Haltern 1988</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270503','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Lawrence 1989</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270505','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Live #2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270504','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Live (Nürnberg, 3.11.97)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270532','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Theory Of Machines</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_270565','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Timebomb</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/20243/reviews/4151660" target="_blank" rel="noopener">Album Review: Anna von Hausswolff - Dead Magic / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>For   Dead Magic  , her fourth studio album,   Anna von Hausswolff   has fully embraced the post-everything vibes of her last two records – 2012’s   Ceremony   and 2015’s   The Miraculous  . Multiple tours with Swans have clearly had an impact. Von Hausswolff has embraced a short</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/perfume-genius-glory-album-review" target="_blank" rel="noopener">Perfume Genius&#x27;s &#x27;Glory&#x27; Is a Bright Return to Form │ Exclaim!</a></div><div class=feed-snippet>I&#x27;ll never forget the first time I encountered the music of   Perfume Genius  . For some reason, the music video for the singer-songwriter born Mike Hadreas&#x27;s 2012 breakthrough single &quot;Hood&quot; appeared as a suggested clip while I was mindlessly scrolling Pornhub, living alone for t</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/346560-swans-the-beggar.php" target="_blank" rel="noopener">AOTY Summary - Swans - The Beggar (User: 81/Critic: 77)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 81/100 (based on 2023 ratings) Critic Score: 77/100 (based on 16 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/the-beggar/swans" target="_blank" rel="noopener">Metacritic Summary - Swans - The Beggar (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 10 critic reviews Distribution: +9 ±10 -10</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theskinny.co.uk</span></div><div class="feed-title"><a href="https://www.theskinny.co.uk/music/reviews/albums/swans-the-beggar" target="_blank" rel="noopener">Swans - The Beggar album review: The Skinny</a></div><div class=feed-snippet>Swans – The Beggar     Swans continue to tone back the aggression on The Beggar, feeling like a band once again developing a new identity, one that’s still coalescing into its full shape     ★  ★  ★        | 19 Jun 2023              Album title:              The Beggar           </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>slantmagazine.com</span></div><div class="feed-title"><a href="https://www.slantmagazine.com/music/swans-the-beggar-album-review/" target="_blank" rel="noopener">Swans ‘The Beggar’ Review: Reliably White-Knuckled Grandiosity</a></div><div class=feed-snippet>Spitting in the face of the “lone genius” myth that continues to plague art discourse, Swans is a far more collaborative entity than they’re usually credited for. The ever-shifting band can be compared to a brotherly pact of sorts, one forged between whoever happens to exist with</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2023/06/25/swans-the-beggar/" target="_blank" rel="noopener">Swans: The Beggar - Spectrum Culture</a></div><div class=feed-snippet>The Beggar   is more dense modernist text to be pored over and deciphered than escapist beach read. Even the poppy lead single, “Los Angeles: City of Death” — one-third the length of many songs on   The Beggar   at three-and-a-half minutes — ends with a radioactive electron cloud</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2023/jun/23/swans-the-beggar-review-dark-and-unsettling-purifying-and-beautiful" target="_blank" rel="noopener">Swans: The Beggar review – dark and unsettling, purifying and beautiful | Music | The Guardian</a></div><div class=feed-snippet>I  n the 80s and early 90s, when   Swans   were routinely described as “the loudest experimental band in the world”, their pulverising shows would see audiences vomiting or heading for the exits. Michael Gira and cohorts have ploughed a quieter furrow since “reactivating” in 2010</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theartsdesk.com</span></div><div class="feed-title"><a href="https://www.theartsdesk.com/new-music/album-swans-beggar" target="_blank" rel="noopener">Album: Swans – The Beggar review - Michael Gira’s shamanic crew return with two hours of brooding heft and grit</a></div><div class=feed-snippet>It’s some 40 years since Swans first made a name for themselves through the sheer volume of their live performances and provocative song titles like “Time is Money (Bastard)” and “Raping a Slave”. Irritated by this reputation though, it wasn’t long before band leader Michael Gira</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-swans-the-beggar/" target="_blank" rel="noopener">Album Review: Swans – The Beggar – Beats Per Minute</a></div><div class=feed-snippet>[Young God/Mute; 2023]     ◒ a postcard:     Hey Michael, it’s been a while. I’m happy to hear that you’re doing well – or as good as possible in the rumbling of the 21  st   century. Part of me has this vision of our time as the labor of a new man, but I suspect the same is true</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/3995-swans-the-seer.php" target="_blank" rel="noopener">AOTY Summary - Swans - The Seer (User: 89/Critic: 86)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 89/100 (based on 2012 ratings) Critic Score: 86/100 (based on 34 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/the-seer/swans" target="_blank" rel="noopener">Metacritic Summary - Swans - The Seer (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 32 critic reviews Distribution: +30 ±32 -32</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/swans-the-seer/" target="_blank" rel="noopener">Swans - The Seer | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>Swans – The Seer                                                                                                 20 · 08 · 2012                                                      The second record by the New York post-punks since they reformed in 2010, ‘The Seer’ sees the now-f</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>rollingstone.com</span></div><div class="feed-title"><a href="https://www.rollingstone.com/music/music-album-reviews/the-seer-252070/" target="_blank" rel="noopener">The Seer</a></div><div class=feed-snippet>Rolling Stone Review:  Rollingstone Logo        Click to expand the Mega Menu         Click to Expand Search Input               	Music    	Politics    	TV &amp; Movies    	Culture    	RS Recommends          	Got A Tip?     	Account     	Welcome    	Manage Account    	Manage Print Ac</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pastemagazine.com</span></div><div class="feed-title"><a href="https://www.pastemagazine.com/music/swans-the-seer" target="_blank" rel="noopener">Swans: The Seer - Paste Magazine</a></div><div class=feed-snippet>Introducing Endless Mode: A New Games &amp; Anime Site from Paste  In music, “lengthy” doesn’t necessarily equal “epic.” But in the case of   The Seer  , the 12th studio album from experimental post-punk act Swans, the two terms are basically interchangeable.  Michael Gira, the veter</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>slantmagazine.com</span></div><div class="feed-title"><a href="https://www.slantmagazine.com/music/swans-the-seer/" target="_blank" rel="noopener">Review: Swans, ‘The Seer’ - Slant Magazine</a></div><div class=feed-snippet>Sprawling across two discs, comprising 11 tracks and two hours, Swans’s   The Seer   has a pretty alien configuration for an album, with songs ranging from one to 32 minutes in length. Parsing the reasoning behind the differences between the discs or the placement of the track br</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>independent.co.uk</span></div><div class="feed-title"><a href="https://www.independent.co.uk/arts-entertainment/music/reviews/album-swans-the-seer-young-god-8081158.html" target="_blank" rel="noopener">Album: Swans, The Seer (Young God) | The Independent | The Independent</a></div><div class=feed-snippet>Michael Gira, Swans&#x27; lead noise-rock believer, calls   The Seer   &quot;the culmination&quot; of a life&#x27;s work.  It&#x27;s no idle boast: over two hours, their 12th album covers all points from brutality to beauty in pursuit of epiphanies. The 32-minute title track and &quot;Avatar&quot; exult in extreme</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2012/08/swans-the-seer-young-god/" target="_blank" rel="noopener">Review: Swans, &#x27;The Seer&#x27;</a></div><div class=feed-snippet>8     SPIN Rating:   8 of 10  Release Date:   August 28, 2012  Label:   Young God        Over 11 Swans and five Angels of Light albums, the mercilessly stern Michael Gira has played prison warden, funeral director, S&amp;M slavemaster,   Faces of Death   documentarian, executioner, w</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2012/aug/23/swans-the-seer-review" target="_blank" rel="noopener">Swans: The Seer – review | Swans | The Guardian</a></div><div class=feed-snippet>S  wans&#x27; reputation arrives before them: the &quot;loudest&quot; or &quot;heaviest&quot; band in the world, with dark rumours of punishing gigs making audiences vomit. Their second album since reforming in 2010 after a 14-year hiatus won&#x27;t quite so terrify the faint-hearted, but is certainly a chall</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theskinny.co.uk</span></div><div class="feed-title"><a href="https://www.theskinny.co.uk/music/reviews/albums/swans-the-seer" target="_blank" rel="noopener">Album Review: Swans – The Seer | The Skinny</a></div><div class=feed-snippet>Album title:               The Seer               Artist:              Swans                Label:              Young God               Release date:              27 Aug                  With  a running time of two hours, Swans&#x27; second album since the project&#x27;s  reactivation in 2</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/swans-the-seer-102802" target="_blank" rel="noopener">Swans – The Seer | The Line of Best Fit</a></div><div class=feed-snippet>If you believe Swans leader Michael Gira,   The Seer   is the culmination of thirty years’ worth of work. I’m not inclined to call him a liar. Through whatever medium he’s used to deliver his art, be that Swans, Angels of Light or his equally captivating solo acoustic performance</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2012/08/album-review-swans-the-seer-2/" target="_blank" rel="noopener">Album Review: Swans - The Seer</a></div><div class=feed-snippet>The bulk of the 32 minute title track on   The Seer   is two chords, one tritone apart from each other, played over and over again. The interval –   once thought to actually be demonic   – heaves back and forth, collapsing and recollecting like throwing a two-ton burlap sack of n</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-swans-the-seer/" target="_blank" rel="noopener">Album Review: Swans – The Seer – Beats Per Minute</a></div><div class=feed-snippet>[Young God; 2012]  Not many albums get the kind of progressive documentation that   The Seer   received prior to its release. There was a live album earlier this year (  We Rose From Your Bed With The Sun In Our Head  ) that featured almost an hour’s worth of material that ended </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/swans-the-seer-review/" target="_blank" rel="noopener">Swans — The Seer | The Quietus</a></div><div class=feed-snippet>Age is wasted on the old. Seriously. Imagine what our precarious, tough-as-nails generation could achieve if it was provided with the kind of cultural opportunities the post-war baby boomers enjoyed. Imagine if all those young artists, academics, media types, and computer geeks w</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/16964-the-seer/" target="_blank" rel="noopener">Swans: The Seer Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Swans are a band that conjure primal forms of power: thunder and lightning, fire and brimstone, master over slave, predator over prey. Their earliest albums came out in the wake of New York&#x27;s no wave scene, a loose, radical contest to see who could make rock&#x27;n&#x27;</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>bbc.co.uk</span></div><div class="feed-title"><a href="http://www.bbc.co.uk/music/reviews/gg4z/" target="_blank" rel="noopener">BBC - Music - Review of Swans - The Seer</a></div><div class=feed-snippet>BBC Review        A double-album masterpiece from one of the most vital rock bands on the planet.               Chris Power        2012                 The Seer is a masterpiece to be considered alongside   Swans  ’ best albums: 1984’s brutal Cop, the more nuanced Children of God</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/swans/seer" target="_blank" rel="noopener">Swans: The Seer - Music Review - No Ripcord</a></div><div class=feed-snippet>Swans   The Seer     (Young God Records)     To delve into the work of Michael   Gira   is to accept the man’s excesses as well as his triumphs.  Musically speaking, the impresario of No Wave’s longest living entity, Swans,   Gira   has cultivated a grand and amorphous canon that</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/17185/reviews/4145372" target="_blank" rel="noopener">Album Review: Swans - The Seer / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>Michael Gira: &#x27;  The Seer   took 30 years to make. It’s the culmination of every previous   Swans   album, as well as any other music I’ve ever made…&#x27;       Swans are a band that attracts superlatives. I’m not going to argue for Swans as the best, or the heaviest, the loudest, or</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/13202-swans-to-be-kind.php" target="_blank" rel="noopener">AOTY Summary - Swans - To Be Kind (User: 89/Critic: 88)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 89/100 (based on 2014 ratings) Critic Score: 88/100 (based on 38 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/to-be-kind/swans" target="_blank" rel="noopener">Metacritic Summary - Swans - To Be Kind (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 35 critic reviews Distribution: +33 ±35 -35</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1982</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Michael Gira,Godspeed You! Black Emperor,Jarboe,Glenn Branca,This Heat</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">post-punk,industrial,experimental,noise rock,no wave</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">4 tengo / 130 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">41</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/SwansOfficial" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://www.instagram.com/swans_official" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://www.youtube.com/user/OfficialSwans" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="https://swans.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://soundcloud.com/swansofficial" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/154588" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://www.imdb.com/name/nm0841739/" target="_blank" rel="noopener">IMDb</a><a class="net-link" href="https://en.wikipedia.org/wiki/Swans_(band)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Michael Gira</div><div class="similar-item">Godspeed You! Black Emperor</div><div class="similar-item">Jarboe</div><div class="similar-item">Glenn Branca</div><div class="similar-item">This Heat</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Swans</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"63576": {"lyrics": "I love you mommy\r\n(Whistling)\r\nErste, zwei, drei, vier, eight, sechs, sieben, ocht\r\nOne, two, three, four, five, six, seven, eight, nine, ten\n\nNine, eight, seven, six, five, four, three, two\n\nErste, zwei, drei, vier, eight, sechs, sieben, ocht, neun, zehn!\n\n\n\n(Vocalizing)\n\n\n\nNow, a light grows inside\n\nPainting shadows, under skin\n\nSpreading slowly in a tide\n\nFlooding fingers, limbs, sealing eyes\n\n\n\n(Ah, na, na, na, na, na, na, na, na, na, na...)\n\n\n\nAnd here, is a forest\n\nAnd hеre, is a stone\n\nRight herе, are the marks they made\n\nI still hear them, they still call\n\nThey sing through me, they still sing\n\n\n\n(Ah, na, na, na, na, na, na, na, na, na, na...)\n\n\n\nAnd I, I will wander, in a lake, under water\n\nWhere the jewels drift by me forever\n\nWhere their minds combine and silence is laughter\n\nWhere waking is dreaming, where motion is stillness\n\nWhile I, I drift in the tides, in wonder, going under\n\n\n\nPom pom pom, pom, pom\n\nPom pom pom, pom, pom\n\nPom pom pom, pom, pom\n\nPom pom pom, pom, pom", "source": "lyrics.ovh", "title": "The Merge", "album": "Birthing"}, "63575": {"lyrics": "My bones are your bones\r\nNow you're never alone\r\nThe circle is closed\r\nYour future is Known\r\nTo know what is sown\r\nIn the hole down below\n\nJust go where I flow\n\nTo reap what I own\n\n\n\nThe deeper you breathe, the deeper I creep\n\nTo sever the seam, cut me in your dream\n\nNow backwards in time, we're crawling a line\n\nMy near is your far, my scar is your star\n\nDown under my gaze, your freedom is fake\n\nYour name is replaced, your mirror is my face\n\nIn my universе, your prayer is my curse\n\nThe quеstion is what, what? The answer is worse (Worse, worse, worse)\n\n\n\nNow get on this stick! Now swim in this shit!\n\nNow dig in this pit! Suck milk from my tit!\n\nCome take what is left! Now cut off my sex!\n\nAh, the fire in your sky is the black in my eye\n\nAh, the stone that we ride, ride, is spinning and cracked\n\nIn my universe, your future is last\n\nCome into this song! Like naked in light!\n\nNow peel off your skin! Ah, it's my world you're in!\n\nIn the glitter above, in an ocean of mud\n\nIn a city in flames, deep down in your brains\n\nI am lifting you up, up! I am eating your head!\n\nNow feed me my find! My life is your death!", "source": "lyrics.ovh", "title": "Guardian Spirit", "album": "Birthing"}, "63578": {"lyrics": "And where has Alice gone?\r\nAnd where has William gone?\r\nAnd where has poor Catherine gone?\r\nAnd where has Simon gone?\r\nTo some place inside or some place far beyond?\n\nOh, where have we all gone?\n\nOh, where have they all gone?\n\nWe are gone, gone, gone, gone, gone, gone, gone\n\n\n\nClear water flows, deep down, below\n\nThe water knows the taste of gold\n\n\n\nAway, away, away, away\n\nAway, away, away, away, away, away\n\nAnd gone\n\n\n\nI’ll stir the stars to feed your eyes\n\nWe’ll drift away in dreams, tonight\n\n\n\nAway, away, away, away\n\nAway, away, away, away, away, away\n\nAnd gone", "source": "lyrics.ovh", "title": "(Rope) Away", "album": "Birthing"}, "63580": {"lyrics": "While gathering glitter your arms reach into heaven\r\nThey’re bending then breaking and cracked\r\nYour mind is a lie and a lie is a line spinning in a spiral\r\nGlowing in air that is thick and opaque and is black\r\nFlat dead black\r\nUseless screaming while chewing the ceiling\n\nThe mouth that is screaming is the mouth that is breathing red dust\n\nIt’s in us, red dust\n\nLicking your fingers your butter your shadow your belly is pregnant with plaster and sawdust and lust\n\nFeed it is, in disgust\n\nYour eyes are reversing traversing red canyons in thе floor of an ocean swirling with sulfur, carbon and rust\n\nIt’s in us\n\nLust: is in us\n\nDisgust: is in lust\n\nLust: is disgust\n\nRed in mind: red yеllow moon\n\nRed yellow eye: red yellow room\n\nRed sucking tongue: the red will come\n\nThe red will come\n\nThe red will come", "source": "lyrics.ovh", "title": "Red Yellow", "album": "Birthing"}, "63579": {"lyrics": "I, alone, will fix it\r\nI, alone, will fix it\r\nI, alone, will fix it\r\nI, alone, will fix it\r\nI, alone, will fix it\r\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\n\n\nWith thin boneless fingers and pink polished nails\n\nI am searching for truth in the fat folds of your blunder\n\nSpeak up, Dick! Bring wonder, bring plunder\n\nBring your fish-headed fixer to whisper my ear\n\nPlease worry me here, tongue that victim in there\n\nRevenge me a jagged course deep, deep, inside\n\nClimb stairs through coarse hairs, now ride, now ride\n\nThen exit and jet it spraying foam through the air\n\nOver concrete islands and neon green palms\n\nOver fields of shining neonicotinoid lawns\n\nOver upturned faces searching fading, lost stars\n\nOver smashed pipelines of sewage flooding polished new cars\n\nOver crossed lines in jungles buried thousands of years\n\nOver mountains collapsing, ravaged, and speared\n\nOver rivers of salt feeding open-mouthed need\n\nHere I come, here I come, here I weep, here I bleed\n\nWash my blood-blubbered scum with gritted, black oil\n\nJust show me an ocean and I'll fart as it boils\n\nI am gathering souls, I am gathering your scabs\n\nI am the best fucking fuck that you never will have\n\n\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\nI, alone, will fix it\n\n\n\nI am a tower, I am a tower, I am a tower, I am a tower\n\nI am a tower, I am a tower, I am a tower, I am a tower\n\n\n\nI see the dawned light rise, up round the edge of skies\n\nI reach up into the night, I grab my sword to fight\n\nAnd all you millions of fools, down in your swimming pools\n\nI am collecting heads, I am the last man left\n\n\n\nI am a tower, I am a tower, I am a tower, I am a tower\n\nI am a tower, I am a tower, I am a tower, I am a tower\n\n\n\nI am the power of mind, and if I think it it’s mine\n\nI am a kingdom of one, behold what I have become\n\nDown in the belly of earth, I hereby nullify your birth\n\nNow everything is mine, I am the end of time\n\n\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\nI am a tower, tower\n\n\n\nI am a lamb\n\nI am a kitten\n\nI am a kitten\n\nI am a tiny pink bubble\n\nDrifting on the wind", "source": "lyrics.ovh", "title": "I Am a Tower", "album": "Birthing"}, "63577": {"lyrics": "In light your skin is golden\r\nThe truth remains unspoken\r\nThe door was closed but opens\r\nWith mind and limb interwoven\r\nI'll go now, I'll go now\n\nI'll go now, I'll go now\n\n\n\nThrough a tunnel carved in the air\n\nI am falling\n\nI can hear them, voices calling\n\nChildren singing, laughing, screaming without meaning\n\nColors shifting, vaporizing\n\nSifting oceans here in my hands disappearing\n\n\n\nWill it end? Does it end?\n\nWill it end? Does it end?\n\nTo begin at the end\n\nWill it end? Does it end?\n\nDoes it endlessly end in the end?\n\nWill it end? Will it end?\n\nDoes it end? Does it end?\n\nDoes it end? Does it end?\n\nDoes it end? Does it end?\n\nDoes it end? Will it end?\n\n\n\nPay attention motherfuckers\n\n(Reversed Voice)\n\n\n\nI saw you, I saw you\n\nBeneath the sea, I saw you\n\nI saw you\n\nBehind the air, above the sky\n\nI saw you\n\nBa-ba-", "source": "lyrics.ovh", "title": "Birthing", "album": "Birthing"}, "63581": {"lyrics": "I am the mother of our daughter\r\nMy wings spread out across the sky\r\nShe fell from heaven but I caught her\r\nThe light flies out from in my thighs\r\nAnd I will punish those that hurt her\r\nAnd I will comfort those that nurture\n\nI am the mother of our slaughter\n\nI break your bones to feed our daughter\n\nIn buried dreams I sift the powder\n\nInside your throat I hid her thunder\n\nI killed the daughter in my own mother\n\nNow I’m my mother going under, under, under, under\n\nThe wolves are swimming in our harbor\n\nOur lungs are breathing in black water\n\nThe heavens rain down knives of silver\n\nTo kiss our bodies in the river\n\nSo many minds, so much to choose\n\nSo many heartaches, so much to lose\n\nSo many angels, sailing through dust\n\nSo many teardrops, so many pearls\n\nI’m calling you my light, I’m calling you my light\n\nI’m calling you my light, I’m calling you home\n\nEvery night I bend my knees\n\nI pray for you to comfort me\n\nI pray for you to clean my eyes\n\nI pray for you to wash my mind", "source": "lyrics.ovh", "title": "The Healers", "album": "Birthing"}, "63608": {"lyrics": "I see the turquoise lake spread out flat between the desert hills\r\nI feel the sun penetrate my skin\r\nI feel it melt the marrow in my bones\r\nI hear the engines grinding, relentless\r\nCrushing stone\r\nCrushing stone\n\nGiant steel insect arms rise up in clouds of rust\n\nThen they pivot and they groan\n\nAs they violate and they thrust\n\nDown we ride into the pit\n\nFirst we’re swallowed, then we’re folded into it\n\nInside our gouged mouth\n\nNew home is a liquid that is velvet, black and slick\n\nIt slides down our throats and it fill up our lungs\n\nFeeding young minds with thickened oil and blackened scum\n\nClawing blind, pounding rock\n\nKilling light with grit and grime\n\nBreaking hands, marking time, sucking dust, sucking dust\n\nSweating copper tears that are sent up in buckets to the crust\n\nBut way, way, way up high\n\nThere’s a square hole that opens up to the sky\n\nExhaling hollow thoughts that like sparrows now fly\n\nScattering tiny shadows over continents of pale and hardened mud\n\nFollowing a clear and singing thread that leads us backwards\n\nTo a home that never really was\n\n\n\nDeep in the guts of the Earth\n\nWe work, we work\n\nDeep in the heart of the hurt\n\nWe work, we work\n\nShoveling red powder and dirt\n\nWe work, we work\n\nDigging a hole that leads to our birth\n\nWe work, we work\n\nWe were, we were\n\nWe were, we were\n\nWe are, we were\n\nWe are, we were\n\n\n\nBecause my eyes are made of glass\n\nI drink the sand to sift the past\n\nThe shifting tides have come to rest\n\nIn shallow pools inside my chest\n\nI am the man who drags his chains\n\nAlong the road that navigates\n\nThe shit, the slop, the butter and fat\n\nThe map is carved into my back\n\nReality is blazing bright\n\nBeneath the sky all creatures rise\n\nWith arms entwined\n\nThe living, the dead\n\nIn matter, in mind\n\nSimultaneous\n\nI praised your lips\n\nI praised your skin\n\nOur future stopped where time begins\n\nI remember\n\nWe were, we were\n\nGone forever\n\nBut we were, we were\n\nBut remember\n\nWe were, we were\n\nGone forever\n\nBut we were, we were\n\nWe were, we were\n\nWe were, we were\n\nWe are, we were\n\nWe are, we were", "source": "lyrics.ovh", "title": "The Memorious", "album": "The Beggar"}, "63609": {"lyrics": "Slowly, it's taking me over and eventually I'll be completely transformed: diffused in the earth, or incinerated and vaporized. It's in the food I eat, in the air I breathe. It's in the people I love and they frighten me. I can see a black shadow shimmering just beneath their skin. Despite my love for them, there's nothing I can do for them, nor is there anything they can do for thеmselves. It's slowly encroaching, rеlentless. Its appetite is endless and will never be filled\r\n\r\nMilky Michael, sleepy Michael\r\nSleepy Michael, milky Michael\r\nSleepy Michael, milky Michael\n\nMilky Michael, sleepy Michael\n\nSleepies, close your eyes\n\nClose your eyes\n\n\n\n\n\n-to sing a song for you, daddy:\n\nThis old man, he played one\n\nHe played knick-knack on my thumb\n\nWith a knick-knack paddywhack\n\nGive the dog a bone\n\nThis old man came rolling home\n\nThis old man, he played one\n\nHe played knick-knack on my thumb\n\nWith a knick-knack paddywhack\n\nGive the dog a bone\n\nThis old man came rolling home\n\n\n\n\n\nI can see it but not see it\n\nI can feel it but not keep it\n\nI can touch it but not hold it\n\nI can be it but not know it\n\nI can reach it but won't touch it (But won't touch it)\n\nI contain it but release it\n\nI unfold it but won't see it (I unfold it)\n\nI can breathe it but not taste it (But not taste it)\n\nI will lose it but I'll keep it\n\nIn the shadow, in the light pool (In the shadow)\n\nIn the reason for not being (In the reason)\n\nI won't touch it, I won't hold it (I won't touch it)\n\nI can be it but not feel it (I can be it)\n\nI can steal it but not keep it (I can steal it)\n\nI can break it but not heal it (I can break it)\n\nI can see it but not see it (I can see it)\n\nI can feel it but not keep it (I can feel it)\n\nI can touch it but not hold it (I can touch it)\n\nI can be it but not know it (I can be it)\n\nI can reach it but won't touch it (I can reach it)\n\nI contain it but release it (I contain it)\n\nI unfold it (I unfold it, I unfold it)\n\nSomewhere\n\nNo place - let's go! (But don't see it)\n\n(I unfold it, but don't see it)\n\nNowhere\n\nThis place - let's go!\n\n(I unfold it, I unfold it)\n\nReaching\n\nNot being - let's go! (But don't see it)\n\n(I unfold it)\n\nGlorious\n\nNo one, no us - let's go! (I can touch it)\n\n(I unfold it)\n\nHmm - let's go!\n\nHmm - let's go!", "source": "lyrics.ovh", "title": "The Beggar Lover (Three)", "album": "The Beggar"}, "63610": {"lyrics": "Under sulfur skies\r\nThe drunken tides will pull us in\r\nUnfolding – but not breathing\r\nUpon your breast\r\nI’ll rest my head, in laziness\n\nGestating – just dreaming\n\nBut not breathing\n\n\n\nMy swallowed tongue\n\nMy wounded dove\n\nYour eyes are mine, occluding\n\nWe’re sinking, just drifting\n\nNot breathing, but releasing\n\n\n\nIn shallow ponds\n\nWithin your palm\n\nThere lies a mind, dissolving\n\nNot seeing, unfolding\n\nNot thinking, releasing\n\nRepeating, releasing\n\nNot breathing, not breathing\n\nReleasing, releasing\n\nReleasing", "source": "lyrics.ovh", "title": "Ebbing", "album": "The Beggar"}, "63614": {"lyrics": "Breathe my breath into your head\r\nRighteous, pure and sour with death\r\nHere I am, just empty skin\r\nThere is no way out\r\nThere is no way in\r\nCrucified in fractured fields of blue\n\nAll information is equally true\n\nFeed on me\n\nFeed on me\n\nFeed on me now\n\nFeed on me\n\nFeed on me\n\nFeed on me now\n\n\n\nOver the plains and under the seas\n\nFollow the lines: they all lead back to me\n\nTunnel the mountains and cut through the skies\n\nCut open your belly, look into my еyes\n\nCome to me\n\nComе to me\n\nCome to me now\n\nCome to me\n\nCome to me\n\nCome to me now\n\n\n\nYou are not free\n\nYou are not free\n\nCome to me\n\nCome to me\n\nCome here to me\n\nYou are not free\n\nYou are not free\n\nYou must come to me\n\nYou must come to me\n\nYou are not free\n\nYou are not free\n\nCome to me\n\nCome to me\n\nCome here to me\n\n\n\nCome to me\n\nFeed on me\n\nCome to me\n\nFeed on me\n\n\n\nI wonder what you are\n\nI wonder where I am\n\nI wonder if the water is swallowing the land\n\nI wonder if an image is realer than the thing\n\nI wonder if I’m singing what you’re thinking me to sing\n\nI wonder if I lost you\n\nYou were pulsing in my hand\n\nNow the continents are shifting\n\nFrom the future to the past\n\nThe deeper into space\n\nThe smaller that you’ll go\n\nThe more that you consume\n\nThe less you’ll ever know\n\nI wonder where I was\n\nI wonder where this is\n\nI wonder what’s inside you\n\nWill the glass reveal your bliss?\n\nAm I broken into pieces to be scattered in the wind?\n\nWhen the revelation comes\n\nDoes it erase the host that lives\n\nIn the body of a sun\n\nThat itself exists within\n\nAn ever-shrinking sphere\n\nThat is contracting as we spin?\n\nI wonder how we got here\n\nI wonder if I care\n\nI wonder if your breathing is stealing all the air\n\nBreathing in\n\nBreathe us in\n\nBreathing in\n\nBreathe us in\n\nRead my mind\n\nReach inside\n\nRead my mind\n\nReach inside\n\nBreathing in\n\nBreathe us in", "source": "lyrics.ovh", "title": "The Parasite", "album": "The Beggar"}, "63617": {"lyrics": "Ah, we're drugged by the sun\r\nHere he comes, here he comes\r\nJust waiting to become\r\nHere he comes, here he comes\r\nGrowing in a lung\r\nHere he comes, here he comes\n\nGathering our tongues\n\nHere he comes, here he comes\n\n\n\nTunneling the ground\n\nSwallowing this sound\n\nInjecting insect dreams\n\nThat he's singing into being\n\nPlease open up your hands\n\nYou woman, child and man\n\n\n\nHere he comes, here he comes\n\nHere we come, here I am\n\n\n\nSucking colors from the root\n\nOf the syphilis fruit\n\nFlattening this land\n\nScattering the sand\n\nBurning every tree\n\nBurning every book\n\nPulverizing the ruins\n\nOf the city that he shook\n\nFlooding through the gates\n\nScreaming through the wires\n\nFlashing in the screen\n\nSwimming in the fire\n\nInhaling everything\n\nThat ever was or will become\n\nGathering us in\n\nTo undo what he has done\n\n\n\nHere he comes, here he comes\n\nHere he comes, here he comes\n\nHere he comes, here he comes\n\nHere he comes, here we run\n\n\n\nRun! Run!\n\nRun! Run!\n\nBecome! Become!\n\nRun! Run!", "source": "lyrics.ovh", "title": "Los Angeles: City of Death", "album": "The Beggar"}, "63618": {"lyrics": "Now I can’t feel my fingers\r\nBut I’m trying to breathe\r\nWhere do I end?\r\nI don’t think this is me\r\nWell, I think that I’m thinking\r\nBut there's too much to know\n\nIt seems that I’m shrinking\n\nWhile I continue to grow\n\nThere’s someone inside me\n\nBut it’s not really clear\n\nIt seems that I’m changing\n\nBut I’m not really here\n\n\n\nI can’t feel with these hands\n\nI don’t think with this mind\n\nIt’s just that I’m looking\n\nBut don’t see with these eyes\n\nNow I’m happy to be here\n\nTo contain what I’ve lost\n\nJust by thinking this thought\n\nTwo parallels cross\n\nJust by thinking I’m here\n\nI will soon disappear\n\nWho cares and who knows\n\nWhere I’ve been or will go?\n\nMy true name was written\n\nIn the water and snow\n\nAnd that was the time\n\nTo let it all go\n\nTo let it all go\n\nTo let it all go\n\n\n\nFreedom!\n\nFreedom!\n\nFreedom from fear!\n\nFreedom!\n\nFreedom!\n\nFreedom from fear!\n\nFreedom!\n\nFreedom!\n\nFreedom from...", "source": "lyrics.ovh", "title": "Unforming", "album": "The Beggar"}, "63613": {"lyrics": "When will time erase this stupid smile from my face?\r\nI still feel you in my veins, pure and refined, while I raged\r\nQuestions are of no consequence\r\nHumiliations are easily subsumed\r\nIn oblivion\r\nAnd indifference\n\nWith a love that is malignant and true\n\n\n\nAll wrong, wrong, wrong\n\nWrong, wrong, wrong\n\nI am wrong in this skin\n\nBut that’s where my need for you begins\n\nWith your nails through my hands\n\nOn the hill that I till\n\nOn the cross that I built\n\nCrying for more, more, more\n\n\n\nGive me more, give me more\n\nI am your supplicant, I’m your whore\n\nI’m unconscious on the floor\n\nBut my hand is reaching for your door\n\nThere's a shadow of your taste\n\nAnd the bloodrush in my gut\n\nNo, it’s never, never enough\n\nWhy would I ever give you up?\n\n\n\nAll lost, lost, lost\n\nNow I want to pay the cost\n\nI don’t care, just erase\n\nEvery memory, every trace\n\nLet me run through the ruins\n\nFrom the failure and regret\n\nJust open up my mouth\n\nAnd pour your tongue into my head\n\n\n\nAll gone, gone, gone\n\nI am lost without your breath\n\nNow my teeth are cracked and red\n\nI am begging at the foot of your bed:\n\nGive me one more taste of death\n\n\n\nWhy can’t I have what I want any time that I want?\n\nWhy can’t I have what I want any time that I want?", "source": "lyrics.ovh", "title": "Why Can't I Have What I Want Any Time That I Want?", "album": "The Beggar"}, "63611": {"lyrics": "No more of this\r\nNo more of this\r\nNo more of this\r\nNo more of this\r\nNeither rage nor fear\n\nNor love nor bliss\n\nNo more of this\n\nNo more of this\n\n\n\nNow is the time to begin\n\nNow is the time to close me in\n\nLet the blue fires sing\n\nBring the hammer down to break my wing\n\n\n\nNo time to breathe\n\nNo time to think\n\nTime to swallow the key\n\nIt's time to sleep\n\n\n\nNo more of this\n\nNo more of this\n\nNo more of this\n\nNo more of this\n\n\n\nNow is the time to pay\n\nThere will be no bright shining nеw day\n\nNo tomorrow, no open way\n\nNow is the time to finally walk away\n\n\n\nNo morе of this\n\nNo more of this\n\nNo more of this\n\nNo more of this\n\n\n\nGoodbye lovers\n\nGoodbye friends\n\nGoodbye daughter\n\nGoodbye sons\n\nI pray to heaven that you exist\n\nWithin a cloud of healing mist\n\nThat permeates your deepest being\n\nThat bathes your soul with a light that cleans\n\nAnd may an ocean of tiny stars\n\nEnfold and hold you wherever you are\n\n\n\nMore, more\n\nGive me more", "source": "lyrics.ovh", "title": "No More of This", "album": "The Beggar"}, "63612": {"lyrics": "Now Michael is done\r\nStripped bare of pretense\r\nSoaking his sheets\r\nWhile counting insects\r\nHe’s a grid on the sun\r\nHe’s the hate in the love\n\nEvery hole is a leak\n\nWhen Michael does speak\n\nBut Michael will win\n\nThere’s a flame on his tongue\n\nHis words are burnt meat\n\nTo muscle and rend\n\nNow Michael will cloak\n\nEvery raft in his moat\n\nTo speak is to choke\n\nTo leave is to come\n\nWhen the other has come\n\nThen Michael is done\n\nIs done, is done...\n\n\n\n\n\nWhile cracking his lens\n\nHe is breaking his hands\n\nGrowing wings from his back\n\nMichael sinks in his sack\n\nWhen Michael is gone\n\nSome other will come\n\nWhen the other has come\n\nThen Michael is done\n\nIs done, is done...", "source": "lyrics.ovh", "title": "Michael Is Done", "album": "The Beggar"}, "63616": {"lyrics": "I’m sick of chewing at your heels\r\nI’m sick of licking up your spit\r\nWhat if I keep the power I give you?\r\nWill I then decide to live?\r\nThe mud is sucking like a womb\r\nTo pull my naked body in\n\nWithout your eyes upon my weakness\n\nWill I forget where I begin?\n\nI am the stranger in your mirror\n\nI am a glove without a hand\n\nI am a body gently spinning\n\nNow deliquescing in the wind\n\nI am an empty vessel ringing\n\nIn a stone house in the woods\n\nI am the poem that was written\n\nOn the backside of your lids\n\nI am the shithead unforgiven\n\nNow crawling up your inner leg\n\nI am an insеct on your bedclothes\n\nSearching for a placе to beg\n\nNow every word’s a new beginning\n\nWhen there’s nothing left to give\n\nWhat if I steal the child inside you?\n\nWill I remember how to live?\n\nWhen will I finally learn to live?\n\nWhen do I finally get to live?\n\nWhen will I finally learn to live?\n\n\n\nI stand before you polished, golden\n\nI keep a globe of light within\n\nMy eyes eroded by derision\n\nThey know the purpose of the wind\n\nIn every soul there is a craven\n\nSupplicating begging shit\n\nBut my objection leads to freedom\n\nMy seed is growing and will live\n\nHow many people were forgotten\n\nAlong this road of broken limbs?\n\nUpon this hill I’ll build my tower\n\nTo survey their plowing in\n\nI hear the whispering of angels\n\nI see the dust is made of jewels\n\nI swallow liquid from a river\n\nFed by the sewage of the cruel\n\nMy love is purified but reeking\n\nOf your calumny endured\n\nMy feet are bruised and torn and leaking\n\nBut lead me towards a silver shore\n\nBefore I go there sing a prayer\n\nInto my palms beneath your chin\n\nI am the slaughter at your altar\n\nThat's where my will to live begins\n\nThat's where my need for you begins\n\nThat's where my love for you begins\n\nMy love for you will never end\n\nMy love for you will never end", "source": "lyrics.ovh", "title": "The Beggar", "album": "The Beggar"}, "63615": {"lyrics": "Now we lay in the mud\r\nIn the sea, deep beneath\r\nAnd we wait where we lay\r\nFor the light, for the seed\r\nOf a thought, for a touch\r\nFor your breath, for your love\n\nTo begin, to unfurl\n\nTo create a new world\n\nIn the gash, in the break\n\nIn this place, you animate\n\nCome to us, penetrate\n\nCome to us, animate\n\nCome to us, from the muck\n\nLearn to speak, learn to fuck\n\nTongues are trained, fingers reach\n\nCome to us, on the beach\n\nAwake, awake\n\nAwake, to sleep\n\nAwake, awake\n\nAwake, to sleep\n\n\n\nIs there really a mind?\n\nIs there really a mind? (Ah)\n\nIs there really a mind? (Ah)\n\nIs there really a mind? (Ah)\n\nIs there really a mind? (Mind)\n\nIs there really a mind? (Mind)\n\nIs there really a mind? (Mind)\n\n(Mind, mind, mind, mind)\n\nIs it mine? (Mind, mind)\n\nIt is mine (Mind, mind)\n\nIs it mine? (Mind, mind)\n\nMine (Mind)\n\n(Mind, mind)\n\nAm I ready to die? (Mind)\n\nAm I ready to die? (Mind)\n\nAm I ready to die? (Mind)\n\nAm I ready to die? (Mind)\n\nAm I ready to die? (Mind)\n\nAm I ready to die? (Mind)\n\nIs there really a mind? (Mind)\n\nIs there really a mind? (Mind)\n\nIs there really a mind? (Mind)\n\n\n\nPaint the time on my eye\n\nIt is real, it is mine\n\nThis is mine\n\nThis is mine\n\nThis is mine\n\nMind", "source": "lyrics.ovh", "title": "Paradise Is Mine", "album": "The Beggar"}, "63583": {"lyrics": "Your life is in my hand \nYour life is in my hand\r\nYour life is in my hand\r\nYour life is in my hand\r\nYour mind is in my eye\r\nYour mind is in my eye\n\nYour mind is in my eye\n\nYour eye is in my mind\n\nYour mind is in my eye\n\nYour eye is in my eye\n\nYour eye is in my eye\n\nYour eye is in my eye\n\nYour eye is in my eye\n\nYour eye is in my eye\n\n\n\nIn (4x)", "source": "lyrics.ovh", "title": "Avatar", "album": "The Seer"}, "63566": {"lyrics": "Hey hey hey Nathalie\r\nHey hey hey Nathalie\r\nLove is strong, Love is long\r\nLive forever in this song - Nathalie!\r\nKill the cruel, heal the blind\r\nCut your name onto the sky - Nathalie!\n\n\n\nHey hey hey Nathalie\n\nHey hey hey Nathalie\n\nScatter joy, Steal the light\n\nDance upon a useless lie - Nathalie!\n\nLove is strong, hate is gone\n\nLive forever in this song - Nathalie!", "source": "lyrics.ovh", "title": "Nathalie Neal", "album": "To Be Kind"}, "63569": {"lyrics": "To be kind, to be kind\r\nTo be real, to be new\r\nTo be sung by a song that's untrue\r\nThe falling sun, the fallen one\r\nIn a bed, painted blue, touching you\r\nListening, just listening\n\nTo the rain, to the wind, in the field\n\nTo be kind, to be kind\n\nTo be lost, in a bed, touching you\n\nTo be lost, to be lost\n\nTo be found in the sound of this room\n\n\n\n\"There are millions and millions of stars in your eyes...\"", "source": "lyrics.ovh", "title": "To Be Kind", "album": "To Be Kind"}, "63567": {"lyrics": "I am no thing\r\nI am no one\r\nCome to my mouth\r\nCome to my tongue\r\nI am your girl\r\nI am your son\n\nCome to my house\n\nCome to my lung\n\nCome to my house\n\nCome to my mouth\n\nCome to my tongue\n\nFun fun fun!\n\nI am your girl\n\nI am your son\n\nCome to my mouth\n\nCome to my lung\n\nFun fun fun!\n\nMau mau mau\n\nFuck fuck fuck!\n\nYour name is fuck!\n\nI'm going home! I'm going home!\n\nHalleluiah! Halleluiah!", "source": "lyrics.ovh", "title": "She Loves Us", "album": "To Be Kind"}, "63568": {"lyrics": "May moonlight fall upon your breast\r\nMay god send wind to lick your lips\r\nThe river flows beneath your comb\r\nGranite, pines -silver shine, green velvet throne\r\nFolding in, folding in, the watern sings the black horse scream\r\nMay planets crash, may god rain ash, to sear our skin, to fold us in\n\nKneeling close, seeking hands, our blood is warm, but what comes next!\n\n\n\nI will let it go, I can't let it go\n\nI won't let it go, I can let it go", "source": "lyrics.ovh", "title": "Kirsten Supine", "album": "To Be Kind"}, "63565": {"lyrics": "Oxygen: Amen! Oxygen: Amen!\r\nI can breathe again. I can breathe again.\r\nOxygen -come in! Oxygen -come in!\r\nAmen! Amen! Amen! Amen!\r\nBlack oil smoke\r\nThick blue sky\n\nDead red eye\n\nHear me cry\n\nEat my throat\n\nFeed my mind\n\nYellow eye: Feel me cry\n\nTake me now\n\nPeel my skin\n\nScrape my vein\n\nSeal me in\n\nBreak my bones\n\nDance and spin\n\nCut a hole\n\nFeed me now!\n\n\n\nI'll steal all the oxygen!\n\n\n\nHey there Dog Man, now I drink from your bowl\n\nHey there Mr Skull, I'm not scared of your cull\n\nOxygen! Amen! Oxygen! Amen!\n\nBreathe in! Breathe in!", "source": "lyrics.ovh", "title": "Oxygen", "album": "To Be Kind"}, "63571": {"lyrics": "We seed, we feel, we need, we fight\r\nWe seal, we cut, we seek, we love\r\nWe grow, we take, we eat, we break\r\nWe hunt, we hurt, we seize, we kneel\r\nWe heal, we fuck, we pray, we hate\r\nWe reach, we touch, we lose, we taste\n\nWe learn, we lie, we wound, we waste\n\nWe hold, we kill, we love, we veil\n\nWe crawl, we seek, we fail, we rage\n\nWe fuck, we come, we love, we work\n\nWe search, we share, we wound, we keep\n\nWe blind, we take, we hide, we hold\n\nWe breathe, we steal, we bind, we build\n\nWe seed, we fuck, we rage, we weep\n\nWe betray, we serve, we regret, we learn\n\nWith tooth, and claw, we touch, we teach\n\nWe fuck, we love, we forget, we regret\n\nWe love, we love, we love, we love\n\nWe fuck, we love, we love, we love", "source": "lyrics.ovh", "title": "Some Things We Do", "album": "To Be Kind"}, "63572": {"lyrics": "Bring the sun, bring the sun\r\nToussaint L'overture!\r\nToussaint L'overture!\r\nToussaint L'overture\r\nLiberté!\n\nEgalité!\n\nFraternité!\n\nSangre de Dios!\n\nHijo de Dios!\n\nAmor de Dios!\n\nSangre es Vida!\n\nVida es Sangre!\n\nSangre es Amor!\n\nAmor es Sangre!\n\nToussaint!\n\nToussaint!", "source": "lyrics.ovh", "title": "Bring the Sun / Toussaint L’Ouverture", "album": "To Be Kind"}, "63573": {"lyrics": "Love, child, reach, rise\r\nSight, blind, steal, light\r\nMind, scar, clear, fire\r\nClean, right, pure, kind\r\nSun, come, sky, tar\r\nMouth, sand, teeth, tongue\n\nCut, push, reach, inside\n\nFeed, breathe, touch, come\n\n\n\nNo pain, no death, no fear, no hate\n\nNo time, no now, no suffering\n\nNo touch, no loss, no hand, no sense\n\nNo wound, no waste, no lust, no fear\n\nNo mind, no greed, no suffering\n\nNo thought, no hurt, no hands to reach\n\nNo knife, no words, no lie, no cure\n\nNo need, no hate, no will, no speech\n\nNo dream, no sleep, no suffering\n\nNo pain, no now, no time, no hear\n\nNo knife, no mind, no hand, no fear\n\n\n\nLove! Now!\n\nBreathe! Now!\n\nHere! Now!\n\nHere! Now!\n\nHere! Now!", "source": "lyrics.ovh", "title": "Screen Shot", "album": "To Be Kind"}, "63574": {"lyrics": "Pink little lamb, on a granite slab\r\nBlack chasm creeping, forever leaking\r\nOh universe: Sing in reverse\r\nOh sucking lung: We'll never come\r\nForever loving! Forever waiting!\r\nOh yeah!\n\nOh yeah!\n\nThe universal mind!\n\n\n\nEye full of sun, hand full of mud\n\nOh universe: you stink of love!\n\nForever lazy, forever crazy\n\nForever holy, forever hungry\n\nForever hateful, forever beautiful\n\nForever needing, forever reaching\n\nForever stinking, forever breathing\n\nForever growing, forever leaving\n\n\n\nOh shit and blood! Forever love!\n\nNo ebb or flood, will ever come!\n\nOh shit and blood! Forever love, love, love!\n\nForever draining, forever leaving\n\nWhat's my name?\n\nWhat's my name?\n\nOh yeah!\n\nOh yeah!\n\nThe universal mind!", "source": "lyrics.ovh", "title": "A Little God in My Hands", "album": "To Be Kind"}, "63570": {"lyrics": "Now I sleep in the belly of woman\r\nAnd I sleep in the belly of man\r\nAnd I sleep in the belly of rhythm\r\nAnd I sleep in the belly of love\r\nI sleep in the belly of oceans\r\nI sleep in the belly of truth\n\nI sleep in the belly of kindness\n\nAnd I sleep in the belly of you\n\n\n\nI'm just a little boy\n\nI'm just a little boy\n\nI'm not human\n\nI'm not human\n\nI need love!\n\nI need love!", "source": "lyrics.ovh", "title": "Just a Little Boy (For Chester Burnett)", "album": "To Be Kind"}, "63596": {"lyrics": "I see your face in the mirror\r\nMy secret brother, now uncovered\r\nWhile dissolving into me\r\nI'm breathing into you\r\nNow I'm in you, now I'm injured\r\nNow I'm healing, now I'm clean\n\nYour voice sings inside my mind\n\nYour tongue tastes points in time\n\n\n\nAre we sleeping?\n\nAre we drifting?\n\nAre we rising?\n\nAre we shifting?\n\nWe're threading tiny lights across the dome of the sky\n\nWe ride a single, endlessly unfurling line\n\n\n\nI can feel you, I can heal you\n\nI can taste you, I won't lose you...\n\n\n\nYour love is deep in my bones\n\nNow they're breaking\n\nNow they're shattered\n\nDo their fragments on the floor\n\nSpell out our future, waiting to be told?\n\n\n\nWith rough hands and tender breast\n\nWhite hair and tattooed vest\n\nNow you're reaching, ever seeking\n\nEver watching your mind unwind\n\nYou hide beneath my bed\n\nYou sing inside my head\n\n\n\nAre we sleeping?\n\nAre we dreaming?\n\nAre we drifting?\n\nAre we leaving?\n\nHold my hand, be still now\n\nIf there's cancer in your blood\n\nIt works its way through me too\n\nWe're all the same, uncontained\n\nBoiling flesh, unspoken names\n\nDissolving, contorting\n\nReforming, distorting\n\nI see your voice in my mind and I am singing\n\nIt works its way through my veins\n\nAnd my hands reach up to the sky\n\nAnd they're burning as they're circling\n\n\n\nI'm your vessel, I am creaming\n\nI'm the avatar of your semen and I'm screaming\n\n\n\nEach one of us is fueled with love\n\nWith your love to nourish\n\nAs you extinguish, I flourish\n\nI'm inside your particles, your cells, and your molecules:\n\nEach one of them is individually screaming\n\nPoor little ones and zeroes:\n\nThey're screaming too\n\nOur consciousness is true: it is physical\n\nIt is real. It is divisible, and consumed\n\n\n\nThrough you I can fly\n\nI can fly, I can finally, finally fly\n\n\n\nI disappearing mind\n\nTrue seeker, hold my hand\n\nThere is no sky, there is no land\n\nThere is no woman, there is no man\n\n\n\nEach pain, each love, each regret is sacred\n\nThe wounded child is sacred\n\nThe murdering man is sacred\n\nThe imbecile is sacred\n\nMy spit in the dust is sacred\n\nYour lover's sentient hand is sacred\n\nFucking is sacred\n\nMusic is sacred\n\nTo give up is sacred\n\nSilence is sacred\n\nMindlessless is sacred\n\nSacred, sacred, everything is sacred\n\n\n\nNothing's wasted in our secret\n\nLabyrinthine intestines of time\n\n\n\nThrough you I create myself\n\nYou are my one annihilating thought\n\nClenched in your fist\n\nI happily cease to exist\n\nBecause you destroy me\n\nYou are sacred\n\n\n\nEvery thought is a capsule bursting\n\nSpilling its seeds in space\n\nEach one is sacred\n\nEach one is infinite\n\nEach one dissolves\n\nDissolving is sacred\n\nErasing is sacred\n\n\n\nI see your voice in my mind and I am flying\n\nI taste your voice on my tongue and I'm singing\n\nYou animate my hands and I'm reaching\n\nI see your voice with my eyes, right here\n\nRight now in front of me, misting the air\n\n\n\nAnd I'm flying, and I'm rising\n\nI am flying, I am flying, finally flying\n\nOh we're flying, finally flying\n\nYes we're rising, endlessly rising\n\nOh we're flying, finally flying\n\nAnd we're riding\n\nYes we're riding a white lion\n\nAnd he's flaming, yes he's flaming\n\nAnd we're flaming\n\nAnd we're flying, yes we're flying\n\nAnd we're rising, yes we're rising\n\nAnd we're riding through the sky", "source": "lyrics.ovh", "title": "My Phantom Limb", "album": "leaving meaning."}, "63604": {"lyrics": "I am the hanging man\r\nI hang, I never land\r\nI steal the space between\r\nThe filthy and the clean\r\nHealer, come here soon\r\nCome to fill my spoon\n\nHealer, heal my wound\n\nI am a dog: I eat the moon\n\nHealer, heal my lust\n\nFill my mouth with rust\n\nHealer, hold my hand\n\nFill my mouth with sand\n\nHealer, kill this lamb\n\nHealer, hang this man!\n\n\n\nI am the hanging man\n\nI am the hanging man\n\nI am, I am, I am, I am\n\nI am, I am, I am, I am\n\nI am, I am, I am, I am\n\nI am not I am NOT!\n\nI am NOT! N-N-NOT!\n\n\n\nHere I lie, abject\n\nHealer teeth are red\n\nForce my legs apart:\n\nHealer, hold my heart\n\nHealer cut my spine\n\nHealer, eat my mind\n\nWrite it on the sky:\n\nThese stars reveal the lie\n\nHold the glowing sphere\n\nThere is no there or here\n\nHealer, hold my hand\n\nHealer, hang this man!\n\n\n\nI am the hanging man\n\nI am the hanging man\n\nI am, I am, I am, I am\n\nI am, I am, I am, I am\n\nI am, I am, I am, I am\n\nI am, I am, I am, I am\n\nI am not\n\nI am not what I just thought\n\nI am not what I just thought\n\nI am NOT! I am NOT!\n\nWe are NOT! NOT!\n\nNot, not\n\nN-N-NOT!\n\n\n\nWho is the watcher who is watching this thought\n\nWhose thought is a thought that is not what he thought\n\nNOT! SHOT!\n\nNOT! THOUGHT!\n\nKNOT! NOT!", "source": "lyrics.ovh", "title": "The Hanging Man", "album": "leaving meaning."}, "63602": {"lyrics": "And it's lost in a thought\r\nNever seen, never caught\r\nAnd it's lost in a thought\r\nNever seen, never caught\r\nAnd it's lost in a thought\r\nNever seen, never caught\n\n\n\nAnd it's lost in a thought\n\nIn a sun, in a moon\n\nIn a cloud, in the air\n\nIn a scream, there's a tear\n\nThere's a stab, on a slab\n\nNow the future eats a past\n\nIt is shrinking, it is fast\n\nThere's a mind, there's a hive\n\nThere is life, there is not\n\nThere's a name I forgot\n\nThere's a breath, not a thought\n\nThere's a lake, there's a snake\n\nThere's a knife giving life\n\nThere's a fool reaching up\n\nTo a star that erupts\n\nIn a flood rising up\n\nTo a nothing that is coming!\n\nAnd it's hungry like a monkey!\n\nThere is blood in my eye\n\nThere is truth in a lie\n\nThere's a dog, ease of mind\n\nThere's a wire, there's a bind\n\nI perceive, I don't breathe\n\nI become, I'm undone\n\nIn the unseen there is love\n\nThere is ruin on the one\n\nThere's a rip, there's a drift\n\nStealing bliss from your lip\n\nI'm insane, you're insane\n\nCut a vein in my brain\n\nThere's a trap, there's a catch\n\nThere's a golden shining arrow\n\nThere's a cancer in a marrow\n\nThere's a flame in a hand\n\nThere's a kneeling Glowing Man\n\nThere's a rope reaching up\n\nTo a sky, to a lie\n\nIn a spiral there's a tide\n\nThere's a flood, let's give up\n\nThere's a hand, there's a mouth\n\nThere's a stair winding down\n\nTo your chest, to your guts\n\nHold it in, don't give up\n\nThere's a dream, there's a sheen\n\nThere's an endless silver stream\n\nThere's a song, now there's not\n\nNever caught, never lost\n\nThere's a sound coming now\n\nIn a cloud hanging down\n\nNever played, uncontained\n\nAnd it's growing, and it's flowing\n\nAnd unfolding, and it's showing\n\nIn a lung, in a child\n\nThere's a fire running wild\n\nIn a mind, on a line\n\nParallel to a cross\n\nThere's a place, I forgot\n\n\n\nNever seen, never caught\n\nAnd it's lost in a thought\n\n\n\nLet it out, lay it down\n\nLet it out, lay it down\n\nLet it out, lay it down\n\nLet it out, let it out\n\nOf your mouth, let it out\n\nOf your mouth, let it out\n\nOf your mouth, let it out\n\nOf your mouth, let it out\n\nOf your mouth, let it out\n\nOf your mouth, let it out\n\nLet it out, let it out\n\nLet it out, let it out\n\nLet it out, let it out\n\nLet it out, let it out\n\nLet him out, let him out\n\nLet him out, let him out\n\nLet him out, let him out\n\nLet him out, let him out\n\nLet him out, let him out\n\nLet him out, let him out\n\nLet him out, let him out", "source": "lyrics.ovh", "title": "Some New Things", "album": "leaving meaning."}, "63600": {"lyrics": "The Sun Is An Acid Eye\r\nWe're Corroded With Pleasure Inside\r\nThere's A Hole In Your Thin White Skin\r\nNow We'll Never Be Clean Again\r\nOur Hands Are Two Broken Claws\r\nWe Scrape At The Ground For Hours\n\nI Buried This Sound In The Floor\n\nTo Gain Control Of This Feeling\n\n(Amnesia)\n\n\n\nAnd This City's A Crowded Room\n\nAnd The Earth Is A Closing Tomb\n\nIn My Hand Is Your Perfect Womb\n\nWhen You Breathe Your Breath Is Obscene\n\nMy Heart Is A Lead Box\n\nIdeas Are Shutting Locks\n\nThe Air Was Just Turned Off\n\nAnd You're Sucking From This Machine\n\n(Amnesia)\n\n\n\nThe Sun Will Not Rise Today\n\nYou Children Will Stay Where You Lay\n\nThe Oil Is Black And It's Thick\n\nAnd Sex Is A Void Filled With Plastic\n\nThe President's Mouth Is A Whore\n\nWhen There's Murder The Audience Roars\n\nThere's No Room Left For The Strong\n\nEverything Human's Necessarily Wrong:\n\n(Amnesia)\n\n\n\nIdentity\n\n\n\nNow I'm Breathing The Breath Of God\n\nAnd The Cold Wind Cleans My Mind\n\nAnd I'm Standing In A Ring Of Fire\n\nAnd My Heart Is Made Of Light\n\nAnd I Fly Across The Red Mountains\n\nAnd My Hands Contain The Sky\n\nAnd The Earth Rolls Away In Darkness\n\nAnd I Ride A Piece Of Lightning\n\nKilling Time\n\nKilling Time\n\n\n\nNow They Punish Our Imagination\n\nAnd Corrupt Our Blood With Fear\n\nAnd Infinity's Beneath The Ocean\n\nBut Oblivion Sits Right Beside Me Here\n\nSo We Are Blind And We're Polluted\n\nAnd Each Breath Is Drunk With Tears\n\nWe'll Drift Away Across Tomorrow\n\nAnd We'll Ride The Breath Of Nothing\n\nThrough The Years\n\nKilling Time\n\nKilling Time", "source": "lyrics.ovh", "title": "Amnesia", "album": "leaving meaning."}, "63599": {"lyrics": "In the place where you lay, in the shimmer above\r\nIn the rust and the oil with your mouth full of mud\r\nYou run like a child through curtains of rain\r\nIn a room made of stone your future was made\r\nThere's nowhere to run to, you forget where you've been\r\nYour shadow is shrinking in the tightening lens\n\nHow many more years? How much time is there left?\n\nAll the rivers reversed while you counted each step\n\n\n\nIn the veins of the tree, in the strata beneath\n\nIn the polished chrome sheen, in the rebar and concrete\n\nReach up for the hand of the glowing half-man\n\nStand still on the edge of the greased precipice\n\nReach out in a tunnel of steel\n\nFall through, it's coming, it's real\n\nBreathe in the glittering dust\n\nExhale, mindless\n\n\n\nRage on, helpless, reach out, sightless\n\nKneel down, fearless, rise up, righteous\n\nSave us, formless, reach out, mindless\n\nSave us, lightless, leave us, soundless\n\nRise up, righteous, save us, formless\n\nReach out, mindless, save us, lightless\n\nRage on, fearless, leave us, soundless\n\nLeave us, soundless, save us, lightless\n\nReach out, mindless, save us, formless\n\nRise up, righteous, kneel down, fearless\n\nReach out, sightless, rage on, soundless", "source": "lyrics.ovh", "title": "It’s Coming It’s Real", "album": "leaving meaning."}, "63605": {"lyrics": "Right here and right now\r\nThe first night of our life\r\nWell, I'm somewhere in you\r\nAnd I'll never get out\r\nWell, it's sucking us in\r\nMy impossible friend\n\nHow is it true\n\nThat we even exist?\n\n\n\nWell, I'll follow you down\n\nWith our limbs interlocked\n\nOh, the Buddha was right\n\nAnd St. John of the Cross\n\nA word is a thought\n\nAnd a thought is a box\n\n\n\nLet's burn in a fire\n\nLet's clean what is true\n\nLet me sink in your bed\n\nFolded in you\n\n\n\nPulling us down\n\nWith hands made of light\n\nPushing us through\n\nA window in time\n\nSlipping into\n\nA spiralling line\n\nUndoing the knot\n\nReleasing the binds\n\n\n\nAnnaline, Annaline\n\nAnnaline, Annaline\n\nAnnaline", "source": "lyrics.ovh", "title": "Annaline", "album": "leaving meaning."}, "63597": {"lyrics": "Floating, floating\r\nI'm happy to be floating\r\nI'm naked, I'm drifting\r\nIn black milk that I'm drinking\r\nI'm licking, I'm sucking\r\nWhite nipples, while sinking\n\nOh sweet light, oh mind krill\n\nThis throat jerks, this belly fills\n\nNot thinking, gently streaming\n\nI'm dreaming while feeding\n\nI'm sinking, I'm sifting\n\nI'm calling, freely leaking\n\nI'm weeping, I'm seeping\n\nI'm cleaving, while leaching\n\nMy disgorger, my forger\n\nWe swim in your ordure\n\n\n\nBring bells of bright silver\n\nBring pillars of glitter\n\nWhite horses, they're screaming\n\nThey're echoes, receding\n\nCalling, they're calling\n\nThe angels are calling\n\nFloating, falling\n\nCalling, calling", "source": "lyrics.ovh", "title": "The Nub", "album": "leaving meaning."}, "63598": {"lyrics": "There is a star in my throat\r\nYeah, a voice, there is hope\r\nIn a space inbetween\r\nRuns the milk of relief\r\nIf motion is time\r\nI am water, I will rise\n\nTo your bed on a cloud\n\nWhere you stand\n\nWhere you writhe\n\n\n\nPainted red, bleeding gold\n\nYour sword\n\nGuts the sun\n\nFlesh is torn\n\nOceans disgorge your love\n\nWe are swimming through\n\nYour moonlight pools\n\nThe phosphene tides\n\nThe writing on your eyes\n\n\n\nWe drift through stone\n\nWe sift our own powdered bones\n\nWe wash, we are clean\n\nWhat is it now that is thinking this thing?\n\n\n\nWhere\n\nAre you?\n\nWhat can you do\n\nTo prove you exist?\n\nWhat\n\nIs this?\n\nWho is this singing\n\nThat which no longer exists?", "source": "lyrics.ovh", "title": "What Is This?", "album": "leaving meaning."}, "63601": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Hums", "album": "leaving meaning."}, "63603": {"lyrics": "I can see it but not see it\r\nI can feel it but not keep it\r\nI can touch it but not hold it\r\nI can be it but not know it\r\nI can reach it but won't touch it\r\nI contain it but release it\n\nI unfold it but won't see it\n\nI can breathe it but not taste it\n\nI can know it but not show it\n\nI will lose it but I'll keep it\n\nIn the shadow, in the light pool\n\nIn the reason for not being\n\nI won't touch it, I won't hold it\n\nI can be it but not feel it\n\nI can steal it but not keep it\n\nI can break it but not heal it\n\n\n\nSomewhere\n\nNo place - let's go!\n\nNowhere\n\nThis place - let's go!\n\nReaching\n\nNot being - let's go!\n\nReaching\n\nNot feeling - let's go!\n\nGlorious\n\nNo one, no us - let's go!\n\nGlorious\n\nNo one, no us - let's go!", "source": "lyrics.ovh", "title": "Leaving Meaning", "album": "leaving meaning."}, "63606": {"lyrics": "Surrender, surrender\r\nGo under bright water\r\nThe flooding is coming\r\nGive up to Sun Fucker\r\nThe naked, the crawling\r\nThey become us while burning\n\n\n\nSurrender, surrender\n\nSun Fucker is calling\n\n\n\nWe are righteous, we are blighted\n\nWe are liquid, ignited\n\nWe're stealing your breathing\n\nYour weeping is cleaning\n\nSun Fucker: True Eater\n\nSun Fucker: True Blinder\n\n\n\nSurrender, surrender\n\nCome home to Sun Fucker\n\nLa la la la la la la la la la la la la la little man!\n\n\n\nI am the one with feathered plume\n\nWho holds your heart, whose light consumes\n\nWith arms stretched out, I gather sky\n\nOne thought, one mind:\n\nSun Fucker eats the blind\n\n\n\nWhy am I on this earth?\n\nWhy am I on this earth?\n\nI worship Sun Fucker!\n\nI worship Sun Fucker!\n\n\n\nFuck me", "source": "lyrics.ovh", "title": "Sunfucker", "album": "leaving meaning."}, "63607": {"lyrics": "While drinking your lake\r\nWhile sucking your star\r\nThe closer I come\r\nThe further you are\r\nThere is no constraint\r\nThere is no because\n\nThere is no reward\n\nBut there's a place just for us\n\n\n\nRun your hands through my soil\n\nFeed your blood through my skull\n\nFold back my skin\n\nAnd wash me with oil\n\nWhite bird in your mouth\n\nChewed powder of time\n\nNow scattered in clouds\n\nOver fields washed with lime\n\n\n\nI am asking you this\n\nI am asking you this\n\nWhat made us like this?\n\nWho made us like this?\n\n\n\nWhile stealing my dreams\n\nWhile clawing my skies\n\nPlease open my chest\n\nPlease curl in my nest\n\nMy tongue will turn black\n\nFrom tasting your spit\n\nFrom drinking the sweat\n\nFrom the dip in your neck\n\nInfections they spread\n\nThey can never be fixed\n\nNow I’m thinking your thoughts\n\nYou're wearing my lips\n\nIf God is around\n\nIt is him that we kiss\n\nWhile tying my binds\n\nYou're asking me this\n\n\n\nWhat made us like this?\n\nWho made us like this?\n\nI am asking you this\n\nWho made us like this?", "source": "lyrics.ovh", "title": "Cathedrals of Heaven", "album": "leaving meaning."}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MGMT — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / MGMT</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">M</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">MGMT</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>2002</strong></span><span class="meta-chip"><strong>6</strong> álbumes en colección</span><span class="meta-chip"><strong>66</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">electronic</span><span class="tag">indie</span><span class="tag">psychedelic</span><span class="tag">alternative</span><span class="tag">indie pop</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/0SwO7SWeDHJijQ3XNS7xEE" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="http://www.youtube.com/user/MGMTVEVO" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://mgmt.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/MGMT" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/c485632c-b784-4ee9-8ea1-c5fb365681fc" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/985480" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>MGMT es un grupo estadounidense de Brooklyn, Nueva York, Estados Unidos. Está compuesto por Andrew VanWyngarden (guitarra y primera voz), Ben Goldwasser (teclado maestro y voz),  James Richardson (guitarra), Matt Asti (bajo) y  Will Berman (batería). Anteriormente eran conocidos como &quot;The Management&quot;. La banda se formó en el año 2002 y debutaron profesionalmente en 2007 con el álbum Oracular Spectacular, editado por Columbia Records.</p><p>Goldwasser y VanWyngarden formaron MGMT en la Universidad de Wesleyan (un prestigioso e influyente centro de artes liberales de Middletown, en Connecticut), donde estudiaban música, en diciembre de 2002. Comenzaron a experimentar con noise rock y electrónica antes de que el crítico David Marchese, de Spin Magazine definiese su música como “pop psicodélico”. Tras escuchar un EP con la canción Time to Pretend, el entonces vicepresidente de A&amp;R de Columbia Records y gurú de la música Steve Lillywhite (productor de U2, Peter Gabriel, Rolling Stones, Talking Heads o The Smiths) no tardó en poner encima de la mesa un contrato para grabar cuatro álbumes. El primero es Oracular Spectacular con la canción Time to Pretend como primer single.</p><p>Producidos por Dave Fridmann (Flaming Lips, Weezer, Clap Your Hands Say Yeah...), la música de Goldwasser y VanWyngarden va de la psicodelia californiana de los 60 al Nueva York de los 80, mezclando intrumentos, tendencias y estilos. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>6/191 en Discogs · 6 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_141439','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">The Best Discotheque Party Disco Mix</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141440','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Sept/Oct Indie Show Sampler</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141389','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Time To Pretend</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141393','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Electric Feel</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_141391','1',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Oracular Spectacular</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_141391"><div class="tl-header"><span class="tl-header-name">Oracular Spectacular</span><span class="tl-header-info">Indie Dance · Columbia</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Time to Pretend</span><span class="tl-dur">4:19</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Weekend Wars</span><span class="tl-dur">4:11</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">The Youth</span><span class="tl-dur">3:45</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Electric Feel</span><span class="tl-dur">3:46</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Kids</span><span class="tl-dur">5:00</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">4th Dimensional Transition</span><span class="tl-dur">3:55</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Pieces of What</span><span class="tl-dur">2:42</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Of Moons, Birds &amp; Monsters</span><span class="tl-dur">4:40</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">The Handshake</span><span class="tl-dur">3:34</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Future Reflections</span><span class="tl-dur">3:56</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_141392','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Time To Pretend</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141390','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Weekend Wars</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141479','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">21 - Music From The Motion Picture</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141469','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">About Songs - Volume 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141445','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">All Areas Volume 92</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141467','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Alternative Sampler Vol.10</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141422','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">American Teen (Music From The Motion Picture)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141461','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Antics (Sampler 1, Summer 08)</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141471','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Beat Surrender</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141454','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Best Of 2008</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141449','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Dance Hits 2008.02</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141457','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Donna Hitclub 2008.4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141473','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Eska Rock: Rocznik 2008</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141448','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Essential Hits 40</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141418','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Evident Utensil</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141456','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Filthy Dukes DJ Mix November 2008</div><div class="disco-sub">CD, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141458','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">GAFFA Klub CD #18</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141468','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Hit Connection 2008.4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141477','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Hit&#x27;s A Sony Music Express Vol. 68 October 2008</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141476','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Hot Disc 2008. október</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141396','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Kids</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141452','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Let&#x27;s Take Em Back To The Club</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141455','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Mad Radio 106,2 - Music Matters!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141394','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Metanoia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141572','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Most Of The Other Remixes They Have Made For Other People Over The Years That They Did Not Include On The Really Good Recent Remix Album With The White Cover, Some Of These Don&#x27;t Sound As Good As The Other Albums Selection, But Some Are Better, Many Of Th</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141464','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Music Com Vol. 8</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141443','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Musikexpress 136 - Sounds Now!</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141451','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">New Noises Vol. 88</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141463','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Now That&#x27;s What I Call Music 28</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141460','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Nu Rock Traxx Volume 113</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141441','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Objectif 2008 - Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141395','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Of Moons, Birds And Monsters</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141423','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Part Of NYE Never Dies</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141447','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Promo Only // Alternative Club September 08</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141474','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio: August 2008</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141475','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio: March 2008</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141444','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Sept</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141478','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">So Fresh: The Hits Of Spring 2008 + Bonus DVD</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141446','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Spanking New From SXSW 2008</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141453','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Summer Collection 5</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141472','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">The Skinny</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141450','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Un Automne 2008</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141459','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Uovo 17: Did You Hear That?</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141465','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Verano 2009 Anglo</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141470','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">We&#x27;ve Got Hits Coming Out Of Our Christm-ass !!!</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141462','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Xenoglossia</div><div class="disco-sub">CD, Mixed, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141466','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">iDNiGHT - Move Your Night Vol.1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141442','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">¬ 78</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141483','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">AIR</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141424','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Bestival &#x27;09</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141505','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Bravo Hits 64</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141398','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Congratulations</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141502','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Crazy In Love 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141498','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">DJ Kaori&#x27;s Party Mix</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141420','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Does You Inspire You</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141427','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Embryonic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141486','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Essential Club Hits 31</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141493','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Fierce!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141497','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Hit Connection 2009.1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141501','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Hits 2009 - 20 Massive Chart Hits!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141491','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Hits For Kids 10</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141488','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">House Nation Aquamarine</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141504','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">In Los Angeles, 10/31/09</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141499','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Just The Hits 2009</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141575','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Kids</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141495','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">La Sélection Rock &amp; Chic - Raretés &amp; Découvertes</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141496','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Late Nights. Early Flights. VIP. Drink For Free!</div><div class="disco-sub">CD, Mixtape, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141508','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Later...Live 2 With Jools Holland</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141484','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Le Grand Journal Canal + - La Grande B.O</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141487','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Leave Them All Behind 3</div><div class="disco-sub">CD, Comp, Mixed + CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141485','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Live At KEXP, Volume Five</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141428','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Man On The Moon: The End Of Day</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141482','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Maximum Hit Music 01 2009</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141481','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Mixdown 2009</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141480','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Musikexpress 145 - Sounds New!</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141492','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Now That&#x27;s What I Call Music 29</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141500','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Nu Rock Revolution</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141503','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio: January 2009</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141426','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Promo Only Rhythm Radio December 09</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141397','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Pursuit Of Happiness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141489','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Super Hits</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141573','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Remixes</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141490','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Ultimate Hit Collection: The Hits Vol. 21</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141506','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Triple J Hottest 100 (Volume 16)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141507','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">V Club - Mix Show Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141574','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">We Run NY</div><div class="disco-sub">CD, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141419','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Winter 2009 Mixtape</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141494','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">YTV Big Fun Party Mix 10</div><div class="disco-sub">CD, Comp, P/Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141520','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Abril 2010</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141509','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Best Of 2009</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141514','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Best Of 2010</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141513','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Colette N°10</div><div class="disco-sub">CD, Comp + CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141532','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Columbia Selection #1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141525','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Columbia Summer Sampler</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141399','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Congratulations</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141511','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Die Besten Bands Der Festivalsaison 2010</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141521','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Energy Rock Collection</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141400','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Flash Delirium</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141531','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Global Gathering - Festival Anthems</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141524','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Hit&#x27;s A Sony Jan. 2012</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141528','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Ibiza Rocks Presents: Reclaim The Dancefloor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141401','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">It&#x27;s Working</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141518','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Jessica Watson Songs From The Pink Lady</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141517','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Julio 2010</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141530','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">LateNightTales - The Cover Version Excursion</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141522','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Monitor This! April/May 2010</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141512','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Music Is... Awesome! Volume 2</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141576','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Presents Radio Soulwax Live - Get Yer Yo Yo&#x27;s Out Pt. 4</div><div class="disco-sub">CD, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141577','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Presents Radio Soulwax Live - Get Yer Yo Yo&#x27;s Out Pt.5</div><div class="disco-sub">CD, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141523','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio: November 2010</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141519','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Relix - June 2010</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141402','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Siberian Breaks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141526','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Super Music Friends</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141516','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">TBA Loves Music</div><div class="disco-sub">CD, Comp, Promo + DVD-V</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141529','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Disco Boys - Volume 10</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141515','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Kids Are All Right (Original Motion Picture Soundtrack)</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141429','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Marathon (Music)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141527','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Triple J&#x27;s Hottest 100 Volume 17</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141510','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Un Printemps 2010 - Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141533','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">15 Jahre CD Im Musikexpress - The Best Of</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141403','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Brian Eno b/w It&#x27;s Working</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141538','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Electrovenice - The Soundtrack 2.0</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141537','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Future Music Festival 2011</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141539','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Give. Listen. Help. Vol 6 - 826 Benefit Record</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141405','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">LateNightTales</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141534','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Make More Music Compilation</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141536','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">NYC</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141404','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Oracular Spectacular / Congratulations</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141578','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">The Daisy Chain</div><div class="disco-sub">CD, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141535','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Verano 2011 Arena</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141546','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">CM4 - Interpretation Remixed By Cornelius</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141540','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Dance Hitlist 2013.01</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141430','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Future Loops</div><div class="disco-sub">CD, Album + DVD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141425','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Just Tell Me That You Want Me - A Tribute To Fleetwood Mac</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141545','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Pure... Pop</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141541','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Mix 4</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141544','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Super Music Friends Show Album</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141543','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">This Is BBC Radio 6 Music Live</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141431','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Touchent Du Bois</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141542','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Ultratop Hitbox 2012.03</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141579','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Альтернативные Клипы</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141551','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">21/06/13 Shoot A Hole Into The Sun And Love Would Burn This City Down For Yourselves</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141549','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Alternative Sampler Vol.25</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141432','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Flower Power</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141550','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Hits A Sony Aug. 2013</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141433','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Indicud</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141547','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">La Bande-son De L&#x27;été 2013</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141548','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">ME-CD Nr. 1013</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_141406','1',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">MGMT</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_141406"><div class="tl-header"><span class="tl-header-name">MGMT</span><span class="tl-header-info">Unknown · Sony Records International</span></div><div class="tl-song has-lyrics" data-song-id="73489"><span class="tl-num">1</span><span class="tl-title">Alien Days</span><span class="tl-dur">5:08</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Cool Song No. 2</span><span class="tl-dur">4:01</span></div><div class="tl-song has-lyrics" data-song-id="73491"><span class="tl-num">3</span><span class="tl-title">Mystery Disease</span><span class="tl-dur">4:08</span></div><div class="tl-song has-lyrics" data-song-id="73490"><span class="tl-num">4</span><span class="tl-title">Introspection</span><span class="tl-dur">4:22</span></div><div class="tl-song has-lyrics" data-song-id="73495"><span class="tl-num">5</span><span class="tl-title">Your Life Is a Lie</span><span class="tl-dur">2:06</span></div><div class="tl-song has-lyrics" data-song-id="73486"><span class="tl-num">6</span><span class="tl-title">A Good Sadness</span><span class="tl-dur">4:48</span></div><div class="tl-song has-lyrics" data-song-id="73492"><span class="tl-num">7</span><span class="tl-title">Astro-Mancy</span><span class="tl-dur">5:11</span></div><div class="tl-song has-lyrics" data-song-id="73487"><span class="tl-num">8</span><span class="tl-title">I Love You Too, Death</span><span class="tl-dur">5:50</span></div><div class="tl-song has-lyrics" data-song-id="73494"><span class="tl-num">9</span><span class="tl-title">Plenty of Girls in the Sea</span><span class="tl-dur">3:04</span></div><div class="tl-song has-lyrics" data-song-id="73493"><span class="tl-num">10</span><span class="tl-title">An Orphan of Fortune</span><span class="tl-dur">5:31</span></div><div class="tl-song has-lyrics" data-song-id="73488"><span class="tl-num">11</span><span class="tl-title">A Good Sadness (µ-Ziq remix)</span><span class="tl-dur">5:02</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_141552','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Pure... Fitness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141407','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Your Life Is A Lie</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141554','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">30 Stars 00s</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141434','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Live &amp; Unplugged Im Kurhaus Bad Tölz</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141553','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Triple J 40 Years Of Music</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141555','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">30 Ans Des InRocKuptibles</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141558','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Bringing The Madness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141557','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Twentyears</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141556','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Ultimate 2000s</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141559','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Alternative Sampler Vol.37</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141561','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Elektrik World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141435','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Fantastic Voyages</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141562','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">LateNightTales - The Cover Versions (2017 Edition)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_141408','1',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Little Dark Age</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_141408"><div class="tl-header"><span class="tl-header-name">Little Dark Age</span><span class="tl-header-info">Synthpop · Columbia</span></div><div class="tl-song has-lyrics" data-song-id="73457"><span class="tl-num">1</span><span class="tl-title">She Works Out Too Much</span><span class="tl-dur">4:38</span></div><div class="tl-song has-lyrics" data-song-id="73460"><span class="tl-num">2</span><span class="tl-title">Little Dark Age</span><span class="tl-dur">4:59</span></div><div class="tl-song has-lyrics" data-song-id="73454"><span class="tl-num">3</span><span class="tl-title">When You Die</span><span class="tl-dur">4:23</span></div><div class="tl-song has-lyrics" data-song-id="73458"><span class="tl-num">4</span><span class="tl-title">Me and Michael</span><span class="tl-dur">4:49</span></div><div class="tl-song has-lyrics" data-song-id="73453"><span class="tl-num">5</span><span class="tl-title">TSLAMP</span><span class="tl-dur">4:29</span></div><div class="tl-song has-lyrics" data-song-id="73456"><span class="tl-num">6</span><span class="tl-title">James</span><span class="tl-dur">3:52</span></div><div class="tl-song has-lyrics" data-song-id="73455"><span class="tl-num">7</span><span class="tl-title">Days That Got Away</span><span class="tl-dur">4:44</span></div><div class="tl-song has-lyrics" data-song-id="73459"><span class="tl-num">8</span><span class="tl-title">One Thing Left to Try</span><span class="tl-dur">4:20</span></div><div class="tl-song has-lyrics" data-song-id="73461"><span class="tl-num">9</span><span class="tl-title">When You’re Small</span><span class="tl-dur">3:30</span></div><div class="tl-song has-lyrics" data-song-id="73452"><span class="tl-num">10</span><span class="tl-title">Hand It Over</span><span class="tl-dur">4:13</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_141560','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Reworks Volume 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141409','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">When You Die</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141565','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Alternative Sampler Vol.38</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141412','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Hand It Over</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141564','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">La Bande-son 2018</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_141410','1',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Little Dark Age</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="tracklist-panel" id="tl_141410"><div class="tl-header"><span class="tl-header-name">Little Dark Age</span><span class="tl-header-info">Synthpop · Columbia</span></div><div class="tl-song has-lyrics" data-song-id="73457"><span class="tl-num">1</span><span class="tl-title">She Works Out Too Much</span><span class="tl-dur">4:38</span></div><div class="tl-song has-lyrics" data-song-id="73460"><span class="tl-num">2</span><span class="tl-title">Little Dark Age</span><span class="tl-dur">4:59</span></div><div class="tl-song has-lyrics" data-song-id="73454"><span class="tl-num">3</span><span class="tl-title">When You Die</span><span class="tl-dur">4:23</span></div><div class="tl-song has-lyrics" data-song-id="73458"><span class="tl-num">4</span><span class="tl-title">Me and Michael</span><span class="tl-dur">4:49</span></div><div class="tl-song has-lyrics" data-song-id="73453"><span class="tl-num">5</span><span class="tl-title">TSLAMP</span><span class="tl-dur">4:29</span></div><div class="tl-song has-lyrics" data-song-id="73456"><span class="tl-num">6</span><span class="tl-title">James</span><span class="tl-dur">3:52</span></div><div class="tl-song has-lyrics" data-song-id="73455"><span class="tl-num">7</span><span class="tl-title">Days That Got Away</span><span class="tl-dur">4:44</span></div><div class="tl-song has-lyrics" data-song-id="73459"><span class="tl-num">8</span><span class="tl-title">One Thing Left to Try</span><span class="tl-dur">4:20</span></div><div class="tl-song has-lyrics" data-song-id="73461"><span class="tl-num">9</span><span class="tl-title">When You’re Small</span><span class="tl-dur">3:30</span></div><div class="tl-song has-lyrics" data-song-id="73452"><span class="tl-num">10</span><span class="tl-title">Hand It Over</span><span class="tl-dur">4:13</span></div></div><div class="disco-item owned " onclick="toggleTL('tl_141413','1',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Little Dark Age</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_141413"><div class="tl-header"><span class="tl-header-name">Little Dark Age</span><span class="tl-header-info">Synthpop · Columbia</span></div><div class="tl-song has-lyrics" data-song-id="73457"><span class="tl-num">1</span><span class="tl-title">She Works Out Too Much</span><span class="tl-dur">4:38</span></div><div class="tl-song has-lyrics" data-song-id="73460"><span class="tl-num">2</span><span class="tl-title">Little Dark Age</span><span class="tl-dur">4:59</span></div><div class="tl-song has-lyrics" data-song-id="73454"><span class="tl-num">3</span><span class="tl-title">When You Die</span><span class="tl-dur">4:23</span></div><div class="tl-song has-lyrics" data-song-id="73458"><span class="tl-num">4</span><span class="tl-title">Me and Michael</span><span class="tl-dur">4:49</span></div><div class="tl-song has-lyrics" data-song-id="73453"><span class="tl-num">5</span><span class="tl-title">TSLAMP</span><span class="tl-dur">4:29</span></div><div class="tl-song has-lyrics" data-song-id="73456"><span class="tl-num">6</span><span class="tl-title">James</span><span class="tl-dur">3:52</span></div><div class="tl-song has-lyrics" data-song-id="73455"><span class="tl-num">7</span><span class="tl-title">Days That Got Away</span><span class="tl-dur">4:44</span></div><div class="tl-song has-lyrics" data-song-id="73459"><span class="tl-num">8</span><span class="tl-title">One Thing Left to Try</span><span class="tl-dur">4:20</span></div><div class="tl-song has-lyrics" data-song-id="73461"><span class="tl-num">9</span><span class="tl-title">When You’re Small</span><span class="tl-dur">3:30</span></div><div class="tl-song has-lyrics" data-song-id="73452"><span class="tl-num">10</span><span class="tl-title">Hand It Over</span><span class="tl-dur">4:13</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_141411','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Me And Michael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141563','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Nova Tunes 3.8</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_141414','1',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">In The Afternoon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_141414"><div class="tl-header"><span class="tl-header-name">In The Afternoon</span><span class="tl-header-info">Indie Dance · Self-Released</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">In The Afternoon</span><span class="tl-dur">3:46</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_141437','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Soccer Mommy &amp; Friends Singles Series</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141436','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">We Will Always Love You</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141566','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Crate 018: Mainstage</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141421','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">The Look</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141415','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">11•11•11</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141567','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">DJ Beats 108</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141438','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Boy Who Flew To The Moon, Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141569','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Het Beste Van De Jaren Nul</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141416','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Loss Of Life</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141568','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Mars 2024</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141570','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Saltburn (Music From The Motion Picture)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141571','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Tim&#x27;s Listening Party</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_141417','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Muevete</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/1336-mgmt-congratulations.php" target="_blank" rel="noopener">AOTY Summary - MGMT - Congratulations (User: 82/Critic: 68)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 82/100 (based on 2010 ratings) Critic Score: 68/100 (based on 35 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/congratulations/mgmt" target="_blank" rel="noopener">Metacritic Summary - MGMT - Congratulations (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 39 critic reviews Distribution: +23 ±39 -39</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/mgmt-congratulations-album-review/" target="_blank" rel="noopener">MGMT — Congratulations | The Quietus</a></div><div class=feed-snippet>Published 11:39am 26 March 2010              A chorus! A chorus! My kingdom for a chorus! We thought MGMT understood that the majesty of pop is often rooted in the simplest of things. The maddeningly infectious synth riff of ‘Kids’ that left your lips permanently pursed, ready to</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/mgmt/congratulations" target="_blank" rel="noopener">MGMT: Congratulations - Music Review - No Ripcord</a></div><div class=feed-snippet>MGMT   Congratulations     (Sony/Columbia)     MGMT   would love to be difficult. They want to be artsy, original, psychedelic. They want legions of stoned indie kids to come to their standing room only shows. Instead they are burdened with a fantastic gift for melodic psych-pop </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>tinymixtapes.com</span></div><div class="feed-title"><a href="https://www.tinymixtapes.com/music-review/MGMT-Congratulations" target="_blank" rel="noopener">MGMT - Congratulations | Music Review | Tiny Mix Tapes</a></div><div class=feed-snippet>Although it was an unusual move, there’s something noble about the way in which Klaxons reacted to Universal Records’ criticism of their proposed second album: they admitted the label was right. As bassist/falsetto man Jamie Reynolds   fessed up   to   NME   in March of last year</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>smh.com.au</span></div><div class="feed-title"><a href="https://www.smh.com.au/entertainment/music/mgmt--congratulations-20100401-rh92.html" target="_blank" rel="noopener">MGMT - Congratulations</a></div><div class=feed-snippet>The two Brooklynites behind MGMT, Ben Goldwasser and Andrew VanWyngarden, did not expect their debut,   Oracular Spectacular  , to be one of 2008&#x27;s hottest records. A mix of waggish synth-pop and psych-rock, their debut was likely meant to catch the ear of the cool kids and the o</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2010/apr/08/mgmt-congratulations-cd-review" target="_blank" rel="noopener">MGMT: Congratulations | Pop and rock | The Guardian</a></div><div class=feed-snippet>M  GMT&#x27;s rock star-spoofing Time to Pretend single turned them into rock stars, but the follow-up to unit-shifting debut Oracular Spectacular seems designed to reverse the process. Spacemen 3&#x27;s drug-enhanced explorer Sonic Boom produces an album that the band insist won&#x27;t spawn a</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/15289/reviews/4139673" target="_blank" rel="noopener">Album Review: MGMT - Congratulations / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>In impressively brazen fashion, the PR campaign around   MGMT  ’s   Congratulations   has sought to portray the Brookylnite duo’s second record as some sort of heroically uncommercial last stand for the LP. This is disingenuous for all sorts of reasons, the silliest of which is t</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2010/apr/11/mgmt-congratulations-review" target="_blank" rel="noopener">MGMT: Congratulations | MGMT | The Guardian</a></div><div class=feed-snippet>B  illed as commercial suicide, MGMT&#x27;s second album takes a sharp turn away from the irresistible singles of their debut and into a mannered paisley whorl. This is an album of meandering psychaedelia, curated by a series of band heroes (production by Sonic Boom, backing vocals by</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2010/03/mgmt-congratulations-columbia/" target="_blank" rel="noopener">Review: MGMT, &#x27;Congratulations&#x27;</a></div><div class=feed-snippet>8     SPIN Rating:   8 of 10  Release Date:   April 13, 2010  Label:   Columbia        The closing and title track of MGMT’s second album could be a career coda — a tender acoustic elegy with ornate keyboard sprinkles, and frontman   Andrew VanWyngarden   playing an arch dandy re</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/beach-house-7/" target="_blank" rel="noopener">Beach House: 7 Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Over six albums, Victoria Legrand and Alex Scally of Beach House have offered the same enticement: There’s a place I want to take you; help me to name it. The implicit promise has always been that if you opened up entirely, gave enough of yourself, the nameless</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>slantmagazine.com</span></div><div class="feed-title"><a href="https://www.slantmagazine.com/music/review-yeasayer-erotic-reruns-is-a-collection-of-benign-love-songs/" target="_blank" rel="noopener">Yeasayer Erotic Reruns Review: A Collection of Benign Love Songs</a></div><div class=feed-snippet>Yeasayer’s decade-plus-spanning discography is eclectic, purveying everything from world music (  All Hour Cymbals  ) to austere electro (  Fragrant World  ) to outlandish psych rock (  Amen &amp; Goodbye  ). As a relic of the bygone age of neo-hippie pantheism marshaled by the likes</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/yeasayer-erotic-reruns/" target="_blank" rel="noopener">Yeasayer: Erotic Reruns Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  For a band that sounded so far out at the time, there was a lot of precedent for Yeasayer’s eccentricities. With their first two albums, 2007’s All Cymbals Hour and 2010’s Odd Blood, the band charted a Venn Diagram of nearly every major indie rock trend of the </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/yeasayer-erotic-reruns/" target="_blank" rel="noopener">Yeasayer - Erotic Reruns | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>Yeasayer – Erotic Reruns                                                       Emanating joyful warmth in spite of a seething thread of cynicism amid troubled political times...                                                     05 · 06 · 2019                                    </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>themusic.com.au</span></div><div class="feed-title"><a href="https://themusic.com.au/reviews/yeasayer-erotic-reruns-guido-farnell/S71XX15BQEM/04-06-19" target="_blank" rel="noopener">Album Review: Yeasayer â Erotic Reruns</a></div><div class=feed-snippet>More Yeasayer     Yeasayer return with nine playful tunes that mix up psychedelic-pop and indie-dance for maximum feelgood kicks.   Erotic Reruns   doesn’t get as saucy as the title suggests but this album finds Yeasayer sounding very focused on producing polished pop grooves des</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/yeasayer-erotic-reruns-album-review" target="_blank" rel="noopener">Yeasayer&#x27;s Erotic Reruns is rich with addictive charm | The Line of Best Fit</a></div><div class=feed-snippet>During a thirteen-year tenure, the Brooklyn-based outfit have gravitated between periods of pure neo-psychedelic pomp and intermittent radio-friendly melodicism in a mercurial trend shared with contemporaries such as MGMT. However, where other alternative-inclined acts from the m</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/79228-mgmt-little-dark-age.php" target="_blank" rel="noopener">AOTY Summary - MGMT - Little Dark Age (User: 81/Critic: 76)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 81/100 (based on 2018 ratings) Critic Score: 76/100 (based on 33 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/little-dark-age/mgmt" target="_blank" rel="noopener">Metacritic Summary - MGMT - Little Dark Age (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 24 critic reviews Distribution: +21 ±24 -24</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>ft.com</span></div><div class="feed-title"><a href="https://www.ft.com/content/3547b448-0c18-11e8-839d-41ca06376bf2" target="_blank" rel="noopener">Client Challenge</a></div><div class=feed-snippet>Accessibility help  Skip to navigation  Skip to content  Skip to footer  Subscribe to unlock this article  Try unlimited access  Only   €1   for 4 weeks  Then   €69   per month. Complete digital access to quality FT journalism on any device.  Cancel anytime during your trial.  Ex</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2018/02/album-review-mgmt-sounds-more-stale-than-sweet-on-little-dark-age/" target="_blank" rel="noopener">Album Review: MGMT Sounds More Stale Than Sweet on Little Dark Age</a></div><div class=feed-snippet>The Lowdown:   A decade after their debut album, neo-psychedelic wunderkinds   MGMT   are back to reclaim their narrative.   Little Dark Age   is their first album in five years, and it follows two critically panned releases: 2010’s   Congratulations   and 2013’s   MGMT  , both o</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2018/02/12/mgmt-little-dark-age-columbia/" target="_blank" rel="noopener">MGMT- Little Dark Age (Columbia) - God Is In The TV</a></div><div class=feed-snippet>“  Get ready to have some fun!  ” When musicians sound like they’re having fun making a record, this can infectiously transmit to the listener. Although their two previous experimental psychedelic rock albums should gain respect for their unpredictable ambition, bravery, arty ins</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/mgmt-little-dark-age/" target="_blank" rel="noopener">MGMT - Little Dark Age - Album review - Loud And Quiet</a></div><div class=feed-snippet>Over the last few years, MGMT have been a band in malaise. A decade on from the success of their 2007 debut ‘Oracular Spectacular’ they’re (admittedly) still recovering from the lukewarm response that followed their unexpectedly experimental follow-ups. ‘  Congratulations’ in 201</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2018/02/11/mgmt-little-dark-age-review/" target="_blank" rel="noopener">MGMT: Little Dark Age - Spectrum Culture</a></div><div class=feed-snippet>One imagines a pang of dread shooting through the members of MGMT as their debut album,   Oracular Spectacular  , turned 10 last month. For better or for worse,   Oracular Spectacular   is now a classic, and its three titanic hit singles—“Kids,” “Time to Pretend” and “Electric Fe</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/mgmt-little_dark_age" target="_blank" rel="noopener">MGMT │ Exclaim!</a></div><div class=feed-snippet>It&#x27;s an unfair fact of life that every new MGMT album must be compared to their 2008 breakthrough   Oracular Spectacular  . In the decade since its release rocketed the duo to stardom, many have clamoured for a return to that album&#x27;s dayglo paganism, represented so well in the in</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>slantmagazine.com</span></div><div class="feed-title"><a href="https://www.slantmagazine.com/music/mgmt-little-dark-age/" target="_blank" rel="noopener">Review: MGMT, Little Dark Age - Slant Magazine</a></div><div class=feed-snippet>It’s been a little over a decade since the release of MGMT’s debut album,   Oracular Spectacular  . For members Andrew VanWyngarden and Ben Goldwasser, that’s the difference between being twentysomething and thirtysomething: an obvious statement, maybe, but one that goes some way</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/mgmt-little-dark-age/" target="_blank" rel="noopener">MGMT: Little Dark Age Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  This could have been MGMT’s last chance. The narrative around the duo is well known by now: College buddies stumble into a few fluke hits, capturing a generational mix of youthful exuberance and modern ennui. Then they rocket to stardom, only to spend the next </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>themusic.com.au</span></div><div class="feed-title"><a href="https://themusic.com.au/reviews/mgmt-little-dark-age-guido-farnell/bEN_fmFgY2I/09-02-18" target="_blank" rel="noopener">Album Review: MGMT - Little Dark Age</a></div><div class=feed-snippet>More MGMT     MGMT kind of left the hipsters behind when they allowed the darker and more psychedelic elements of their work replace the instantly gratuitous pop melodies of tunes like   Time To Pretend  .     While the psychedelics took them to strange, freaked out proggy places</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>rollingstone.com</span></div><div class="feed-title"><a href="https://www.rollingstone.com/music/music-album-reviews/review-mgmt-rediscover-the-electric-feel-for-little-dark-age-198871/" target="_blank" rel="noopener">Review: MGMT&#x27;s &#x27;Little Dark Age&#x27;</a></div><div class=feed-snippet>Rolling Stone Review:  Rollingstone Logo        Click to expand the Mega Menu         Click to Expand Search Input               	Music    	Politics    	TV &amp; Movies    	Culture    	RS Recommends          	Got A Tip?     	Account     	Welcome    	Manage Account    	Manage Print Ac</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pastemagazine.com</span></div><div class="feed-title"><a href="https://www.pastemagazine.com/music/mgmt/mgmt-little-dark-age-review" target="_blank" rel="noopener">MGMT: Little Dark Age - Paste Magazine</a></div><div class=feed-snippet>Introducing Endless Mode: A New Games &amp; Anime Site from Paste  MGMT are a little young to be turning into tired old men. Yet, on the duo’s fourth studio album   Little Dark Age  , co-band leaders Andrew VanWyngarden and Ben Goldwasser sound as if a lot is weighing them down: the </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>americansongwriter.com</span></div><div class="feed-title"><a href="https://americansongwriter.com/mgmt-little-dark-age/" target="_blank" rel="noopener">MGMT: Little Dark Age - American Songwriter</a></div><div class=feed-snippet>MGMT     Little Dark Age   (Columbia)   Rating: 4 out of 5 stars     Most of MGMT’s career has been spent living in the shadow of their breakthrough debut album,   Oracular Spectacular  . Its many singles crashed mainstream rock radio back in 2008, and they’ve essentially never l</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">2002</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Starfucker,Tame Impala,Pond,Vampire Weekend,Animal Collective</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">electronic,indie,psychedelic,alternative,indie pop</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">6 tengo / 191 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">52</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://www.facebook.com/mgmt" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="http://twitter.com/mgmtforum" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="http://instagram.com/whoismgmt" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="http://www.youtube.com/user/MGMTVEVO" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="https://mgmt.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://www.discogs.com/artist/985480" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/MGMT" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Starfucker</div><div class="similar-item">Tame Impala</div><div class="similar-item">Pond</div><div class="similar-item">Vampire Weekend</div><div class="similar-item">Animal Collective</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">MGMT</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"73476": {"lyrics": "Here, you focus\r\nso I can see your faces\r\nthe eyes are wrong\r\nhow will I know if it's working right?\n\nlight confuses\n\nthe tiny isles of bruises\n\nthe mangled lines\n\nI see the signs of aging\n\n\n\nBut if I try to feel at all I am deceived\n\nmy mind's affected\n\nit's empty now\n\nas I lay down\n\nI feel alright\n\nmy heart is racing\n\n\n\nTurn the noise on\n\nI'd like to feed my poison\n\nassembly lines\n\n\n\ncarry a velvet warning\n\nto the yard\n\nit's just like striking matches\n\nthe polish lies\n\n\n\nbut it's working in your blood\n\nwhich you know is not the same as love\n\nlove is only in your mind\n\nand not your heart\n\n\n\nno, it's working\n\n\n\nit's working in your blood\n\nwhich you know is not the same as love\n\nlove is only in your mind\n\nand not your heart", "source": "lyrics.ovh", "title": "It's Working (AIR remix)", "album": "Congratulations"}, "73473": {"lyrics": "Dead in the water\r\nIt's not a paid vacation\r\nThe sons and daughters\r\nOf city officials attend demonstrations\r\nIt's hardly sink or swim\r\nWhen all is well if the tickets sell\n\n\n\nOut with the whimper\n\nIt's not a blaze of glory\n\nYou look down from your temple\n\nAs people endeavor to make it a story\n\nAnd chisel a marble word\n\nbut all is lost if it's never heard\n\n\n\nBut I've got someone to make reports\n\nAnd tell me how my money's spent\n\nTo book my stays and draw my blinds\n\nSo I can't tell what's really there\n\nAnd all I need's a great big congratulations\n\n\n\nI'll keep your dreams\n\nYou pay attention for me\n\nAs strange as it seems, \n\nI'd rather dissolve\n\nThan have you ignore me\n\nThe ground may be moving fast\n\nBut I tied my boots to a broken mast\n\n\n\nThe difference is clear\n\nYou throw it in your cauldron\n\nRust and veneer, dusk and dawn\n\nSteinways and Baldwins\n\nyou start with a simple stock \n\nof all the waste and salt to taste\n\n\n\nBut damn my luck and damn these friends\n\nThat keep on combing back their smiles\n\nI save my grace with half-assed guilt\n\nAnd lay down the quilt upon the lawn\n\nSpread my arms and soak up\n\n\"Congratulations\"\n\n\n\n\n\n(Thanks to jessiejoo and ELLYXTC for correcting these lyrics)", "source": "lyrics.ovh", "title": "Congratulations (Erol Alkan remix)", "album": "Congratulations"}, "73475": {"lyrics": "Here, you focus\r\nso I can see your faces\r\nthe eyes are wrong\r\nhow will I know if it's working right?\n\nlight confuses\n\nthe tiny isles of bruises\n\nthe mangled lines\n\nI see the signs of aging\n\n\n\nBut if I try to feel at all I am deceived\n\nmy mind's affected\n\nit's empty now\n\nas I lay down\n\nI feel alright\n\nmy heart is racing\n\n\n\nTurn the noise on\n\nI'd like to feed my poison\n\nassembly lines\n\n\n\ncarry a velvet warning\n\nto the yard\n\nit's just like striking matches\n\nthe polish lies\n\n\n\nbut it's working in your blood\n\nwhich you know is not the same as love\n\nlove is only in your mind\n\nand not your heart\n\n\n\nno, it's working\n\n\n\nit's working in your blood\n\nwhich you know is not the same as love\n\nlove is only in your mind\n\nand not your heart", "source": "lyrics.ovh", "title": "It's Working (Violens remix)", "album": "Congratulations"}, "73474": {"lyrics": "So tired\r\nSoul searching\r\nI followed the sounds to a cathredal\r\nimagine my surprise to find that they were produce by Brian Eno\r\npast the gates\n\nquite stark\n\nthe roses trimmed and the windows dark\n\nI see the walls through a limestone crack\n\nnot red not blue not yellow but black\n\nand all the space left for you\n\nif the sky was synthesized you'd probably know\n\n\n\nhe taught me many things\n\nthe wisdowm of o bleak stratagems\n\nthe prophet of a sapphire soul\n\npresented through creative freedoms\n\nand everything i say is true\n\ncuz if i was telling lies it'd probably show\n\n\n\ni can tell that he's kind of smiling\n\nbut what does he know?\n\nwe're always one step behind him, he's Brian Eno\n\nBrian Eno\n\n\n\nwhen I was stuck he'd make me memorize elaborate curses\n\ntinctures and formulas to ditch the chori and flip the verses\n\nmy whole foundation came unglued\n\nwhen i tried to humanize by ambient light\n\ndipping swords in metaphors yeah but what does he know?\n\nhe's go the whole world behind him he's Brian Eno\n\nBrian Eno!\n\n\n\nhe promised pretty worlds and all the silence\n\nI could dream of Brian peter George St John Le\n\nBaptiste De La Salle Eno\n\n\n\nwell all alone by the oldest stone where the shade\n\ntrees grow the creature by the water feature with a\n\nghostly glow making sure that time's preserved\n\nwell we reap what we sow he's go the whole\n\nworld behind him he's Brian Eno etc. etc.", "source": "lyrics.ovh", "title": "Brian Eno (Cornelius mix)", "album": "Congratulations"}, "73472": {"lyrics": "Sleep as the goer\r\nthe bridge that watches the light speed throuh\r\nand cries while the spirit stumbles\r\nand inside missile for the protection of you\n\nmaybe it's silent\n\nthe voice can't bear anymore strain\n\nbut speak without even knowing\n\nand streams outside in the direction of truth\n\n\n\nthere's no reason there's no secret to decode\n\nif you can't save it, leave it dying on the road\n\nwide open arms can feel so cold\n\nso cold\n\nfeel so cold\n\n\n\nbalance the books, the ledges, the loons\n\nthe disappointed look on the faces\n\nthat squint at the moon\n\nlet's see it with shadows enhance\n\nand then vote to decide who'll advance\n\nsilver jet plane, making a turn\n\nexciting the brain that expects it to crash and then burn\n\nit's not the life lesson I'd've guessed\n\nif you're conscious you must be depressed\n\nor at least cynical\n\nbut someone might still eat the steaks\n\neven if they're tough\n\nspending the day\n\nchewing the fat\n\nfloating away isn't rough but it's not enough\n\noh marianne, pass me the joint\n\nthe sandpaper's tan\n\ngo-getters are surfing the point\n\nand london's a cratch on the lens\n\nit's over before it begins\n\nsilk round her neck falls down to her shoulders\n\nthe older I get, the more I suspect there's a trick\n\nbut really there's no trip at all\n\nthat doesn't result in a fall\n\nor a faltering\n\nbut something might spit out the bait\n\neven if it's real\n\nrolling away\n\nmissing a spoke\n\nclose to the ground like a wheel but it's not a troph\n\nholding the line\n\nclutching the phone\n\nnobly wasting the night, but it isn't right\n\nit's not right\n\nsmelling for blood\n\npraying for rain\n\nrunning away isn't rough, but it's not enough\n\n\n\nthe low tide is telling me, when it's over\n\nto breathe in everything exposed\n\nand comes back to cover me in a blanket\n\nbeing here's always changing tunes\n\n\n\nthe empty sky surrounds me but i can't see at all\n\nwide open arms can feel so cold\n\nand you can sit beside me and tell me what it's worth\n\nbut I hope I die before i get sold\n\nI hope I die before I get sold\n\nI'd rather die before I get sold\n\n\n\nif you find the soul that you lost\n\nfrozen in a starry void\n\ntake it within and hope the sight of blood\n\ncan will signs of life to return\n\nback to the way that it was\n\nlong before it made a noise\n\nto keep on quietly reminding you\n\nwhat's never created or destroyed\n\n\n\nwake as the swell peaks\n\nthe close-outs drowning the birds with roars\n\nand howls scare the new unkindness\n\nthat picks and laughs at the carrion scene\n\n\n\nforces you see breath can always go into hiding\n\nand wait 'till it passes over\n\nor stay far gone for all eternity", "source": "lyrics.ovh", "title": "Siberian Breaks (Ed Banger All-Stars remix)", "album": "Congratulations"}, "73478": {"lyrics": "Hey I found a whistle that hangs like a charm\r\nand when my noose is tied I could blow it\r\nand fall down into your arms\r\n15 centuries of dissolution and grief\r\nto return a yellow trickster and a thief\n\nHey I found a whistle that works every time\n\nthat's when the trail escapes to nowhere\n\nand the flood erases the crime\n\nsuch conviction\n\nto paint all the walls with the blood\n\nof the young and the faithful and the good\n\n\n\nYeah I found a whistle as thin as a sheet\n\nto split the dumbness of a vision\n\nbetween asleep and a sleep\n\ntiny axes\n\nrepeatedly raising the flag\n\n\n\nall ignored, real emotion's such a drag\n\n\n\nHey I've got a pistol that's aimed at your heart\n\nand on dark nights when the moon is right\n\nI could show you\n\nthe head attached with a scarf\n\naerophane sorceress, at home obeying the fates\n\nwhen it's gone, has it gone all the way?\n\n\n\nThis time\n\nfound a whistle\n\nthat works every time\n\nYeah, I found a whistle\n\nthat works\n\nhangs like a charm round my neck\n\nfound a whistle\n\nthat works every time\n\nYeah, I found a whistle\n\nthat works\n\ncloses my mind every time\n\na whistle\n\nI've got it\n\nI've got it\n\nthis time\n\nuhohohoh", "source": "lyrics.ovh", "title": "I Found a Whistle", "album": "Congratulations"}, "73479": {"lyrics": "Mild apprehension\r\nBlank dreams of the coming fun\r\nDistort the odds of a turnaround\r\nGut screams out next to none\r\nSo turn it on, tune it in\n\nAnd stay inert\n\n\n\nYou say ?I've got the backbone?\n\nthe back way to escape the gun\n\nClimbing a tree with a missing limb\n\nAnd not saving anyone\n\n\n\nAnd now it hurts to stay at home\n\nand see flash the mirror ball's throwing mold\n\nyou can't get a grip if there's nothing to hold\n\nsee the flash catch a white lily laugh and wilt\n\nbut if you must smash a glass first fill it to the hilt\n\n\n\nPlants, as far as i know are still,\n\nstill bending toward the light\n\nand if we dance\n\nuntil the heart explodes\n\nit'll make this place ignite\n\nand even if this hall collapses\n\nI can stand by my pillar of hope it's just\n\na case of Flash delirium\n\n\n\nHere's a growing culture\n\nDeep inside a corpse\n\nAges stuck together\n\nTakin it to the source\n\nTimeless desperation\n\nPictures on a screen scream\n\n?Hey people, what does it mean??\n\n\n\nComfort keeps us nice\n\nSo quick to donate everything\n\ndie wolken drifting blinding smiles circling (einkreisen)\n\nand time's tingling spines\n\nattaching hands to floor\n\nthe rosy-tinted flash\n\n\n\nThe hot dog's getting cold\n\nand you'll never be as good as the Rolling Stones\n\nwatch the birds in the airport gathering dirt\n\ncrowd the clean magazine chick lifting up her skirt\n\n\n\n(why close one eye and try to\n\npledge allegiance to the sun\n\nwhen plastic ghosts start terrorizing everyone\n\ngeometric troops aligning\n\ncarried up to the burial mounds\n\nmy earthbound heart is heavy\n\nyour heartbeat keeps things light\n\nwith the violence forever threatening the night\n\nand even if this hall collapses\n\nI can stand by my pillar of hope and trust)\n\nlines when I close my eyes and just\n\naim blindly at the sun\n\nand hear love\n\nwhen the ghosts start singing terrorizing everyone\n\ngeometric troops aligning\n\ncarried up to the burial mounds with gold\n\nit's a heavy load but your\n\nyou rhythm makes it light and explode\n\nlike a violent star keeps threatening the night\n\nand even if this hall collapses\n\nI can stand by my pillar of hope and trust\n\nthat our heads won't bust\n\n\n\n66 55 red battleships\n\n40 earthlike planets\n\n3 holes 2 tits\n\n1 fork in its side\n\nzero tears in their eyes\n\n\n\nsue the spiders\n\nsink the W :o elsh\n\nstab your facebook\n\nsell sell sell\n\nundercooked\n\noverdone\n\nmass adulation not so funny\n\npoisoned honey\n\npseudo science\n\nsilly money\n\nyou're my honey", "source": "lyrics.ovh", "title": "Flash Delirium", "album": "Congratulations"}, "73484": {"lyrics": "(Instrumental)", "source": "lyrics.ovh", "title": "Lady Dada’s Nightmare", "album": "Congratulations"}, "73483": {"lyrics": "Here, you focus\r\nso I can see your faces\r\nthe eyes are wrong\r\nhow will I know if it's working right?\n\nlight confuses\n\nthe tiny isles of bruises\n\nthe mangled lines\n\nI see the signs of aging\n\n\n\nBut if I try to feel at all I am deceived\n\nmy mind's affected\n\nit's empty now\n\nas I lay down\n\nI feel alright\n\nmy heart is racing\n\n\n\nTurn the noise on\n\nI'd like to feed my poison\n\nassembly lines\n\n\n\ncarry a velvet warning\n\nto the yard\n\nit's just like striking matches\n\nthe polish lies\n\n\n\nbut it's working in your blood\n\nwhich you know is not the same as love\n\nlove is only in your mind\n\nand not your heart\n\n\n\nno, it's working\n\n\n\nit's working in your blood\n\nwhich you know is not the same as love\n\nlove is only in your mind\n\nand not your heart", "source": "lyrics.ovh", "title": "It’s Working", "album": "Congratulations"}, "73477": {"lyrics": "Sleep as the goer\r\nthe bridge that watches the light speed throuh\r\nand cries while the spirit stumbles\r\nand inside missile for the protection of you\n\nmaybe it's silent\n\nthe voice can't bear anymore strain\n\nbut speak without even knowing\n\nand streams outside in the direction of truth\n\n\n\nthere's no reason there's no secret to decode\n\nif you can't save it, leave it dying on the road\n\nwide open arms can feel so cold\n\nso cold\n\nfeel so cold\n\n\n\nbalance the books, the ledges, the loons\n\nthe disappointed look on the faces\n\nthat squint at the moon\n\nlet's see it with shadows enhance\n\nand then vote to decide who'll advance\n\nsilver jet plane, making a turn\n\nexciting the brain that expects it to crash and then burn\n\nit's not the life lesson I'd've guessed\n\nif you're conscious you must be depressed\n\nor at least cynical\n\nbut someone might still eat the steaks\n\neven if they're tough\n\nspending the day\n\nchewing the fat\n\nfloating away isn't rough but it's not enough\n\noh marianne, pass me the joint\n\nthe sandpaper's tan\n\ngo-getters are surfing the point\n\nand london's a cratch on the lens\n\nit's over before it begins\n\nsilk round her neck falls down to her shoulders\n\nthe older I get, the more I suspect there's a trick\n\nbut really there's no trip at all\n\nthat doesn't result in a fall\n\nor a faltering\n\nbut something might spit out the bait\n\neven if it's real\n\nrolling away\n\nmissing a spoke\n\nclose to the ground like a wheel but it's not a troph\n\nholding the line\n\nclutching the phone\n\nnobly wasting the night, but it isn't right\n\nit's not right\n\nsmelling for blood\n\npraying for rain\n\nrunning away isn't rough, but it's not enough\n\n\n\nthe low tide is telling me, when it's over\n\nto breathe in everything exposed\n\nand comes back to cover me in a blanket\n\nbeing here's always changing tunes\n\n\n\nthe empty sky surrounds me but i can't see at all\n\nwide open arms can feel so cold\n\nand you can sit beside me and tell me what it's worth\n\nbut I hope I die before i get sold\n\nI hope I die before I get sold\n\nI'd rather die before I get sold\n\n\n\nif you find the soul that you lost\n\nfrozen in a starry void\n\ntake it within and hope the sight of blood\n\ncan will signs of life to return\n\nback to the way that it was\n\nlong before it made a noise\n\nto keep on quietly reminding you\n\nwhat's never created or destroyed\n\n\n\nwake as the swell peaks\n\nthe close-outs drowning the birds with roars\n\nand howls scare the new unkindness\n\nthat picks and laughs at the carrion scene\n\n\n\nforces you see breath can always go into hiding\n\nand wait 'till it passes over\n\nor stay far gone for all eternity", "source": "lyrics.ovh", "title": "Siberian Breaks", "album": "Congratulations"}, "73480": {"lyrics": "So tired\r\nSoul searching\r\nI followed the sounds to a cathredal\r\nimagine my surprise to find that they were produce by Brian Eno\r\npast the gates\n\nquite stark\n\nthe roses trimmed and the windows dark\n\nI see the walls through a limestone crack\n\nnot red not blue not yellow but black\n\nand all the space left for you\n\nif the sky was synthesized you'd probably know\n\n\n\nhe taught me many things\n\nthe wisdowm of o bleak stratagems\n\nthe prophet of a sapphire soul\n\npresented through creative freedoms\n\nand everything i say is true\n\ncuz if i was telling lies it'd probably show\n\n\n\ni can tell that he's kind of smiling\n\nbut what does he know?\n\nwe're always one step behind him, he's Brian Eno\n\nBrian Eno\n\n\n\nwhen I was stuck he'd make me memorize elaborate curses\n\ntinctures and formulas to ditch the chori and flip the verses\n\nmy whole foundation came unglued\n\nwhen i tried to humanize by ambient light\n\ndipping swords in metaphors yeah but what does he know?\n\nhe's go the whole world behind him he's Brian Eno\n\nBrian Eno!\n\n\n\nhe promised pretty worlds and all the silence\n\nI could dream of Brian peter George St John Le\n\nBaptiste De La Salle Eno\n\n\n\nwell all alone by the oldest stone where the shade\n\ntrees grow the creature by the water feature with a\n\nghostly glow making sure that time's preserved\n\nwell we reap what we sow he's go the whole\n\nworld behind him he's Brian Eno etc. etc.", "source": "lyrics.ovh", "title": "Brian Eno", "album": "Congratulations"}, "73481": {"lyrics": "Someone's telling the toll to me\r\nI'm cut and I'm weeping like a rubber tree\r\nbut i don't care who's left behind\r\nlost revelations that I'll never find\r\nin the long hall pipes are whispering\n\nblues prepared for anti-christening\n\n\n\nsomewhere there's an honest soul\n\nto mirror teeth where neon lures troll\n\nand what's extinct might come alive\n\na purple smoke in some internal shrine\n\n\n\nwith a long sigh let the hissing in\n\nstones deformed by gentle kissing and\n\nall the closed eyes start to glisten\n\nbut it feels like someone's missing\n\nyeah it feels like someone's missing", "source": "lyrics.ovh", "title": "Someone’s Missing", "album": "Congratulations"}, "73485": {"lyrics": "He spends his time\r\nor maybe half of his time\r\nor part of the time wandering\r\n'round the creeks and cobble stones of hackney lanes\r\nwith a tear in his eye\r\nas the children walk by, he's thinking of a song\n\nthen stops to paint a picture of a frown\n\nwalking around\n\n\n\nDan Treacy's smile\n\nleaves you trying to decide who's the victim, what's the crime?\n\nno rest for the mind\n\nthat's seen it all before\n\nand I don't know where he lives\n\nbut he's a myth of a man\n\nand Texas Bob the cameraman\n\nis off to fix his sit before the show\n\nyeah, but where did he go?\n\n\n\nto know when your time's up\n\nyou flip the glass and watch the hours quickening\n\nin the back of the station\n\nfluorescent lights about to quit their flickering\n\nwell he speaks his mind\n\nhe says \"what is crime?\"\n\nDan Treacy's eyes\n\nIn the middle of the park\n\nwhen the underground is dark,\n\nhe's a poet he's a lark\n\nhe starts thinking about a place that no one knows\n\nand when the creeks run dry\n\nhe stays frozen in time\n\nstrange lights in the sky\n\nstart blinking\n\nI can see the car outside but he's listening\n\nhe's listening\n\nand he's making up his mind\n\nhe made his mind up\n\nto get things done and overcome\n\nhe made his mind up\n\nyeah he's gonna let it go\n\nhe made his mind up\n\nin the park and at the station\n\nhe made his mind up\n\nyeah, he's gonna get it done\n\nhe made his mind up\n\nooh yeah he's gonna get it done\n\nhe made his mind up\n\nyeah, he's gonna let it go, uh oh\n\nno matter the time\n\noh oh\n\nwhen the creeps run by\n\noh no\n\nhe's making his mind up\n\noh oh oh oh\n\nyeah he's gonna get it done whoa oh\n\noh yeah, when the creeks run dry whoa oh\n\nyeah, he's gonna listen to his soul,\n\nyeah, when the creeps walk by and say\n\n\"come here boy, look me in the eye\"\n\nbow to the heart, back to the beat of\n\nDan Treacy", "source": "lyrics.ovh", "title": "Song for Dan Treacy", "album": "Congratulations"}, "73482": {"lyrics": "Dead in the water\r\nIt's not a paid vacation\r\nThe sons and daughters\r\nOf city officials attend demonstrations\r\nIt's hardly sink or swim\r\nWhen all is well if the tickets sell\n\n\n\nOut with the whimper\n\nIt's not a blaze of glory\n\nYou look down from your temple\n\nAs people endeavor to make it a story\n\nAnd chisel a marble word\n\nbut all is lost if it's never heard\n\n\n\nBut I've got someone to make reports\n\nAnd tell me how my money's spent\n\nTo book my stays and draw my blinds\n\nSo I can't tell what's really there\n\nAnd all I need's a great big congratulations\n\n\n\nI'll keep your dreams\n\nYou pay attention for me\n\nAs strange as it seems, \n\nI'd rather dissolve\n\nThan have you ignore me\n\nThe ground may be moving fast\n\nBut I tied my boots to a broken mast\n\n\n\nThe difference is clear\n\nYou throw it in your cauldron\n\nRust and veneer, dusk and dawn\n\nSteinways and Baldwins\n\nyou start with a simple stock \n\nof all the waste and salt to taste\n\n\n\nBut damn my luck and damn these friends\n\nThat keep on combing back their smiles\n\nI save my grace with half-assed guilt\n\nAnd lay down the quilt upon the lawn\n\nSpread my arms and soak up\n\n\"Congratulations\"\n\n\n\n\n\n(Thanks to jessiejoo and ELLYXTC for correcting these lyrics)", "source": "lyrics.ovh", "title": "Congratulations", "album": "Congratulations"}, "73468": {"lyrics": "Sleep as the goer\r\nthe bridge that watches the light speed throuh\r\nand cries while the spirit stumbles\r\nand inside missile for the protection of you\n\nmaybe it's silent\n\nthe voice can't bear anymore strain\n\nbut speak without even knowing\n\nand streams outside in the direction of truth\n\n\n\nthere's no reason there's no secret to decode\n\nif you can't save it, leave it dying on the road\n\nwide open arms can feel so cold\n\nso cold\n\nfeel so cold\n\n\n\nbalance the books, the ledges, the loons\n\nthe disappointed look on the faces\n\nthat squint at the moon\n\nlet's see it with shadows enhance\n\nand then vote to decide who'll advance\n\nsilver jet plane, making a turn\n\nexciting the brain that expects it to crash and then burn\n\nit's not the life lesson I'd've guessed\n\nif you're conscious you must be depressed\n\nor at least cynical\n\nbut someone might still eat the steaks\n\neven if they're tough\n\nspending the day\n\nchewing the fat\n\nfloating away isn't rough but it's not enough\n\noh marianne, pass me the joint\n\nthe sandpaper's tan\n\ngo-getters are surfing the point\n\nand london's a cratch on the lens\n\nit's over before it begins\n\nsilk round her neck falls down to her shoulders\n\nthe older I get, the more I suspect there's a trick\n\nbut really there's no trip at all\n\nthat doesn't result in a fall\n\nor a faltering\n\nbut something might spit out the bait\n\neven if it's real\n\nrolling away\n\nmissing a spoke\n\nclose to the ground like a wheel but it's not a troph\n\nholding the line\n\nclutching the phone\n\nnobly wasting the night, but it isn't right\n\nit's not right\n\nsmelling for blood\n\npraying for rain\n\nrunning away isn't rough, but it's not enough\n\n\n\nthe low tide is telling me, when it's over\n\nto breathe in everything exposed\n\nand comes back to cover me in a blanket\n\nbeing here's always changing tunes\n\n\n\nthe empty sky surrounds me but i can't see at all\n\nwide open arms can feel so cold\n\nand you can sit beside me and tell me what it's worth\n\nbut I hope I die before i get sold\n\nI hope I die before I get sold\n\nI'd rather die before I get sold\n\n\n\nif you find the soul that you lost\n\nfrozen in a starry void\n\ntake it within and hope the sight of blood\n\ncan will signs of life to return\n\nback to the way that it was\n\nlong before it made a noise\n\nto keep on quietly reminding you\n\nwhat's never created or destroyed\n\n\n\nwake as the swell peaks\n\nthe close-outs drowning the birds with roars\n\nand howls scare the new unkindness\n\nthat picks and laughs at the carrion scene\n\n\n\nforces you see breath can always go into hiding\n\nand wait 'till it passes over\n\nor stay far gone for all eternity", "source": "lyrics.ovh", "title": "Siberian Breaks", "album": "Congratulations"}, "73462": {"lyrics": "Someone's telling the toll to me\r\nI'm cut and I'm weeping like a rubber tree\r\nbut i don't care who's left behind\r\nlost revelations that I'll never find\r\nin the long hall pipes are whispering\n\nblues prepared for anti-christening\n\n\n\nsomewhere there's an honest soul\n\nto mirror teeth where neon lures troll\n\nand what's extinct might come alive\n\na purple smoke in some internal shrine\n\n\n\nwith a long sigh let the hissing in\n\nstones deformed by gentle kissing and\n\nall the closed eyes start to glisten\n\nbut it feels like someone's missing\n\nyeah it feels like someone's missing", "source": "lyrics.ovh", "title": "Someone's Missing", "album": "Congratulations"}, "73467": {"lyrics": "Hey I found a whistle that hangs like a charm\r\nand when my noose is tied I could blow it\r\nand fall down into your arms\r\n15 centuries of dissolution and grief\r\nto return a yellow trickster and a thief\n\nHey I found a whistle that works every time\n\nthat's when the trail escapes to nowhere\n\nand the flood erases the crime\n\nsuch conviction\n\nto paint all the walls with the blood\n\nof the young and the faithful and the good\n\n\n\nYeah I found a whistle as thin as a sheet\n\nto split the dumbness of a vision\n\nbetween asleep and a sleep\n\ntiny axes\n\nrepeatedly raising the flag\n\n\n\nall ignored, real emotion's such a drag\n\n\n\nHey I've got a pistol that's aimed at your heart\n\nand on dark nights when the moon is right\n\nI could show you\n\nthe head attached with a scarf\n\naerophane sorceress, at home obeying the fates\n\nwhen it's gone, has it gone all the way?\n\n\n\nThis time\n\nfound a whistle\n\nthat works every time\n\nYeah, I found a whistle\n\nthat works\n\nhangs like a charm round my neck\n\nfound a whistle\n\nthat works every time\n\nYeah, I found a whistle\n\nthat works\n\ncloses my mind every time\n\na whistle\n\nI've got it\n\nI've got it\n\nthis time\n\nuhohohoh", "source": "lyrics.ovh", "title": "I Found a Whistle", "album": "Congratulations"}, "73470": {"lyrics": "Here, you focus\r\nso I can see your faces\r\nthe eyes are wrong\r\nhow will I know if it's working right?\n\nlight confuses\n\nthe tiny isles of bruises\n\nthe mangled lines\n\nI see the signs of aging\n\n\n\nBut if I try to feel at all I am deceived\n\nmy mind's affected\n\nit's empty now\n\nas I lay down\n\nI feel alright\n\nmy heart is racing\n\n\n\nTurn the noise on\n\nI'd like to feed my poison\n\nassembly lines\n\n\n\ncarry a velvet warning\n\nto the yard\n\nit's just like striking matches\n\nthe polish lies\n\n\n\nbut it's working in your blood\n\nwhich you know is not the same as love\n\nlove is only in your mind\n\nand not your heart\n\n\n\nno, it's working\n\n\n\nit's working in your blood\n\nwhich you know is not the same as love\n\nlove is only in your mind\n\nand not your heart", "source": "lyrics.ovh", "title": "It's Working", "album": "Congratulations"}, "73469": {"lyrics": "Dead in the water\r\nIt's not a paid vacation\r\nThe sons and daughters\r\nOf city officials attend demonstrations\r\nIt's hardly sink or swim\r\nWhen all is well if the tickets sell\n\n\n\nOut with the whimper\n\nIt's not a blaze of glory\n\nYou look down from your temple\n\nAs people endeavor to make it a story\n\nAnd chisel a marble word\n\nbut all is lost if it's never heard\n\n\n\nBut I've got someone to make reports\n\nAnd tell me how my money's spent\n\nTo book my stays and draw my blinds\n\nSo I can't tell what's really there\n\nAnd all I need's a great big congratulations\n\n\n\nI'll keep your dreams\n\nYou pay attention for me\n\nAs strange as it seems, \n\nI'd rather dissolve\n\nThan have you ignore me\n\nThe ground may be moving fast\n\nBut I tied my boots to a broken mast\n\n\n\nThe difference is clear\n\nYou throw it in your cauldron\n\nRust and veneer, dusk and dawn\n\nSteinways and Baldwins\n\nyou start with a simple stock \n\nof all the waste and salt to taste\n\n\n\nBut damn my luck and damn these friends\n\nThat keep on combing back their smiles\n\nI save my grace with half-assed guilt\n\nAnd lay down the quilt upon the lawn\n\nSpread my arms and soak up\n\n\"Congratulations\"\n\n\n\n\n\n(Thanks to jessiejoo and ELLYXTC for correcting these lyrics)", "source": "lyrics.ovh", "title": "Congratulations", "album": "Congratulations"}, "73465": {"lyrics": "(Instrumental)", "source": "lyrics.ovh", "title": "Lady Dada's Nightmare", "album": "Congratulations"}, "73463": {"lyrics": "Mild apprehension\r\nBlank dreams of the coming fun\r\nDistort the odds of a turnaround\r\nGut screams out next to none\r\nSo turn it on, tune it in\n\nAnd stay inert\n\n\n\nYou say ?I've got the backbone?\n\nthe back way to escape the gun\n\nClimbing a tree with a missing limb\n\nAnd not saving anyone\n\n\n\nAnd now it hurts to stay at home\n\nand see flash the mirror ball's throwing mold\n\nyou can't get a grip if there's nothing to hold\n\nsee the flash catch a white lily laugh and wilt\n\nbut if you must smash a glass first fill it to the hilt\n\n\n\nPlants, as far as i know are still,\n\nstill bending toward the light\n\nand if we dance\n\nuntil the heart explodes\n\nit'll make this place ignite\n\nand even if this hall collapses\n\nI can stand by my pillar of hope it's just\n\na case of Flash delirium\n\n\n\nHere's a growing culture\n\nDeep inside a corpse\n\nAges stuck together\n\nTakin it to the source\n\nTimeless desperation\n\nPictures on a screen scream\n\n?Hey people, what does it mean??\n\n\n\nComfort keeps us nice\n\nSo quick to donate everything\n\ndie wolken drifting blinding smiles circling (einkreisen)\n\nand time's tingling spines\n\nattaching hands to floor\n\nthe rosy-tinted flash\n\n\n\nThe hot dog's getting cold\n\nand you'll never be as good as the Rolling Stones\n\nwatch the birds in the airport gathering dirt\n\ncrowd the clean magazine chick lifting up her skirt\n\n\n\n(why close one eye and try to\n\npledge allegiance to the sun\n\nwhen plastic ghosts start terrorizing everyone\n\ngeometric troops aligning\n\ncarried up to the burial mounds\n\nmy earthbound heart is heavy\n\nyour heartbeat keeps things light\n\nwith the violence forever threatening the night\n\nand even if this hall collapses\n\nI can stand by my pillar of hope and trust)\n\nlines when I close my eyes and just\n\naim blindly at the sun\n\nand hear love\n\nwhen the ghosts start singing terrorizing everyone\n\ngeometric troops aligning\n\ncarried up to the burial mounds with gold\n\nit's a heavy load but your\n\nyou rhythm makes it light and explode\n\nlike a violent star keeps threatening the night\n\nand even if this hall collapses\n\nI can stand by my pillar of hope and trust\n\nthat our heads won't bust\n\n\n\n66 55 red battleships\n\n40 earthlike planets\n\n3 holes 2 tits\n\n1 fork in its side\n\nzero tears in their eyes\n\n\n\nsue the spiders\n\nsink the W :o elsh\n\nstab your facebook\n\nsell sell sell\n\nundercooked\n\noverdone\n\nmass adulation not so funny\n\npoisoned honey\n\npseudo science\n\nsilly money\n\nyou're my honey", "source": "lyrics.ovh", "title": "Flash Delirium", "album": "Congratulations"}, "73464": {"lyrics": "He spends his time\r\nor maybe half of his time\r\nor part of the time wandering\r\n'round the creeks and cobble stones of hackney lanes\r\nwith a tear in his eye\r\nas the children walk by, he's thinking of a song\n\nthen stops to paint a picture of a frown\n\nwalking around\n\n\n\nDan Treacy's smile\n\nleaves you trying to decide who's the victim, what's the crime?\n\nno rest for the mind\n\nthat's seen it all before\n\nand I don't know where he lives\n\nbut he's a myth of a man\n\nand Texas Bob the cameraman\n\nis off to fix his sit before the show\n\nyeah, but where did he go?\n\n\n\nto know when your time's up\n\nyou flip the glass and watch the hours quickening\n\nin the back of the station\n\nfluorescent lights about to quit their flickering\n\nwell he speaks his mind\n\nhe says \"what is crime?\"\n\nDan Treacy's eyes\n\nIn the middle of the park\n\nwhen the underground is dark,\n\nhe's a poet he's a lark\n\nhe starts thinking about a place that no one knows\n\nand when the creeks run dry\n\nhe stays frozen in time\n\nstrange lights in the sky\n\nstart blinking\n\nI can see the car outside but he's listening\n\nhe's listening\n\nand he's making up his mind\n\nhe made his mind up\n\nto get things done and overcome\n\nhe made his mind up\n\nyeah he's gonna let it go\n\nhe made his mind up\n\nin the park and at the station\n\nhe made his mind up\n\nyeah, he's gonna get it done\n\nhe made his mind up\n\nooh yeah he's gonna get it done\n\nhe made his mind up\n\nyeah, he's gonna let it go, uh oh\n\nno matter the time\n\noh oh\n\nwhen the creeps run by\n\noh no\n\nhe's making his mind up\n\noh oh oh oh\n\nyeah he's gonna get it done whoa oh\n\noh yeah, when the creeks run dry whoa oh\n\nyeah, he's gonna listen to his soul,\n\nyeah, when the creeps walk by and say\n\n\"come here boy, look me in the eye\"\n\nbow to the heart, back to the beat of\n\nDan Treacy", "source": "lyrics.ovh", "title": "Song for Dan Treacy", "album": "Congratulations"}, "73466": {"lyrics": "So tired\r\nSoul searching\r\nI followed the sounds to a cathredal\r\nimagine my surprise to find that they were produce by Brian Eno\r\npast the gates\n\nquite stark\n\nthe roses trimmed and the windows dark\n\nI see the walls through a limestone crack\n\nnot red not blue not yellow but black\n\nand all the space left for you\n\nif the sky was synthesized you'd probably know\n\n\n\nhe taught me many things\n\nthe wisdowm of o bleak stratagems\n\nthe prophet of a sapphire soul\n\npresented through creative freedoms\n\nand everything i say is true\n\ncuz if i was telling lies it'd probably show\n\n\n\ni can tell that he's kind of smiling\n\nbut what does he know?\n\nwe're always one step behind him, he's Brian Eno\n\nBrian Eno\n\n\n\nwhen I was stuck he'd make me memorize elaborate curses\n\ntinctures and formulas to ditch the chori and flip the verses\n\nmy whole foundation came unglued\n\nwhen i tried to humanize by ambient light\n\ndipping swords in metaphors yeah but what does he know?\n\nhe's go the whole world behind him he's Brian Eno\n\nBrian Eno!\n\n\n\nhe promised pretty worlds and all the silence\n\nI could dream of Brian peter George St John Le\n\nBaptiste De La Salle Eno\n\n\n\nwell all alone by the oldest stone where the shade\n\ntrees grow the creature by the water feature with a\n\nghostly glow making sure that time's preserved\n\nwell we reap what we sow he's go the whole\n\nworld behind him he's Brian Eno etc. etc.", "source": "lyrics.ovh", "title": "Brian Eno", "album": "Congratulations"}, "73457": {"lyrics": "Get ready to have some fun!\r\nAlright here we go!\r\nFive, four, three, two, and one\r\nAre you ready to work out?\r\nDon’t take it the wrong way\n\nI can never keep up\n\nSick of liking your selfies\n\nShould’ve gone with my gut\n\nMaybe I’m in a movie\n\nMaybe I’m out to lunch\n\nBut I’m constantly swiping it, tapping\n\nIt’s never relaxing\n\nI need a new routine\n\n\n\n(He's trying)\n\n(She works out too much)\n\nThe only reason we never worked out was\n\nHe didn't work out\n\n(He's trying)\n\n(She works out too much)\n\nThe only reason we never worked out was\n\nHe didn't work out enough\n\n(He's trying)\n\n\n\nLet's move on to the first step\n\n...\n\nGet on your hands and knees...\n\n...\n\nCome on!\n\nGet on your hands and knees\n\nReady? Here we go!\n\n\n\nWelcome to the shitshow\n\nGrab a comfortable seat\n\nFind me in the front row\n\nListening to music\n\nAnyone can see\n\n\n\n(He's trying)\n\n(She works out too much)\n\n(She works out too much and)\n\nThe only reason we never worked out was\n\nHe didn't work out\n\n(He's trying)\n\n(She works out too much and)\n\nThe only reason we never worked out was\n\nHe didn't work out enough\n\n(He's trying)\n\n\n\nRemember to drink a glass of water before and after you work out\n\n[?] form and shape\n\nStick with it\n\nHere we go!\n\n\n\nI'm going off the deep end\n\nTime to let myself go\n\nNothing's ever as easy as when\n\nIt never begins\n\nThe end is just a dream\n\n\n\n(He's trying)\n\n(She works out too much)\n\n(She works out too much and...)\n\nThe only reason we never worked out was\n\nHe didn't work out\n\n(He's trying)\n\n(She works out too much)\n\n(She works out too much and...)\n\nThe only reason we never worked out was\n\nHe didn't work out enough\n\n(He's trying)\n\n(She works out too much)\n\n(She works out too much and...)\n\nThe only reason we never worked out was\n\nHe didn't work out\n\n(He's trying)\n\n(She works out too much)\n\n(She works out too much and...)\n\nThe only reason we never worked out was\n\nHe didn't work out enough\n\n(He's trying)\n\n(She works out too much)\n\nThe only reason we never worked out was\n\nWe didn't work out, it never works out\n\nNo, it never works out\n\nShe works out too much\n\nNo, I never work out\n\nIt didn't work out\n\nNo, it never works out\n\n\n\nOkay, we're done", "source": "lyrics.ovh", "title": "She Works Out Too Much", "album": "Little Dark Age"}, "73454": {"lyrics": "I'm not that nice\r\nI'm mean and I'm evil\r\nDon't call me nice\r\nI'm gonna eat your heart out\r\nI've got some work to do\r\nBaby, I'm getting ready ready ready to blow my head off\n\n\n\nGo fuck yourself\n\nYou heard me right\n\nDon't call me nice, again\n\nDon't you have somewhere to be at seven thirty?\n\nBaby, I'm getting ready ready ready to blow my brains out\n\n\n\n words won't do anything\n\nI won't feel anything\n\n... That's all that's left with you when you die\n\n\n\n words won't do anything\n\nI won't feel anything\n\n... That's all that's left with you when you die\n\n\n\nGo fuck yourself\n\nI'm mean not nice\n\nYou said it twice\n\nYou said it twice\n\nDon't you have somewhere to be at seven thirty?\n\nI've got some work to do\n\nI'm gonna eat your heart out\n\nI heard you the first time", "source": "lyrics.ovh", "title": "When You Die", "album": "Little Dark Age"}, "73458": {"lyrics": "Not everyone can be like me and Michael\r\nThe only problem is forgetting which side you're on\r\nSo you think the burning light will reappear on summer nights\r\nLike all the rest, but they can't find out\r\nIn every scene, it's me and Michael\n\nImaginary bombs raining down from the clouds\n\nSo it seems the losing side will never let the feelings die\n\nWhen all the best and brightest have gone\n\n\n\nMe and Michael\n\nSolid as they come\n\nMe and Michael\n\nIt's not a question now\n\nIt's me and Michael\n\nSolid as they come\n\nMe and Michael\n\nIt's not a question now\n\nMe and Michael\n\n\n\nNot every soul will sink like the setting sun\n\nToo happy with ourselves to notice when the change will come\n\nSo you think the losing side would never break the fine lines\n\nWhen sanctity wasn't a thing of doubt\n\n\n\nMe and Michael\n\nSolid as they come\n\nMe and Michael\n\nIt's not a question now\n\nIt's me and Michael\n\nSolid as they come\n\nMe and Michael\n\nIt's not a question now\n\nMe and Michael", "source": "lyrics.ovh", "title": "Me and Michael", "album": "Little Dark Age"}, "73453": {"lyrics": "On my phone\r\nTime spent sitting all alone\r\nTime spent looking at my phone\r\nTime spent sitting all alone\r\nTime spent looking at my phone\n\n\n\nI try to pull the curtains back\n\nTurn you off, can't detach\n\nWhen all I want and all I know\n\nIs time spent looking at my phone\n\n\n\n(On my phone)\n\n\n\nFind me when the lights go down\n\nSigning in signing out\n\nGods descend to take me home\n\nFind me staring at my phone\n\n\n\nI'm wondering where the hours went\n\nAs I'm losing consciousness\n\nMy sullen face is all aglow\n\nTime spent looking at my phone\n\n\n\nLast thing that you need\n\nIs the new shiny feature\n\nAll the memories you've shared\n\nDevoured by perverted creatures\n\n\n\nNothing can compete\n\nWith the first time you saw her\n\nPassing strangers on the street\n\nSpending every moment looking at their phones\n\n\n\n(On my phone)\n\n\n\nTime spent sitting all alone\n\nTime spent looking at my phone\n\nTime spent sitting all alone\n\nTime spent looking at my phone\n\n\n\nI call you you don't call me back\n\nAlmost had a heart attack\n\nI'm listening to the window moan\n\nTime spent looking at my phone\n\n\n\nCloser getting far\n\nSo you close all the windows\n\nI would never let you die\n\nEven if our love is over winter\n\nYou know what you need\n\nIs a way to remember\n\nYou can never find the time\n\nIf you spend everyday looking at your phone\n\n\n\n\n\nYou should come with me\n\nWe can lose ourselves in laughing\n\nHappy faces from the feed\n\nAnd then try to turn them into something\n\nEven if you choose to believe that it's ending\n\nYou come back to me again\n\nYou can go ahead and stop pretending\n\n\n\nDoo doo doo doo doo...", "source": "lyrics.ovh", "title": "TSLAMP", "album": "Little Dark Age"}, "73452": {"lyrics": "'Cause the deals we made to shake things up\r\nIn the rights that they abuse\r\nMight just fuck us over\r\nBut the doors won't shut\r\nUntil they're sure there's nothing left to use\r\nSomeone's taking over\n\nThrew it away, but now I say\n\nIt's time to hand it over\n\n\n\nThe joke's worn thin, the king stepped in\n\nOh, we'll see who is who\n\nLook who's bending over\n\n\n\nBut the stars weren't wrong, the time felt right\n\nWe both know it was true\n\nThe smart ones exit early\n\nAnd the rest hope for a shoulder\n\n\n\nIf we lose our touch, it won't mean much\n\nIf everyone's confused\n\nWhich door do we open?\n\n\n\nIt's the time same old trick\n\nThey played the hand\n\nNow there's one thing to left to do\n\n\n\nIt's time (Hand it over)\n\nIt's yours and it's mine (Hand it over)\n\nOne thing on my mind (Hand it over)\n\nIt's rightfully mine (Hand it over)\n\nIn the dark (Hand it over)\n\nWhat's yours is mine (Hand it over)\n\nMake it right (Hand it over)\n\nAnd give me what's mine (Hand it over)\n\n\n\nOh, this time (Hand it over)\n\nIt's yours and mine (Hand it over)\n\nHey, it's time to hand it over\n\nJust give me what's mine (Hand it over)\n\nMmm, anytime (Hand it over)\n\nIt's yours and it's mine (Hand it over)\n\nOoh, I need time (Hand it over)\n\nNo, it's rightfully mine (Hand it over)\n\nOh, anytime", "source": "lyrics.ovh", "title": "Hand It Over", "album": "Little Dark Age"}, "73459": {"lyrics": "One thing left to try\r\nSee if you can make it\r\nBefore you choose the night\r\nAnd the silence overtakes you\r\nIf you looked into the fire\r\nAnd you had that conversation\n\nThen there's one thing left to try\n\nIf you want to save your life\n\n\n\nFear is his name but his friends still call him God\n\nAgain and again the thought remains\n\n\n\n(The only way to get rid of the feeling)\n\n\n\nI don't wanna die!\n\nWishing I'd done something\n\nMore than what's required\n\nTo last until the sunset\n\nNo, I don't wanna die\n\nThinking that I'm dreaming\n\nThere's one thing left to try\n\nIf you want to change your life\n\n\n\nToday I left those thoughts behind, behind\n\nOver and over, you die just to feel alive\n\n\n\nThe only way to get rid of the feeling\n\nYou have to draw the line\n\nAnd remember there's more than you're seeing\n\nDecide\n\n\n\nDo you want to keep us alive?\n\nDo you want to feel alive?\n\nDo you want to keep us alive?\n\nDo you want to feel alive?\n\n(Fun is over tonight)\n\nDo you want to keep us alive?\n\n(Fun is over tonight)\n\nDo you want to feel alive?\n\n(Fun is over tonight)\n\nDo you want to keep us alive?\n\n(Fun is over tonight)\n\nDo you want to feel alive?\n\n(Fun is over tonight)\n\n\n\n(There's one thing left to try)\n\n(There's one thing left to try)", "source": "lyrics.ovh", "title": "One Thing Left to Try", "album": "Little Dark Age"}, "73460": {"lyrics": "Breathing in the dark\r\nLying on its side\r\nThe ruins of the day\r\nPainted with a scar\r\nAnd the more I straighten out\r\nThe less it wants to try\n\nThe feelings start to rot\n\nOne wink at a time\n\n\n\nOh\n\nForgiving who you are\n\nFor what you stand to gain\n\nJust know that if you hide\n\nIt doesn't go away\n\nWhen you get out of bed\n\nDon't end up stranded\n\nHorrified with each stone\n\nOn the stage\n\nMy little dark age\n\n\n\nPicking through the cards\n\nKnowing what's nearby\n\nThe carvings on the face\n\nSay they find it hard\n\nAnd the engine's failed again\n\nAll limits of disguise\n\nThe humor's not the same\n\nComing from denial\n\n\n\nOh\n\nI grieve in stereo\n\nThe stereo sounds strange\n\nI know that if you hide\n\nIt doesn't go away\n\nIf you get out of bed\n\nAnd find me standing all alone\n\nOpen-eyed\n\nBurn the page\n\nMy little dark age\n\n\n\nI grieve in stereo\n\nThe stereo sounds strange\n\nYou know that if it hides\n\nIt doesn't go away\n\nIf I get out of bed\n\nYou'll see me standing all alone\n\nHorrified\n\nOn the stage\n\nMy little dark age\n\n\n\nGiddy with delight\n\nSeeing what's to come\n\nThe image of the dead\n\nDead ends in my mind\n\n\n\nPolicemen swear to god\n\nLove's seeping from the guns\n\nI know my friends and I\n\nWould probably turn and run\n\nIf you get out of bed\n\nCome find us heading for the bridge\n\nBring a stone\n\nAll the rage\n\nMy little dark age\n\n\n\nI grieve in stereo\n\nThe stereo sounds strange\n\nI know that if you hide\n\nIt doesn't go away\n\nIf you get out of bed\n\nAnd find me standing all alone\n\nOpen-eyed\n\nBurn the page\n\nMy little dark age\n\n\n\nAll alone\n\nOpen-eyed\n\nBurn the page\n\nMy little dark age", "source": "lyrics.ovh", "title": "Little Dark Age", "album": "Little Dark Age"}, "73461": {"lyrics": "When you're big\r\nAnd troubles seem so far\r\nYou put your belly up to the bar\r\nSquint your eyes\r\nYou can almost miss the dirt\r\nYou tell yourself\n\nIt couldn't hurt\n\n\n\nBut when you're small\n\nYou can't walk down the hall\n\nWhen you're small\n\nYou're not very big at all\n\n\n\nWhen you're low\n\nYou reach a certain point\n\nWhere you can't really see the point\n\nYou can try\n\nBut you can't see eye to eye\n\nYet when you're low then you really know\n\n\n\nWhen you're high\n\nIt's easier to fight\n\nWhen you're high\n\nYou don't have to know why\n\n\n\nWhen you're small\n\nYou don't have very far to fall\n\nWhen you're small\n\nYou feel like you belong\n\nWhen you're small\n\nYou can curl into a ball\n\nWhen you're small\n\nNo you're not very big at all", "source": "lyrics.ovh", "title": "When You’re Small", "album": "Little Dark Age"}, "73456": {"lyrics": "James\r\nIf you heed the call\r\nAnd you go outside, and wander off\r\nThen home is there\r\nWherever you will make it\r\nYou can always say, \"Who's laughing now?\"\n\n\n\nJames\n\nIf you need a friend\n\nCome right over\n\nDon't even knock\n\nAnd I'll be home\n\nThe door is always open\n\nAnd we both can say, \"Who's laughing now?\"\n\n\n\nOh James\n\nMy little doll\n\nYou just go outside and you call\n\nOh James\n\nOh you're never too far off\n\n\n\n\n\nOh James\n\nMy little doll\n\nYou just go outside and you call\n\nOh James\n\nNo, you're never too far off\n\n\n\nIf your fire's out\n\nThere's no need to shout\n\nI'm always home\n\nAnd walk on in\n\nI'll make you tea and breakfast\n\nAnd we both can say, \"Who's laughing now?\"\n\n\n\nOh James\n\nOh James\n\nOh James\n\nNo, you're never too far off (James)\n\nNo, you're never too far off", "source": "lyrics.ovh", "title": "James", "album": "Little Dark Age"}, "73455": {"lyrics": "Days that got away\r\nDays that got away\r\nDays that got away\r\nDays that got away\r\nDays that got away\r\nAway\n\nDays that got away\n\nDays that got away\n\nDays that got away\n\nDays that got away", "source": "lyrics.ovh", "title": "Days That Got Away", "album": "Little Dark Age"}, "73495": {"lyrics": "Here's the deal\r\nOpen your eyes\r\nYour life is a lie\r\nDon't say a word\r\nI'll tell you why\r\nYou're living a lie\n\nYour life is a lie\n\nBut you deny, you ever lied\n\nWondering why\n\nBury your life\n\nCount your friends\n\nOn your hands\n\nNow look again\n\nThey're not your friends\n\nHold your breath\n\nEveryone left\n\nNo surprise\n\nLiving a lie\n\n\n\nTell your wife\n\nThis is your life\n\nYour life is a lie\n\nThis is your wife\n\nNow she knows, she understands\n\nHer life is a lie\n\nNobody wins\n\nTry not to cry\n\nYou'll survive\n\nOn your own\n\n\n\nLessons in life\n\nYour life is a lie\n\nNow there's no time\n\nWondering why\n\nWhere in the world\n\nIs that girl?\n\nHe knows it's alright\n\nTo live a life\n\nWaiting to die\n\nNot knowing that\n\nYour life is a lie\n\nWondering why\n\nNobody writes\n\nHollow inside\n\nPeriods in light\n\nFire and ice\n\nYour life is a lie\n\nYour life is a lie\n\nYour life is a lie\n\nYour life is a lie\n\nOn your own\n\nOne more time\n\nYour life is a lie", "source": "lyrics.ovh", "title": "Your Life Is a Lie", "album": "MGMT"}, "73491": {"lyrics": "It can't pay attention\r\nWhat slips into the system\r\nDon't touch the whisper that puts you to sleep\r\nDon't slip your body to the mystery disease\r\nAll I have is this feeling\r\nPain just to feel\n\nLost mind you know I'm afraid to let it slip\n\nShe's bored of the mystery disease\n\n\n\nDon't go to the past, darling\n\nYou just stay close to my mind\n\nAnd that's good, sip like the end of June\n\nFall back into the mystery disease\n\nGo on, tell your secrets to me\n\nIt's not ?? got them rushed to me\n\nIt's no fun to face what you don't need to be\n\nWhat's one more to the mystery disease\n\n\n\nFloating in patience\n\nSmacks right into a sea of black smoke\n\nAs soon as the pressure's released\n\nLose their sight to the mystery disease\n\nConsumed by your honesty, caught with the passion of ??\n\nDizzy stars, sunsets bleed in the street\n\nTell me what you want, waste what you need\n\nAnd when your lips dry as sweets turn to leaves\n\nThat's the place you thought you'd leave\n\nSmoke parts, can't see ?\n\nWrapped in the dust of the mystery disease.", "source": "lyrics.ovh", "title": "Mystery Disease", "album": "MGMT"}, "73492": {"lyrics": "My green silken river and two lights\r\nI could almost touch the free walls\r\nWhen we were evicted from the heavens,\r\nFast clouded-over bumbling eyes\r\nNow peering out through a sinking\r\nCosmic smile, reversed completely\n\nFlaming currents forced us to surface,\n\nWet purple gowns and blaring alarms\n\nAll for some milky perversion,\n\nNothing the spooks wouldn't be used to\n\nSpoiled by an empty fear of violence,\n\nThe only time I've ever been dropped\n\n\n\nThe minute the mirror turned its back to me\n\nMy distinct conviction of keeping\n\nEternal sources piled somewhere familiar\n\nWas compromised and tangled in knots\n\nFor all I know we were sleeping,\n\nArranged like Fate's vain infantry,\n\nStacked in unconscious opposition,\n\nBlind and happy for tomorrow.", "source": "lyrics.ovh", "title": "Astro-Mancy", "album": "MGMT"}, "73486": {"lyrics": "Paroles de la chanson A Good Sadness par MGMT\r\nI can still hear the reflections in the air\nFeeding time\nEither hemisphere if it's summer there\nSeeking you, taking a dive,\nStreets realigned\nOoh ooh ooh\nStored in my mind\n\nAll I could do not to steal\nAll the fun in the world\nFrom your little heart\nAnd now I owe it back to you\nBut it's hard to catch it and let it go,\nFind excuses to burn right through the grief\nAnd to melt\nOh my poor memories\n\n\nDown to a trace\n'Til you forget that I'm alive\nAnd you feel it's all right\nOoh I'm sure you'll be fine\nTune it out and I'm sure you'll be fine\nDoing well\nFinding an excuse\nShutting down soon (over my eyes)\nLost the recall\n\nNo line\nDisprove\nMean time\nDesperate\nConfide\nInrush\nDisprove\n\nMean time\nInrush\nNo line\nDesperate\nConfide\nInrush\nDisprove\nNo line\nInrush\nNo line", "source": "lyrics.ovh", "title": "A Good Sadness", "album": "MGMT"}, "73493": {"lyrics": "It can't stop now\r\nThe signs keep changing on me\r\nLike a shimmering bell\r\nLong waves enveloping me\r\nAnd my plastic mind,\r\nSo chewed and shrieking all the time\n\nFeels it whirling by\n\nMorning, afternoon then night\n\nAnd I can't get down\n\n\n\nIf I don't feel right\n\nPolishing off the sand\n\nLay by me\n\nAnd we'll erode\n\nAs gently as we can\n\nInto twilight", "source": "lyrics.ovh", "title": "An Orphan of Fortune", "album": "MGMT"}, "73487": {"lyrics": "Who is much more than a friend,\r\nBut never by my side?\r\nAll beginnings are an end,\r\nIn the blackness there's a light\r\nMaybe you will only read\r\nOne or two letters at the most\n\nShipping crates might line the streets,\n\nEvery stranger is a ghost\n\nCashiers won't deduct the pain,\n\nLoneliness sleeps on the couch\n\nOnly noticing the stain\n\nOnce the color's faded out\n\nLet's go camping in the cold,\n\nMake a fire, buy a tent\n\nEnvision leather getting old,\n\nRe-send pigeons that were sent\n\nTry to memorize your smell,\n\nIt reminds me of a field\n\nCrickets clearer than a bell\n\nHave all their guys recast in steel\n\nBirds don't cry when echoes quit,\n\nThey trail off into the fog\n\nAutumn hurts far less than sticks,\n\nKnowing winter's five feet tall\n\nGenerations of defeat\n\nAll assuming your the worst\n\nThey never tied the cans\n\nTo the back end of a hearse\n\nTake your hand against my own,\n\nIf there's a finger I can grip\n\nReassure me at the ace\n\nMine's a black heart you could flip\n\nI've come to terms with what I have,\n\nWhat's been given, what's been asked\n\nTurn my back against the sea,\n\nAnd beg the serpent for a dance\n\nBut in the red dirt muddy towns,\n\nCelebration of the dark\n\nChildren walking hand in hand\n\nWith the pygmies in the park\n\nI can't touch you only once,\n\nYou always leave me wanting more\n\nSo keep my feet within the house,\n\nAnd stick my toes just past the door\n\nLet me know when I'm in love,\n\nLet me die when I'm in love", "source": "lyrics.ovh", "title": "I Love You Too, Death", "album": "MGMT"}, "73488": {"lyrics": "I can still hear the reflections in the air\r\nFeeding time\r\nEither hemisphere if it's summer there\r\nSeeking you, taking a dive,\r\nStreets realigned\r\nOoh ooh ooh\n\nStored in my mind\n\n\n\nAll I could do not to steal\n\nAll the fun in the world\n\nFrom your little heart\n\nAnd now I owe it back to you\n\nBut it's hard to catch it and let it go,\n\nFind excuses to burn right through the grief\n\nAnd to melt\n\nOh my poor memories\n\n\n\nDown to a trace\n\n'Til you forget that I'm alive\n\nAnd you feel it's all right\n\nOoh I'm sure you'll be fine\n\nTune it out and I'm sure you'll be fine\n\nDoing well\n\nFinding an excuse\n\nShutting down soon (over my eyes)\n\nLost the recall\n\n\n\nNo line\n\nDisprove\n\nMean time\n\nDesperate\n\nConfide\n\nInrush\n\nDisprove\n\nMean time\n\nInrush\n\nNo line\n\nDesperate\n\nConfide\n\nInrush\n\nDisprove\n\nNo line\n\nInrush\n\nNo line", "source": "lyrics.ovh", "title": "A Good Sadness (µ-Ziq remix)", "album": "MGMT"}, "73494": {"lyrics": "There's plenty of girls in the sea\r\nAnd plenty of seeds in a lemon\r\nThe trick is in trying to stay free\r\nWhen it's never that great to begin with\r\nThe surgeon performs precise little cuts\r\nBut he's never perfect, he's thinking too much\n\nAnd it's really no comfort to me\n\nThere's plenty of girls in the sea\n\n\n\nThere's plenty of girls in the sea\n\nAnd plenty of those are not women\n\nAs soon as you get yourself free\n\nThen somebody stops you from swimming\n\nThe lifeguard admits, his whistle in hand\n\nThat it isn't the muscle, and it isn't the tan\n\nNo it's whatever you want it to be\n\nThere's plenty of girls in the sea\n\n\n\nAh the passionate painter will say with a brush:\n\n\"It's best to accept it and not make a fuss\n\nJust cause the grass isn't green\"\n\nYeah, there's plenty of girls in the sea\n\n\n\nThere's plenty of girls in the sea\n\nAnd plenty of clowns in the village\n\nThe trick is to try to be free\n\nAnd tend to the void, don't just fill it\n\nThe bartender concedes, from inside his vest\n\nThat none of the best ones were ever the best\n\nSo keep it short, simple and sweet\n\nCause there's plenty of girls in the sea\n\nWhenever you want there to be", "source": "lyrics.ovh", "title": "Plenty of Girls in the Sea", "album": "MGMT"}, "73490": {"lyrics": "Glowing in the shadows\r\nTwisted in confusion\r\nGrazing in the meadows\r\nVoices in profusion\r\nColors, thoughts, emotions\r\nAre trapped within the heart\n\nFeeling no emotions\n\nEnd without a start\n\n\n\n[Chorus]\n\nIntrospection, what am I really like inside?\n\nIntrospection, why have all the prophets lied?\n\nThere's a season when I will find out where I am\n\nAnd there's a reason, and I will someday find the plan\n\n\n\nStriving for perfection\n\nAnd hiding when it comes\n\nSeeing its reflection\n\nAnd the fire it becomes\n\n\n\nTurning of the seasons\n\nAnd turning outside in\n\nBurning with the reasons\n\nBurning for revenge\n\n\n\n[Chorus]\n\n\n\nTripled by the onslaught\n\nSpeeding feud of time\n\nDying by the unloved\n\nOf voices in the pride\n\n\n\n[Chorus x2]", "source": "lyrics.ovh", "title": "Introspection", "album": "MGMT"}, "73489": {"lyrics": "[Intro]\r\nSometimes the windows combine with the seams in a way\r\nThat twitches on a peak at the place where the spirit was slain\r\nOne foot leads to another\r\nNight's for sleep, blue curtains, covers\r\nSequins in the eyes\n\nThat's a fine time to dine\n\nDivine who's circling, feeding the cards to the midwives\n\nWho love those alien days\n\nThe nonstop alien days\n\nOoh the alien days\n\n\n\n[Verse ]\n\nMust've skipped the ship and joined the team\n\nFor a ride\n\nA couple hours to learn the controls\n\nAnd commandeer both my eyes\n\nHey!\n\nBe quick dear, times are uncertain\n\nOne month crawling, next year blurring\n\nDecades in the drain\n\nMonograms on the brain\n\nDecide what's working and what's moved on\n\nTo the last phase\n\nThe floodgate alien days\n\nI love those alien days\n\nMmm...the alien days\n\n\n\nWhen the peels are down it feels like traveling in style\n\nYou don't need wings to hover forty ton stones for a mile\n\nAnd in the summer, virgin visions\n\nMindless humming\n\nNumbers can't decide if the day's supposed to smile\n\n\n\nToday find infinite ways it could be\n\nPlenty worse\n\nIt's a blessing but it's also a curse\n\n\n\nThose days taught me everything I know\n\nHow to catch a feeling\n\nAnd when to let it go\n\nHow all the scheming, soulless creatures\n\nCan't find dreamer's honey in the hive\n\nIf it's right beneath the nose\n\n\n\nAnd when the light is new\n\nThe sky shows trembling cartoons\n\nYou don't need smoke to cover\n\nMost of the world in a gloom\n\nBut here comes racer number 7\n\nWatch my fingers ripping out the lines\n\n\n\nIf it looks like we could lose [x4]", "source": "lyrics.ovh", "title": "Alien Days", "album": "MGMT"}, "73444": {"lyrics": "You can sail off the edges of the earth\r\nGreet the workers of the universe\r\nStill nothing prepares you for loss of life\r\nMm mm mm mm mm mm\n\nAt the table\n\nUndressing cosmic knots\n\nWhat remains of disconnected dots\n\nWho knows how the painting will look in the morning?\n\nWhen the day is born and life is ending\n\n\n\nAh ah ah ah ah ah\n\n\n\nBut it's neither created nor destroyed\n\nThere's a way to quiet all the noise\n\n'Cause it's only a different kind of gain\n\nEven if your color fades away\n\n\n\nWhen the world is born and life is ending\n\nThen you learn to love your loss of life\n\nWhen that moment comes and life is over\n\nAnyone can love\n\nAnyone can love", "source": "lyrics.ovh", "title": "Loss of Life (Part 2)", "album": "Loss of Life"}, "73446": {"lyrics": "Did I dream before?\r\nIt felt like I couldn't love any more\r\nEntire symphonies\r\nA holy light was gifted to me\r\nAny time the music plays\r\nAnd morning comes to wash it away\n\nThen I can sing for you\n\nEvery day if you want me to do\n\n\n\nOh, a needle in the reeds\n\nStaying right ahead of me\n\nAll the little drops of dew\n\nI wanna go collect them for you\n\nAnd every time the tears begin\n\nThe morning sun is there in your hands\n\nAnd I will sing for you\n\nEvery night if you want me to do\n\nAnd I will sing to you\n\nEvery night if you want me to\n\nYes. I can sing to you\n\nEvery night if you want me to do", "source": "lyrics.ovh", "title": "Phradie’s Song", "album": "Loss of Life"}, "73450": {"lyrics": "Nothing to declare\r\nNot in the bags under my eyes\r\nI can see you standing there\r\nBut still, there's nothing to reply\r\nThe world's my Fine de Claire\r\nMy Spanish castle in the sky\n\nI can see it floating there\n\nBut still, there's nothing to define\n\n\n\nIf I'm worlds away\n\nI'm holding mountains in my hands\n\nStarlight ain't never gonna let me down\n\nUntil I stumble like a drunkard back to town\n\nThen I end up where you are\n\nKeeping the sanctuary warm\n\nDon't ask me who I am\n\nDon't ask me where I was\n\n\n\nNothing to declare\n\nNot in the valise of my mind\n\nAll the documents are there\n\nBut still, there's something to decide\n\nThe world's my Fine de Claire\n\nThe waters beckon me to dive\n\nI can tell the pearl's in there\n\nAnd still, there's nothing I can find\n\n\n\nIf you let me go\n\nI'll fall as far as I can fall\n\nStarlight ain't never gonna bring me home\n\nUntil I wake up like a baby in the womb\n\nThen I'll wonder who you are\n\nKeeping the conversation light\n\nDon't ask me how I know\n\nDon't ask me how I know\n\nDon't ask me how I know\n\nDon't ask me how I know\n\nDon't ask me how I know\n\nDon't ask me how I know\n\nDon't ask me how I know", "source": "lyrics.ovh", "title": "Nothing to Declare", "album": "Loss of Life"}, "73451": {"lyrics": "Paroles de la chanson Loss of Life par MGMT\r\nYou can sail off the edges of the earth\nGreet the workers of the universe\nStill nothing prepares you for loss of life\nMm\n\nAt the table, undressing cosmic knots\nWhat remains of disconnected dots\nWho knows how the painting will look in the morning\nWhen the day is born and life is ending\nAh\n\nBut it's neither created nor destroyed\nThere's a way to quiet all the noise\n'Cause it's only a different kind of gain\nEven if your color fades away\n\n\nWhen the world is born and life is ending\nThen you learn to love your loss of life (Ah)\nWhen the morning comes and life is over (Ah)\nAnyone can love (Oh)\nAnyone can love (Ah)\n(That's enough)", "source": "lyrics.ovh", "title": "Loss of Life", "album": "Loss of Life"}, "73448": {"lyrics": "Bubblegum dog\r\nTell me what the truth is\r\nIsn't this bed a log?\r\nDoesn't that confuse things?\r\nShouldn't I run?\r\nIsn't that the white man?\n\nNone of this seems like fun\n\nBut maybe that's the point man?\n\n\n\nFor years I've strung you along\n\nAfraid of the bubblegum dog\n\nAnd it's finally catching up with me\n\nI hope it's a false alarm\n\n'Cause the pain of the bubblegum dog\n\nIt's finally catching up with me\n\nWho would have believe I saw?\n\n\n\nTenement homes\n\nBuilt upon a fault line\n\nJuvenile quetzal birds\n\nLiving in the coal mine\n\nManicured lawns\n\nTibetan straw men\n\nIgneous basketballs\n\nDrifting through the heavens\n\n\n\nI hate this earthly world\n\nBut hate is a very strong word\n\nAnd it's finally catching up with me\n\nThe years of plodding on\n\nIn fear of the bubblegum dog\n\nIt's finally catching up with me\n\n\n\nSo I'll pray it won't be long\n\nI'll wake up and it's all gone\n\nYou and me\n\nWe'll keep it calm\n\nMy bubblegum dog\n\n\n\nThe shame of vitriol\n\nAimed at the bubblegum dog\n\nIt's finally catching up with me\n\nI hate this bubblegum world\n\nBut hate is a very strong word\n\nAnd it's finally catching up with me\n\n\n\nSo we'll hide until it's gone\n\nBoil the ones that don't belong\n\nPay the man to keep it on\n\nDays are short and nights are long\n\nBang our heads against the gong\n\nMaybe tinkle on the lawn\n\nOne for all and all for one\n\nMy bubblegum dog", "source": "lyrics.ovh", "title": "Bubblegum Dog", "album": "Loss of Life"}, "73447": {"lyrics": "Life keeps on going\r\nShowing you things that you can't unsee\r\nIn the sense of unknowing\r\nWhy anything happens to be\r\nAnd just as the sun comes out again\r\nSomething is blocking the light\n\nBut it's all right\n\n\n\nThe inside's still glowing\n\nTelling the heart what it wants to hear\n\nBut what if it's only lies\n\nTwisted apart by fear?\n\n\n\nThat's when the brain waves goodbye\n\nFrom the front of the train\n\nWhere the coal is burned\n\nAnd you know the refrain\n\nWithout hearing a sound\n\nSo you sing it again\n\n'Cause you won't learn\n\nFrom the people in the streets\n\n\n\nWheels left the ground\n\nHoping to fly past the road ahead\n\nComponents start breaking down\n\nAnd sooner or later you're dead\n\nAnd just when the wool goes over the eyes\n\nSomebody moves you along\n\nBut it's all wrong\n\n\n\nAnd someone complained that the fire was out\n\nSo they shut off the rain and let the flames return\n\nAnd they had to rename all the tricks in the book\n\nNow I'm starting to doubt\n\nWhere I once stood\n\nAnd there's people in the streets\n\nThere's people in the streets\n\nPeople in the streets\n\nThere's people in the streets\n\n\n\nEnd of the line\n\nIn real time\n\nI stopped clinging to what's mine\n\n\n\nThey're marching to the beat of a different drum\n\nGoing over receipts with a magnifier\n\nThe people in the streets aren't singing along\n\n'Cause they're probably sick and they're probably tired\n\nI listen for the sound of the starting gun\n\nBut when you're living the dream\n\nAnd your ears are bad\n\nThe people in the streets aren't part of the fun\n\nAnd I'd go and join them but I'm so scared\n\nOf the people in the streets\n\nThe people in the streets\n\nPeople in the streets\n\nThe people in the streets", "source": "lyrics.ovh", "title": "People in the Streets", "album": "Loss of Life"}, "73443": {"lyrics": "Half of love is still love\r\nYou beg the dawn to ease you in\r\nPass the time\r\nA thousand ways\r\nIn the dump\r\nYou'll find love\n\n\n\nHalf the time I feel sad\n\nAnd any kind of love will do\n\nBut it's a job\n\nDon't know if that's the dream\n\nIn a style that's insincere\n\n\n\nFor a six-dollar coffee\n\nAnd municipal parking\n\nAnd Disney on ice\n\nI wish I was joking\n\nI wish I was joking\n\n\n\nI wish I was joking\n\nI wish I was joking\n\nI wish I was joking\n\n\n\nHere's the thing about drugs\n\nThey'll sink your mind\n\nAnd steal your friends\n\nYou kiss the sky below the bed\n\nYou get in the car but don't go\n\n\n\nI'm kind of in to being home\n\nIt's the time for love affairs\n\n'Cause now and then\n\nI can't tell right from wrong\n\nYou talk me down\n\nYou raise the dead\n\n\n\nNobody calls me\n\nThe gangster of love\n\nAt six in the morning\n\nA new day is dawning\n\n\n\nI wish I was joking\n\nI wish I was joking\n\nI wish I was joking\n\nI wish I was joking\n\nI wish I was joking\n\nI wish I was joking\n\nI wish I was joking\n\nI wish I was joking\n\nI wish I was joking\n\nHalf of love\n\nHalf of love is still love", "source": "lyrics.ovh", "title": "I Wish I Was Joking", "album": "Loss of Life"}, "73442": {"lyrics": "I put the groceries down on the front lawn\r\nAnd think maybe the children just want recognition\r\nI wrote the fairytale on a midnight drive\r\nWanting to know if I'm more than alive\r\nI torched the fields again\r\nAnd killed an honest man\n\nNow I understand Mother Nature\n\nWatch me running head-first into the thorns\n\nIt's like the lights are off but somebody's home\n\n\n\nUnwrap that tourniquet 'round the sun\n\nTurn those subtle reds into neon\n\nYou'll see the difference when it's done\n\nBut I understand your hesitation\n\n\n\nCome take a walk with me down billionaire's row\n\nTrying to keep our balance over zero\n\nWe'll write the fairytale for the rest of our lives\n\nThrowing the trash away one more time\n\n\n\nHolding on to love like a stone\n\nMelting down today for tomorrow's\n\n\n\nCovenant of the heart\n\nYou know it's turbulent from the start\n\nAnd I understand it's not your nature\n\n\n\nBut you need a friend\n\nTo take you home\n\nYou've got to begin again\n\n\n\nTo open castle gates and let me go inside\n\nAnd taste the bitter tea that won't let you hide\n\nThen we can take away as much as we can steal\n\nBreak all the precious bones before the guards appear\n\nBefore the fantasy is cast into the fire\n\nAnd strike the temple bell to resonate\n\n\n\nThe covenant of the heart\n\nYou know what comes right after the dark\n\nBut I understand your hesitation", "source": "lyrics.ovh", "title": "Mother Nature", "album": "Loss of Life"}, "73449": {"lyrics": "This is what the gods must have been talking about\r\nWhen they told me, \"Nothing changes.\"\r\nFalling through the Pleiades straight into a cloud\r\nWishing all the stars could save me\r\nAnd I feel strange\r\nLike I shouldn't be here\n\nLet me know if you receive me\n\nIf I could change then I wouldn't be here\n\nOh nothing's gonna change, believe me\n\nSo don't lead me on\n\n\n\nThis is what the birds must have been squawking about\n\nRight before the dream was ending\n\nAnd maybe you'd have heard if you'd stopped fucking around\n\nWhen it was time to stop pretending\n\nThat I could change and I wouldn't be here\n\nOh, when did all the gods deceive me?\n\nI should change\n\nI shouldn't be here\n\nBut nothing's gonna change, believe me\n\nBelieve me\n\n\n\nThrust the dagger into the night, valiant flailing\n\nSisyphean daily life, endless straining\n\nFortify the curtain walls, but nothing's storming\n\nPush the boulder off to the side\n\n\n\nLa la la la la la la\n\nLa la la\n\nLa la la la la la la\n\nLa la la\n\nLa la la la la la la\n\nLa la la\n\nLa la la la la la la\n\nLa la la\n\n\n\nThis is what the gods must have been talking about\n\nWhen they told me, \"Nothing changes.\"", "source": "lyrics.ovh", "title": "Nothing Changes", "album": "Loss of Life"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

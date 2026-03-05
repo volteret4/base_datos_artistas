@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triana — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Triana</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">T</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Triana</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Spain</strong></span><span class="meta-chip">est. <strong>1974</strong></span><span class="meta-chip"><strong>6</strong> álbumes en colección</span><span class="meta-chip"><strong>44</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">Progressive rock</span><span class="tag">rock andaluz</span><span class="tag">Flamenco rock</span><span class="tag">spanish</span><span class="tag">rock</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/5hlBb5u8K5D8yrL8jwZ7N9" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://andreyatriana.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Triana_(banda)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/035813fb-7e1b-4a32-a066-ca280a5a425c" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/1297917" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Triana fue un grupo musical de Sevilla de rock progresivo, activo durante los años 70 y principios de los 80. Formado por Jesús de la Rosa (voz y teclados), Eduardo Rodríguez &quot;Rodway&quot; (voz y guitarra) y Juan José Palacios &quot;Tele&quot; (batería y percusión).</p><p>El propósito inicial del grupo es fundir el flamenco con el rock progresivo, con la vista puesta en grupos como Vanilla Fudge y los primeros King Crimson. Este contenido progresivo y experimental, de gran peso en los tres primeros discos, se va diluyendo en los siguientes.</p><p>El Patio, su debut discográfico en 1975, tiene un gran éxito entre la juventud más inquieta, a pesar de una promoción prácticamente nula. Contiene dos canciones que se convierten en clásicos del grupo y crean escuela dentro del rock andaluz: Abre la puerta y En el lago, evocación soñadora de un viaje lisérgico.</p><p>En Hijos del agobio, de 1977, editado en un momento muy especial de la historia de España, se abren paso los temas políticos: exaltación de la libertad (&quot;la guitarra a la mañana le habló / de libertad&quot;, cantan en Rumor) y al mismo tiempo desconfianza de la política organizada (&quot;todos pretenden saber y decir lo que piensa usted / con elegantes palabras y el gesto duro a la vez. / Queremos elegir, / sin que nadie diga más / el rumbo que lleva a la orilla de la libertad&quot;: ¡Ya está bien!).</p><p>Sombra y luz (1979) tiene más de lo primero. La música es más oscura y experimental que en los discos anteriores, con elementos de jazz (Sombra y luz) y mayor presencia de la guitarra eléctrica (Una historia). Sólo uno de los temas (Quiero contarte, reescritura en cierto modo de Abre la puerta) mantiene cierta frescura pop.</p><p>Tras esta trilogía progresiva, el grupo se pierde en su camino hacia una sonoridad más comercial. No obstante, tiene aún aciertos tan notables como el sencillo Tu frialdad (1980), su único número uno, y Llegó el día (1983), el tema más largo jamás grabado por el grupo, que da título a su último álbum.</p><p>La muerte en accidente de circulación de Jesús de la Rosa el trece de octubre de 1983 pone fin a la vida creativa del grupo. Eduardo Rodríguez Rodway inició una breve carrera en solitario y Juan José Palacios &quot;Tele&quot; volvió a los escenarios con el nombre del grupo, sacando en 1995 el recopilatorio Triana una Historia, junto a un vídeo documental. Le siguieron dos discos con nuevas canciones, que no tuvieron buena acogida: Un jardín eléctrico (1997) y En libertad (1999).</p><p>La nueva formación de Triana incluía a &quot;Tele&quot; en la batería, Juan Reina a la voz y guitarra flamenca, Luis Cobo Manglis en la guitarra eléctrica, Jesús Arispont al bajo y Rafael de Guillermo a los teclados.</p><p>En la madrugada del día ocho de julio de 2002 Tele ingresó en el hospital Ramón y Cajal de Madrid para ser operado de una rotura de la arteria aorta, sin que se pudiera salvar su vida. Por tanto, Eduardo es actualmente el único componente vivo de la formación original del grupo.</p><p>Actualmente (2008) se ha editado un disco bajo el nombre del grupo. El disco, cuyo título es &quot;Un camino por Andar&quot;, con la voz de nuevo de Juan Reina, no viene sólo, trae consigo una polémica detrás, ya que ningún miembro del grupo Triana orginal forma parte de él. Por ello, muchos fans del mítico grupo de rock, así como el propio Eduardo Rodríguez, único miembro vivo de la banda original lo tachan de &quot;estafa, falta de respeto y de dignidad&quot; hacia lo que ha sido Triana. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/75 en Discogs · 6 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_243162','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Abre La Puerta</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243207','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Romances Del Lute Y Otras Canciones</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243163','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Triana</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243213','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Manuela. Banda Sonora Original De La Película (Original Motion Soundtrack).</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243164','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">El Patio / Hijos Del Agobio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243165','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">Hijos Del Agobio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243214','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">Grandes Grupos Españoles Paso A Paso 1960-1977</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243168','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Quiero Contarte / Vuelta A La Sombra Y A La Luz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243166','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Sombra Y Luz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243167','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Una Historia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243171','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">5º Aniversario</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243169','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Cae Fina La Lluvia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243216','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Primera Linea</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243215','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Super Populares Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243172','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Tu Frialdad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243170','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Un Encuentro</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243175','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Corre</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243173','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Triana</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243174','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Una Noche De Amor Desesperada / Una Vez</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243178','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">...Llegó El Día</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243177','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">De Una Nana Siendo Niño</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243179','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Desnuda La Mañana / Como El Viento</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243176','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Seleccion</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243208','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Canto + Vida</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243181','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Quiero Contarte (Versiones Originales)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243182','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Tengo Que Marchar</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243180','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Triana - Versiones Originales</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243183','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">El Patio / Un Mal Sueño</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243186','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">En Directo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243184','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Hijos Del Agobio / Llego El Dia</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243185','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Sombra Y Luz / Un Encuentro</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243187','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Triana 92 - 18 Años De Música</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243188','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">18 Años De Música Vol.2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243217','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Grupos De Los Setenta</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243189','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Gira 95</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243190','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Una Historia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243218','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Nuestros Clásicos Contemporáneos - 1976 (Libertad Sin Ira)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243192','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Un Jardín Eléctrico</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243191','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Una Historia... De La Luz Y De La Sombra</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243193','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Diálogo</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243194','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">En Libertad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243196','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">En Libertad</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243195','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">La Historia</div><div class="disco-sub">CD, Comp, + b</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243221','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Le World... Flamenco</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243219','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Los Viejos Rockeros</div><div class="disco-sub">CD, Comp, RM, CD-</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243220','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Música De La Banda Sonora Original De La Película &quot;Eres Mi Héroe&quot;</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243222','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Los Años Del 600 (II)</div><div class="disco-sub">CD, Comp, RM, Lib</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243223','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">El Mejor Rock Progresivo Español De Los &#x27;70</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243197','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Hijos Del Agobio + Imprescindibles</div><div class="disco-sub">CD, Album, Comp, RE</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243224','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Pies Records Presenta:</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243198','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Sé De Un Lugar</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243225','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Libertad y Libertinaje Gong</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243229','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Banda Sonora Original Volando Voy</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243199','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Hijos Del Agobio + Un Encuentro</div><div class="disco-sub">CD, Album, Comp, S/Edition</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243226','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Los 70.4</div><div class="disco-sub">CD, Album, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243227','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Los 80.2</div><div class="disco-sub">CD, Album, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243228','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Los 80.5</div><div class="disco-sub">CD, Album, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243201','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">La Fuerza Del Amor</div><div class="disco-sub">CD, Single, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243200','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Un Camino Por Andar</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243230','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">1979. Las Canciones De Nuestra Vida</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243231','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">1980. Las Canciones De Nuestra Vida</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243232','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">1981. Las Canciones De Nuestra Vida</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243233','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Los Más Flamencos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243209','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Llama Eterna</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243210','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">María-Reggae Castizo</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243234','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">En El Nombre Del Rock</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243202','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Original Album Series</div><div class="disco-sub">CD, Album, RE + CD, Album, RE + CD, Album, RE + CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243211','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">More Iran</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243212','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Mosaico</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243235','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Pioneros - Lo Mejor Del Rock Andaluz</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243203','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Todo Es De Color</div><div class="disco-sub">CD, Album, BSO</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243236','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">4 Décadas De Rock Estatal</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243204','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Inmortal</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243205','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Eternos Triana 50 Aniversario</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243206','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">En Directo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>7</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2025/02/02/maribou-state-hallucinating-love-review/" target="_blank" rel="noopener">Maribou State: Hallucinating Love - Spectrum Culture</a></div><div class=feed-snippet>Maribou State: Hallucinating Love           If you’re a fan of Four Tet, the Avalanches or Caribou, there’s a good chance you’ve heard a Maribou State song without knowing it. It’s fitting that Maribou State’s Chris Davids and Liam Ivory all sound like names you’d get from asking</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/maribou-state-hallucinating-love/" target="_blank" rel="noopener">Maribou State - Hallucinating Love | Reviews | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>Maribou State’s   long-awaited third album, ‘Hallucinating Love’, is a triumphant return for the acclaimed UK duo, Chris Davids and Liam Ivory. Released via   Ninja Tune  , the album emerges from a transformative and challenging period, weaving deeply personal experiences into wh</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/176064-triana-sombra-y-luz.php" target="_blank" rel="noopener">AOTY Summary - Triana - Sombra y luz (User: 86)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 86/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/175853-triana-un-encuentro.php" target="_blank" rel="noopener">AOTY Summary - Triana - Un encuentro (User: 72)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 72/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/78860-triana-el-patio.php" target="_blank" rel="noopener">AOTY Summary - Triana - Triana (El patio) (User: 85)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 85/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/121839-triana-hijos-del-agobio.php" target="_blank" rel="noopener">AOTY Summary - Triana - Hijos del agobio (User: 84)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 84/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/382838-triana-llego-el-dia.php" target="_blank" rel="noopener">AOTY Summary - Triana - ...Llegó el día (User: 68)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 68/100 (based on 0 ratings)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Spain</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1974</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Medina Azahara,Derby Motoreta’s Burrito Kachimba,Miguel Ríos,El Último de la Fil</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">Progressive rock,rock andaluz,Flamenco rock,spanish,rock</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">TRIANA</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 75 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">7</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">42</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.discogs.com/artist/1297917" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://es.wikipedia.org/wiki/Triana_(banda)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Medina Azahara</div><div class="similar-item">Derby Motoreta’s Burrito Kachimba</div><div class="similar-item">El Último de la Fila</div><div class="similar-item">Miguel Ríos</div><div class="similar-item">Estopa</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Triana</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"84424": {"lyrics": "Yo quise subir al cielo para ver\r\ny bajar hasta el infierno para comprender\r\nqué motivo es\r\nque nos impide ver\r\ndentro de tí\r\ndentro de tí\n\ndentro de mí.\n\n\n\nAbre la puerta niña\n\nque el día va a comenzar\n\nse marchan todos los sueños\n\nque pena da despertar.\n\nPor la mañana amanece\n\nla vida y una ilusión\n\ndeseos que se retuercen\n\nmuy dentro del corazón.\n\n\n\nSoñaba que te quería\n\nsoñaba que era verdad\n\nque los luceros tenían\n\nmisterio para soñar.\n\nHay una fuente niña\n\nque la llaman del amor\n\ndonde bailan los luceros\n\ny la luna con el sol.\n\n\n\nAbre la puerta niña\n\ny dale paso a la luz\n\nmira que destello tiene\n\nesa nube con el sol.\n\nPor la mañana amanece\n\nla vida y una ilusión\n\ndeseos que se retuerce\n\nmuy dentro del corazón.\n\nHay una fuente niña\n\nque la llaman del amor\n\ndonde bailan los luceros\n\ny la luna con el sol.", "source": "lyrics.ovh", "title": "Abre la puerta", "album": "Triana (El patio)"}, "84420": {"lyrics": "Tú que me hablas\r\nreina de la morería\r\ncada vez que estás a mi vera\r\nsiento una gran alegría.\r\nCada vez que estás a mi vera\r\nsiento una gran alegría.\n\n\n\nYo tunando a tu ventana\n\nyo me he venido a parar\n\nen recuerdo de una noche\n\nque nos vimos de verdad,\n\nen recuerdo de una noche\n\nque nos fuimos a enamorar.\n\n\n\nNo cierres tu puerta con llave\n\na mi corazón sediento\n\nque no importa que sepan la gente\n\ncompañera, compañera\n\nque la Luna se baña en el río\n\ncompañera, compañera...", "source": "lyrics.ovh", "title": "Recuerdos de una noche", "album": "Triana (El patio)"}, "84423": {"lyrics": "Ayer tarde al lago fui\r\ncon la intención de conocer\r\nalgo nuevo.\r\nNos reunimos allí\r\ny todo comenzó a surgir\n\ncomo un sueño.\n\n\n\nCreo recordar que por la noche\n\nel pájaro blanco echó a volar\n\nen nuestros corazones\n\nen busca de una estrella fugaz.\n\n\n\nVimos juntos el amanecer\n\ny el lago reflejó nuestro sueño\n\nen silencio fuimos a caer\n\njunto al gran monte aquel\n\nque nos dio el amor,\n\nno puedo negar que me hizo daño\n\nque mi corazón huyó de ti\n\nhas de ser como la mañana\n\ndel día que te conocí.\n\n\n\nCreo recordar que por la noche\n\nel pájaro blanco echó a volar\n\nen nuestros corazones\n\nen busca de una estrella fugaz.", "source": "lyrics.ovh", "title": "En el lago", "album": "Triana (El patio)"}, "84419": {"lyrics": "Ayer tuve un sueño\r\nAlto como el cielo\r\nCuando desperté\r\nAlgo me quemó muy dentro.\r\nEl pájaro cantaba\r\nLa triste melodía\n\nQue brota de la tierra\n\nSin cesar ni un momento.\n\n\n\nDe pronto me vi\n\nComo un extraño\n\nComencé a caminar\n\nSin saber a donde ir\n\nSin saber.\n\n\n\nLos árboles cantaban\n\nHistorias de otros mundos\n\nCon danzas expresivas\n\nPara un corazón sediento.\n\n\n\nLuminosa mañana\n\nPrendida de sufrimiento\n\nHoy he visto la luz\n\nQue todos llevamos dentro", "source": "lyrics.ovh", "title": "Luminosa mañana", "album": "Triana (El patio)"}, "84418": {"lyrics": "Sé de un lugar\r\nsé de un lugar\r\npara ti.\r\nAbre tu corazón\r\nque hoy vengo a buscarte\n\namor.\n\nTe llevaré a un lugar\n\ndonde broten las flores\n\namor.\n\n\n\nY allí construiremos\n\nnuestra casa\n\nque la bañe el sol.\n\n\n\nSé de un lugar\n\nsé de un lugar\n\ndonde brotan las flores\n\npara ti\n\ndonde el río y el monte\n\nse aman\n\ndonde el niño que nace\n\nes feliz.\n\n\n\nSé de un lugar\n\nsé de un lugar\n\npara ti.\n\n\n\nSé de un lugar\n\nsé de un lugar\n\ndonde pronto amanece\n\ndonde juegan los peces\n\njunto a ti\n\ndonde la lluvia cae\n\ny riega la tierra\n\nque se nos dio.\n\n\n\nSé de un lugar\n\nsé de un lugar\n\nyo sé de un lugar para ti\n\nyo sé de un lugar para ti (bis)\n\n\n\nAbre tu corazón\n\nque hoy vengo a buscarte\n\namor.\n\nTe llevaré a un lugar\n\ndonde broten las flores\n\namor", "source": "lyrics.ovh", "title": "Sé de un lugar", "album": "Triana (El patio)"}, "84430": {"lyrics": "2 ContributorsVuelta a la sombra y a la luz LyricsUna esquina cualquiera\nY bajo la luz de un farol\nDos jóvenes hablan\nSe cuentan su vida y la ilusión\nDe aquel amor...\n\nSueñan con ser grandes\nCon ser importantes, qué más da\nPero sólo queda\nUn poco más tarde la luz del farol\nPara alumbrar\nMi soledad", "source": "Genius", "title": "Vuelta a la sombra y a la luz", "album": "Sombra y luz"}, "84427": {"lyrics": "1 ContributorHasta volver LyricsVientos y lluvias asolan mi corazón\nCada vez que pienso en ti\nUna llama de luz y de pasión\nLimpia el camino\nDe sombras despiertas sin fin\nHas de volver\n\nVientos del sur me traen a mí tu voz\nLlena de recuerdos y calor\nDe un oscuro rincón dentro de mi ser\nGritan, me gritan, me gritan de volver\nHas de volver\n\nTriana\nRíos y mares\nLlenos de sombra y luz...\n\nMontes y\nValles y flor\nLlenos de sombra y luz...\n\nQuiero y no puedo expresar lo\nQue siento por ti\nQuiero y no puedo dejar\nDe vivir así\nY un aire que heló\nRecorrió las marismas\nQue en un momento\nCon la sierra soñó\n\n\nVen, ven, ven, que te quiero cantar\nCoplas de mi Andalucía de lucha y de sal\nY van diciendo\nQue querría volar\nSer el nacimiento\nDe las olas del mar\n\nVen, ven, ven que te quiero cantar\nVen, ven, ven a la libertad\nSueño y fantasía\nSe vuelven a juntar\nEn un momento\nQue no quiero, que no quiero recordar\nQuisiera saber si es verdad\nSólo, sólo sé", "source": "Genius", "title": "Hasta volver", "album": "Sombra y luz"}, "84428": {"lyrics": "2 ContributorsQuiero contarte Lyrics[Letra de \"Quiero Contarte\"]\n\nQuiero contarte niña\nComo cambia el sentido de las cosas\nComo una puerta ancha o estrecha\nSegún tu forma de ser\n\nEl pájaro de alas blancas vuela alto a tu nivel\nQuiero contarte, niña, todo como lo vi ayer\n\nNo puedo más\nNo puedo más\nNo puedo más\nNo puedo más\n\nSí o no\nSí o no\n\nVen a la puerta\nVen a la puerta\nSe abre o estrecha según tu forma de ser\nSe abre o estrecha según tu forma de ser. Quiero contarte\n\nFue como un sueño bello, profundo y nuestro\nTodo se alborotaba con la alegría de ser\n\n\nNo puedo más\nNo puedo más\nNo puedo más\nNo puedo más", "source": "Genius", "title": "Quiero contarte", "album": "Sombra y luz"}, "84425": {"lyrics": "1 ContributorSombra y luz Lyrics[Letra de \"Sombra y Luz\"]\n\nUna esquina cualquiera\nY bajo la luz de un farol\nDos jóvenes hablan\nSe cuentan su vida y la ilusión\nDe aquel amor\nDe aquel amor\n\nSueñan con ser grandes\nCon ser importantes, qué más da\nPero sólo queda\nUn poco más tarde la luz del farol\nPara alumbrar\nMi soledad", "source": "Genius", "title": "Sombra y luz", "album": "Sombra y luz"}, "84429": {"lyrics": "1 ContributorUna historia Lyrics[Letra de \"Una historia\"]\n\nUna vez oí contar\nUna historia que había\nEn un cuento\nAl canto alegre del hombre\nQue es como el sol\n\nUna lluvia cayó y mi alma\nCreyó ese cuento\nQue había traído sólo\nUna ilusión\nDe este sueño grande\nQue llevo dentro\n\nAl principio creí\nQue una estrella brillaba\nDe vida\nQue no hacía falta la noche\nPara ver su luz\n\nUna historia de amor\nIlusión y ternura\nTan sólo el poeta sabe\nQue esa noche lloró\nPorque el firmamento sabe\nQue esa estrella murió", "source": "Genius", "title": "Una historia", "album": "Sombra y luz"}, "84426": {"lyrics": "1 ContributorTiempo sin saber LyricsNace el Sol por la mañana\nPor la noche se oscurece\nY la música monótona\nDel grillo te adormece\nY te lleva y te eleva\n\nTiempo sin saber ni donde estás\nTiempo que se fue sin avisar\nPero intento descubrir si la verdad\nForma parte de mi ser y de tu ser\nY de mi ser ...\nTiempo que se va ...\n\nSombra y luz\n\nCrece el árbol, nace el trigo\nLos recuerdos también crecen\nY los días van curando\nLas heridas de tu mente\nY te lleva y te eleva\n\nTiempo sin saber ni donde estás\nTiempo que se fue sin avisar\nPero intento descubrir si la verdad\nForma parte de mi ser y de tu ser\nTiempo sin saber ...\nTiempo que se va ...\nTiempo sin saber ...\nTiempo que se va ...", "source": "Genius", "title": "Tiempo sin saber", "album": "Sombra y luz"}, "84445": {"lyrics": "2 ContributorsUn Nido en Mi Ventana Lyrics[Letra de \"Un Nido en Mi Ventana\"]\n\nVuela, vuela, vuela\nBlanca paloma\nTengo un nido aquí\nEn mi ventana\n\nUna mañana de verano\nCon el sol llegó\nEn una estrella\nDe cartón robado\n\nVuela y llega hasta aquí\nDetente en mi nido\n\nQue si te alejas paloma\nEstá el espacio vacío\nPerderás el camino\nY morirás de frío", "source": "Genius", "title": "Un nido en mi ventana", "album": "Un encuentro"}, "84449": {"lyrics": "2 ContributorsAroma Fresco Lyrics[Letra de \"Aroma Fresco\"]\n\nEn tus ojos ví correr\nComo el torrente de un río\nQue me canta al amanecer\nLo mucho que te he querido\n\nBrindo al cielo este amor\nBrindo al corazón mío\nQue cambiandote las luces va\nEn el espacio dormido\nViviendo su sueño\n\nSuenan las campañas\nY echan a volar\nSentimientos que ya están en flor\nQue sueltan su aroma fresco\nEn esta mañana de amor\n\nEn tus ojos ví correr\nComo el torrente de un río\nQue me canta al amanecer\nLo mucho que te he querido\n\nBrindo al cielo este amor\nBrindo al corazón mío\nQue cambiandote las luces va\nEn el espacio dormido\nViviendo su sueño\n\n\nSuenan las campanas\nY echan a volar\nSentimientos que ya están en flor\nSueltan su aroma fresco", "source": "Genius", "title": "Aroma Fresco", "album": "Un encuentro"}, "84453": {"lyrics": "4 ContributorsTu Frialdad Lyrics“Tu Frialdad” es el primer sencillo del álbum Un Encuentro, ambos lanzados en 1984.\n\n“Tu Frialdad” a primera vista, parece una canción romántica hacia una chica, aunque si leemos entre líneas podemos… Read More [Letra de \"Tu Frialdad\"]\n\n[Estribillo]\nCada noche en mi vida es para ti\nComo un juego cualquiera y nada más\nPorque a mí me atormenta en el alma\nTu frialdad\n\n[Post-Estribillo]\nYo quisiera saber si tu alma es igual\nA la de cualquier mujer\nPorque a mí me atormenta en el alma\nTu frialdad\n\n[Verso 1]\nY sueña\nCon gran pasión\nQue vive para mí\nComo yo vivo niña, por ti\n\n[Puente]\nNa-ra-ra-na-na\nEh-eh-eh-eh\nNa-ra-ra-na-na\nEh-eh-eh-eh\n\n\n[Estribillo]\nCada noche en mi vida es para ti\nComo un juego cualquiera y nada más\nPorque a mí me atormenta en el alma\nTu frialdad\n\n[Post-Estribillo]\nYo quisiera saber si tu alma es igual\nA la de cualquier mujer\nPorque a mí me atormenta en el alma\nTu frialdad\n\n[Verso 2]\nY sueña\nCon gran pasión\nQue vive para mí\nComo yo vivo niña, por ti\n\n[Outro]\nNa-ra-ra-na-na\nEh-eh-eh-eh\nNa-ra-ra-na-na\nEh-eh-eh-eh\nNa-ra-ra-na-na\nEh-eh-eh-eh\nNa-ra-ra-na-na\nEh-eh-eh-eh", "source": "Genius", "title": "Tu frialdad", "album": "Un encuentro"}, "84450": {"lyrics": "4 ContributorsCae Fina la Lluvia Lyrics[Letra de \"Cae Fina la Lluvia\"]\n\nCae fina la lluvia\nPor el camino\nDesesperado\nPara siempre me voy\n\nYo no la siento\nEstoy fuera del todo\nPero paso por paso\nMe voy\n\nLlevo la mente en blanco\nPara bien o para mal\nYa no siento nada\nQué pena me da\n\nCae el sol que da la vida\nCamino sin andar\nHe encontrado una sonrisa\n(¿Qué hacer?)\nYo tengo que marchar\nOh-uh-oh\nTengo que marchar\nOh-uh-oh\n\n\nTodo queda oscuro\nNo veo, no siento nada\nUn lejano canto me llama\n(¿Qué hacer?)\nPorque tengo que marchar\nOh-uh-oh\nTengo que marchar\nOh-uh-oh\n\nTengo que marchar\nOh-uh-oh", "source": "Genius", "title": "Cae fina la lluvia", "album": "Un encuentro"}, "84447": {"lyrics": "2 ContributorsCaudaloso Río Lyrics[Letra de \"Caudaloso Río\"]\n\nEn la oscuridad\nDe la habitación\nYo te puedo ver\nAunque no haya luz\n\nCon la suavidad\nQue nos da el placer\nY en la inmensidad\nTe puedo ver\n\nAnda ya\nDespierta ya\nCanta ya\nNo pares más\nAlcánzala\n\nBlanca espuma fui\nDe tu ancho mar\nY de tu arroyo fui\nCaudaloso río\n\nYo quisiera ser\nOnda de tu luz\nY beber el agua\nDe tu arroyo azul\n\n\nAnda ya\nDespierta ya\nCanta ya\nNo pares más\n\nYo quisiera ser\nTu estrella y tu luz\nY mirar el cristal\nDonde tú te ves\n\nBlanca espuma fui\nDe tu ancho mar\nY de tu arroyo yo fui\nCaudaloso río\n\nAnda ya\nCamina ya\nAnda ya\nNo pares más", "source": "Genius", "title": "Caudaloso Río", "album": "Un encuentro"}, "84446": {"lyrics": "2 ContributorsA Través del Aire Lyrics[Letra de \"A Través del Aire\"]\n\n[Verso 1]\nY a través del aire\nEl viento sobre el agua\nTú te ves solo\nEn el horizonte\nFueron días y días\nPaseando vacío\n\n[Pre-Coro]\nLos pájaros volaban\nBajo un cielo gris\nEn sus plumas el silencio\nEn sus alas secreto\nFueron días y días\nPaseando vacío\nY llega la tormenta\n\n[Coro]\nY yo paso\nPorque mis ojos brillaban\nY es que algo se moría\nY que pena a mí me da\nY que me llega, suena y quema\nQue me llega, suena y quema\n\n\n[Verso 2]\nEl viento sobre el agua\nTú te ves solo\nEn el horizonte\nFueron días y días\nPaseando vacío\nY llega la tormenta\n\n[Coro]\nYo paso\nPorque mis ojos brillaban\nY es que algo se moría\nY que pena a mí me da\nY que me llega, suena y quema\nQue me llega, suena y quema\n\n[Puente]\nTu libertad es como el viento\nQue se mueve donde quiera que va\nDame tu aroma y tu aliento\nY podré caminar\nY encontrar de una vez libertad\n\nCorre y avísale al tiempo\nQue no pase tan pronto por mí\nUn latir que lo llevo por dentro\nCon fuerza, con la fe\nCon amor\nCon la luz\nCon la paz\n\n\n[Outro]\nSiendo semilla y sembrando\nY agua clara del arroyo de cristal\nQuiero cantarle yo al viento\nQue con fe, con amor\nCon dolor al final una flor", "source": "Genius", "title": "A través del aire", "album": "Un encuentro"}, "84448": {"lyrics": "2 ContributorsEncuentro Fugaz Lyrics[Letra de \"Encuentro Fugaz\"]\n\nAl cruzar la calle alguien me llamó\nCon un gesto extraño que no comprendí\nMe tendió la mano y me deseó\nUna noche blanca y jazmín\n\nQuería hablarme de la luna\nY no había visto nunca el mar\nNo tenía más fortuna\nQue unos sueños que quería dejar volar\n\nMe quería vender un reloj\nPorque iba a partir\n\"Con lo que me des\"\nMe explicó\n\"Podré llegar al mar\"\n\nQuería hablarme de la luna\nY no había visto nunca el mar\nNo tenía más fortuna\nQue unos sueños que quería dejar volar", "source": "Genius", "title": "Encuentro fugaz", "album": "Un encuentro"}, "84452": {"lyrics": "2 ContributorsUn Extraño Más Lyrics[Letra de \"Un Extraño Más\"]\n\nUna sombra que el tiempo no borró\nUna lluvia que no cosechó\nPor si sola\n\nSe marchó\nDel campo solo\nA vivir en la ciudad\n\nOyó voces decir\nQue maravilla y tal\nOyó voces cantar\nYa estoy en la ciudad\n\nYa no importaba más el sol al amanecer\nYa no quería más al campo volver\nAunque aquí sea un extraño más\n\nPasó el tiempo y su otoño llegó\nCon la piel marcada de dolor\nDe estar sólo\n\nYa no importaba más el sol al amanecer\nYa no quería más al campo volver\nAunque aquí sea un extraño más", "source": "Genius", "title": "Un extraño más", "album": "Un encuentro"}, "84421": {"lyrics": "1 ContributorDiálogo LyricsA mi puerta llamó el amor\nY no quise escucharlo\nY no sé\nPor qué sangra en mi pecho\nEl recuerdo de tu amor\n\nPregunté a la Luna\nSi era el amor\nLo que brilla en tu sonrisa\nCon tanta ilusión\nY llorando me confesaba\nQue quería ser para mí\nY la Luna me contestaba\nPara amar hay que sufrir\nY la Luna me contestaba\nYo quisiera ser para ti\n\nA mi puerta llamó el amor\nY le abrí mi pecho con calor\nPorque dentro de mí estaba\nEl recuerdo de tu amor\n\nPregunté a la Luna\nSi era el amor... (bis", "source": "Genius", "title": "Diálogo", "album": "Triana (El patio)"}, "84422": {"lyrics": "2 ContributorsTodo es de color Lyrics[Letra de \"Todo es de color\"]\n\nTodo es de color\nTodo es de color\nTodo es de color\nTodo es de color\nQué bonita es la primavera\nQué bonita es la primavera cuando llega\nEl clavel que tiene en tu ventana\nMe hace recordar el barrio de Triana", "source": "Genius", "title": "Todo es de color", "album": "Triana (El patio)"}, "84458": {"lyrics": "1 ContributorNecesito LyricsNecesito saber\nSi hay un cielo que cubre\nLa tierra y el mar\n\nNecesito saber\nSi un astro celeste\nNos juzgará\n\nNecesito un punto\nQue mi alma y mi cuerpo\nSe puedan apoyar\n\nNecesito un silencio\nAlguien que comprenda\nQue sepa escuchar\n\nPorque la vida se me vá\nY del pasado no voy a vivir\nY con mi tiempo\nYo quiero sentir\n\nNecesito agarrarme\nA la cola del viento\nPara poder volar\n\nNecesito que mañana\nDescubra el misterio\nUna nueva canción\n\n\nNecesito saber\nSi hay un cielo que cubre\nLa tierra y el mar\n\nNecesito saber\nSi una corte celeste\nNos juzgará\n\nPorque la vida se me vá\nY del pasado no voy a vivir\nY con mi tiempo\nYo quiero sentir", "source": "Genius", "title": "Necesito", "album": "Hijos del agobio"}, "84460": {"lyrics": "3 ContributorsSr. Troncoso Lyrics[Letra de \"Sr. Troncoso\"]\n\nEh! amigo cómo estás esta mañana\nRecuerdas algo de lo que te ocurrió ayer\nYa sé que no te importa\nTe llueve por la noche\nY caminas todo el día\nVas en busca de tu ser\n\nEn tus labios brilla una sonrisa\nQue penetra en lo más hondo de mi ser\nYa sé que no te importa\nTú tienes que seguir\nTú debes conseguir\nQue nada te ate aquí\n\nEn tu mente ya lo pones\nTodo tal como ha de ser\nSigue luchando y podrás lograr\nAl fin tu ser\nAl fin tu ser\n\n¡Ah, ah, ah!\n¡Ah, ah, ah!\n\nEn tus labios brilla una sonrisa\nQue penetra en lo más hondo de mi ser\nYa sé que no te importa\nTú tienes que seguir\nTú debes conseguir\nQue nada te ate aquí\n\n\nEn tu mente ya lo pones\nTodo tal como ha de ser\nSigue luchando y podrás lograr\nAl fin tu ser\nAl fin tu ser\n\nSigue luchando tú y podrás lograr\nAl fin tu ser\nAl fin tu ser\n\n¡Ah, ah, ah!\n¡Ah, ah, ah!\n¡Ah, ah, ah!\n¡Ah, ah, ah!\n¡Ah, ah, ah!\n¡Ah, ah, ah!", "source": "Genius", "title": "Sr. Troncoso", "album": "Hijos del agobio"}, "84457": {"lyrics": "2 ContributorsHijos del agobio LyricsHIJOS DEL AGOBIO\n\nDormidos al tiempo y al amor\nUn largo camino y sin ilusión\nQue hay que recorrer\nQue hay que maldecir\nHijos del agobio y del dolor\nCien fuerzas que inundan\nEl corazón\nTe separan de tí\nQuiero sentir algo que me\nHuela a vida\nQue mi sangre corra loca de pasión\nDescubrir la música que\nHay en la risa\nLa luz profunda y el amor\nUn largo camino y con ilusión\nQue hay que recorrer\nDesde ahora hasta el fin\nHijos del agobio...", "source": "Genius", "title": "Hijos del agobio", "album": "Hijos del agobio"}, "84461": {"lyrics": "1 Contributor¡Ya está bien! Lyrics¿Quién hablará?\n¿Quién nos dirá la verdad?\n\nTodos pretenden saber\nY decir lo que piensa usted\nCon elegante palabras\nY el gesto duro a la vez\nY queremos elegir\nSin que nadie diga más\nEl rumbo que lleva a la orilla\nDe la libertad\n\nTodos pretenden saber\nY decir lo que piensa usted\nCon elegante palabras\nY el gesto duro a la vez\nY queremos elegir\nSin que nadie diga más\nEl rumbo que lleva a la orilla\nDe la libertad\n\nQueremos elegir\nSin que nadie diga más\nEl rumbo que lleva a la orilla\nDe la libertad", "source": "Genius", "title": "¡Ya está bien!", "album": "Hijos del agobio"}, "84456": {"lyrics": "2 ContributorsRumor Lyrics[Letra de \"Rumor\"]\n\nUn día salió del silencio\nEn el eco de una voz\nY se expandió con el viento\nQue llega hasta el corazón\n\nLa guitarra a la mañana le habló\nDe libertad\n\nSalen de su pensamientos\nCosas que no quiere callar\nPor la calle y los caminos\nQue lleva a la madrugá\n\nLa guitarra a la mañana le habló\nDe libertad\n\nSe oye un rumor por las esquinas\nQue anuncia que va a llegar\nEl dia en que todos los hombres\nJuntos podrán caminar\n\nSalen de su pensamientos\nCosas que no quiere callar\nPor la calle y los caminos\nY hasta la senda del mar\n\n\nLa guitarra a la mañana le habló\nDe libertad", "source": "Genius", "title": "Rumor", "album": "Hijos del agobio"}, "84459": {"lyrics": "1 ContributorSentimiento de amor Lyrics[Letra de \"Sentimiento de Amor\"]\n\nEl día que yo salí\nEn busca de mi vida y de mi yo\nAlgo grande sentí en mí\nCuando miré hacia atrás y dije adiós\n\nSentimiento de amor\nQue me llevo de ti\nUna ilusión\n\nQuedó atrás un porvenir\nUna seguridad y un que se yo\nEse momento comprendí\nPequeñas cosas que tienen un gran valor\n\nSentimiento de amor\nSentimiento de amor\nQue me lleva hacia ti\nCon mi dolor\n\nQuedó atrás un porvenir\nUna seguridad y un que se yo\nEse momento comprendí\nPequeñas cosas que tienen un gran valor\n\n\nSentimiento de amor\nSentimiento de amor\nQue te lleva hacia mi\nCon mi dolor", "source": "Genius", "title": "Sentimiento de amor", "album": "Hijos del agobio"}, "84454": {"lyrics": "1 ContributorDel crepúsculo lento, nacerá el rocío LyricsQué importa si es largo el camino\nDel crepúsculo lento nacerá el rocío\nSegando el abrojo y el cardo\nMañana compañero, florecerá el trigo\n\nCuando el trueno es amor\nY el relámpago es vida\nY la lluvia es la luz\n\nQué importa si pierdo mañana\nSi gané libertad para mis hijos\nAyer no es el hoy ni el mañana\nQue es tiempo pasado", "source": "Genius", "title": "Del crepúsculo lento nacerá el rocío", "album": "Hijos del agobio"}, "84434": {"lyrics": "1 ContributorEs algo tan maravilloso LyricsUna sonrisa en el ayer\nUna mirada nada más\nHan cambiado las cosas\nQue dentro de mí estaban\n\nVoy a seguir adelante\nQuiero vivir algo nuevo\nHe despertado al amor\n\nEs algo tan maravilloso\nQue ha llegado hasta mí\nQue hace sentirme libre\nCada vez que pienso en tí\n\nUna sonrisa en el ayer\nUna mirada nada más\nHan cambiado las cosas\nQue dentro de mi estaban\n\n...Es algo tan maravilloso", "source": "Genius", "title": "Es algo tan maravilloso", "album": "Un mal sueño"}, "84432": {"lyrics": "1 ContributorCorre LyricsEn una estrella,que voló hacia ti\nHabía una señal de nuestros corazones\nSi la puedes ver\nTú si la puedes ver oh, oh\nDe despedida\n\nTanto tiempo tuvo que pasar\nTanto tiempo sin saber\nQue era de tí\n\nY ahora que feliz estaba yo\nTe acuerdas de mí oh, oh\nVuelves diciendo\nQué pudo ocurrir\nComo buscando tu orilla\nEn mi lago de ilusión", "source": "Genius", "title": "Corre", "album": "Un mal sueño"}, "84433": {"lyrics": "1 ContributorUna noche de amor desesperada LyricsNiña tienes algo\nQue me puedes dar\nBrillan tus encantos\nEn tu caminar\n\nTuvimos una noche\nLlena de color\nUn río dorado tus ojos son\n\nTocamos la vida con nuestras manos\nLa vida cantaba esta canción:\n\nUna noche de amor desesperada\nUna noche de amor que se alejó\n\nSigue caminando\nNo te veo más\nBrillan tus encantos\nEn tu caminar\n\nUna noche de amor desesperada\nUna noche de amor que se alejó", "source": "Genius", "title": "Una noche de amor desesperada", "album": "Un mal sueño"}, "84437": {"lyrics": "1 ContributorUn mal sueño LyricsBrilla el sol\nCada mañana y a mi voz\nLlega su luz\nBrilla el sol\nY en las tinieblas un mal sueño\nSe alejó, se perdió\n\nSu mirada era limpia\nComo una fuente\nEl dolor de su cuerpo\nTortura mi mente\n\nSe perdió\nMi indolente caminar\nCantó una voz\nSe alejó\nPor el sendero que se pierde\nQuedó su voz, que se alejó", "source": "Genius", "title": "Un mal sueño", "album": "Un mal sueño"}, "84431": {"lyrics": "1 ContributorUna vez LyricsUna vez\nHace ya tiempo\nSoñe un amor\nQue era como una tormenta\nQue estalla en tó los rincones\nQue me inundaba el alma\nDe luz y pasión\nMi vida flotaba\nCon alas de sentimiento\nY me embriagaban besos\nLocura del corazón\n\nY llegó y llegó\n\nHoy ya no es sueño\nQuiero despertar\nEn el alba estás tú", "source": "Genius", "title": "Una vez", "album": "Un mal sueño"}, "84435": {"lyrics": "1 ContributorY qué voy a hacer con tu sonrisa LyricsY qué voy hacer con tu sonrisa\nSi con fuego y luz me das la brisa\nCantos al amor\nQue con gran pasión llevo en mí\n\nY qué voy hacer con tu sonrisa\nQue con vida y llanto das la brisa\nTú que vas hacer mi niño\nCuando seas mayor, con la luz\nCosas que vendrán en tu caminar\n\nCantos y llantos son risas\nQue buscan libertad\nTiempo de amor y de risa\nQue quieren escapar\nY tú eres llama que alumbra y...\n\nBlanca y luminosa mañana\nQue viene a despertarme\nTe cuelas por mi ventana\nCon ganas de mirarme\nY tú eres llama que alumbra y...\n\nAy pajarillo que vuelas\nEn busca de ancho mare\nY tú eres ave marinera\nEn busca de apañarme\nY tú eres luz y mi esperanza y...", "source": "Genius", "title": "Y qué voy a hacer con tu sonrisa", "album": "Un mal sueño"}, "84436": {"lyrics": "1 ContributorPor el camino LyricsPor el camino voy\nDel sueño que llevo en mí\nQuiero verte de nuevo\nNiña junto a mí\n\nPor el camino voy\nPara encontrar esa sombra\nQue modeló mi imaginar\n\nQuiero verte y conocerte\nY ver que estás ahí\nNuestras vidas en un sueño\nNunca tendrán fin\n\nAhora comprende mi alma\nTodas las palabras que me hablan de amor\nAhora lo llevo muy dentro\nY espero el momento con gran ilusión", "source": "Genius", "title": "Por el camino", "album": "Un mal sueño"}, "84444": {"lyrics": "3 ContributorsDesnuda la mañana Lyrics[Letra de \"Desnuda la mañana\"]\n\nDesnuda la mañana y sin sol\nEscuece el frío al amanecer\nUn rayo de esperanza\nRelampaguea en la ciudad\n\nLas gentes poco a poco se ven\nSaliendo de sus kelis abrigaos\nDentro de mi cabeza\nHay un tren\nEn una estacioncita parao\n\nQué es lo que pasa\nCorazón, ay de mí\nTan lejitos de casa\nSin saber donde huir\n\nLa gente bulle a mi alrededor\nSus gestos me van diciendo algo\nEl astro rey empieza a brillar\nY su calor me va azotando\n\nLa vida muere contrarreloj\nNi miento, ni me siento obliga'o\nLa duda multiplica el dolor\nTú y yo tan cerca y tan separaos\n\n\nQué es lo que pasa\nCorazón, ay de mí\nTan lejitos de casa\nY en esta noche\nDe la que quiero salir\n\nDesnuda la mañana y sin sol\nEscuece el frío al amanecer\nUn rayo de esperanza\nRelampaguea en la ciudad\n\nLa vida muere contrarreloj\nLe cuento que me siento balda'o\nLa duda me avinagra la voz\nTú y yo tan cerca y tan separaos\n\nQué es lo que pasa\nCorazón, ay de mí\nTan lejitos de casa\nY en esta noche\nSin biznaga de jazmín", "source": "Genius", "title": "Desnuda la mañana", "album": "...Llegó el día"}, "84440": {"lyrics": "1 ContributorPerdido por las calles LyricsVa perdido...\nVa perdido...\n\nVa perdido por las calles\nEn busca de un trozo de pan\nY anda loco por un sueño\nQue quería encontrar\n\nDe pronto una esquina\nHay un letrero de bar\nSus ojos vacíos\nNo paraban de mirar\n\nVa perdido por las calles\nEn busca de un trozo de pan\nY en su esencia quiere ser\nLo mismo que trata de encontrar\n\nDe pronto una esquina\nHay un letrero de bar\nLindas muchachitas\nNo paraban de mirar\n\nY el ya no se acuerda\nQué pasó la última vez\nLa gente lo mira\nY entra en él\n\n\nVa perdido por las calles\nEn busca de un trozo de pan\nY anda loco por un sueño\nQue quería encontrar\n\nDe pronto en una esquina\nHay un letrero de bar\nSus manos vacías\nNo paraban de mirar\n\nEl ya no se acuerda\nQué pasó la última vez\nLa gente lo mira\nY entra en él\n\nVa perdido por las calles\nEn busca de un trozo de pan\nCuenta historias de un dinero\nQue le tienen que pagar\n\nDe pronto una esquina\nUn letrero de bar\nCalla y no lo piensa\nY copita para tomar", "source": "Genius", "title": "Perdido por las calles", "album": "...Llegó el día"}, "84443": {"lyrics": "1 ContributorQuerida Niña LyricsQuerida niña\nFuego en tu mirar\nY en tus ojos\nSuave despertar\n\nCon la luz de tu recuerdo\nPuedo caminar\nY con tu nombre\nSueño despertar\n\nEres tú la fuente de mi sed\nEn tus aguas quiero navegar\nEstaba sólo\nY quería verte ya\n\nDe tus labios la sonrisa\nQuiero conservar\nY de tus besos\nFuego, amor y paz\n\nSuave como un lamento\nEres tú mi pan\nY puedo decirte niña\nQue te quiero ya", "source": "Genius", "title": "Querida niña", "album": "...Llegó el día"}, "84439": {"lyrics": "1 ContributorComo el viento LyricsIgual que corre el viento\nLevantando cenizas\nQue quedan detrás\n\nNo te apures Tonolo\nQue lo mismo que vienen\nLas cosas se van\n\nEl se reía de corazón\nNadie es eterno gritó su voz\nDejadme en paz\n\nNo te apures Tonolo\nQue la luz del vacío\nCon tu voz llenarás\nViviendo como el viento\nDejando lo recuerdos\nQue se quedan atrás", "source": "Genius", "title": "Como el viento", "album": "...Llegó el día"}, "84441": {"lyrics": "1 ContributorAires de mi canción LyricsY alrededor de ti\nTú puedes descubrir\nLo alto, medio y bajo\nCon fantasía\n\nY con pasión de amor\nCon fuego y con dolor\nCon aires de amistad\nY con alegría\n\nVas buscando algo sin parar\nEn un loco mundo sin piedad\nGente que va sola en la ciudad\n\nContando con lo mayor\nFijándote en lo menor\nEn medio gran ilusión\nQue gran medida\n\nLos aires de mi canción\nSe lucen con ilusión\nPerfumes de gran amor\nY compañía", "source": "Genius", "title": "Aires de mi canción", "album": "...Llegó el día"}, "84438": {"lyrics": "2 ContributorsDe una nana siendo niño LyricsDe una nana cuando niño\nQuisiera yo recordar\nCantándome de la vida\nQue un día sería verdad\nPuede ser que en primavera\nEncontrara una flor\nQue deshojara besos caídos\nEn una estación\nYo quiero ser como el río\nAl despertar\nQue su fluido me lleve\nBuscando al mar\nYa mi niño se ha dormido\nY sueña con ir a jugar\nPor los caminos distintos\nQue vienen del más allá\nPero el Sol de la mañana\nMe despertó\nCon la ilusión perdida\nDe hablar de amor\n\nYo quiero cantarle al viento\nUna canción\nYo quiero vivir despierto\nDe corazón\n\n\nDe una nana cuando niño\nQuisiera yo recordar\nCantándome de la vida\nQue un día sería verdad\nYo quiero ser como el río\nAl despertar\nQue su fluido me lleve\nBuscando al mar\nYa mi niño se ha dormido\nY sueña con ir a jugar\nPor los caminos distintos\nQue vienen del más allá\nPero el Sol de la mañana\nMe despertó\nCon la ilusión perdida\nDe hablar de amor\nYo quiero cantarle al viento\nUna canción\nYo quiero vivir despierto\nDe corazó", "source": "Genius", "title": "De una nana siendo niño", "album": "...Llegó el día"}, "84442": {"lyrics": "1 ContributorLlegó el día LyricsYa no siento que me ahoga la nostalgia\nY me encuentro cansado de llorar\nYa no importará más quien gane\nNo quiero de esta fuerza escapar\nVolaré por las estrellas una a una\nEn el brillo de tu cara y tu mirar\nPediré al Sol que toda mi fortuna\nSea un rayo perdido en alta mar\n\nSin saber que no me vale\nSin saber que no me sirve\n\nAhora siento que llegó el día\nQue tengo ganas de vivir\nDe atravesar los muros y ruinas\nQue aunque pase el tiempo están ahí\nY florecer como un hombre nuevo\nSin miedo a las tragedias por venir\nRegalarle a la vida todo el fuego\nDe tus ojos y tus ansias de vivir\n\n(Iba vestida la aurora con rayos de Sol\nY en los cabellos prendida llevaba una flor)", "source": "Genius", "title": "Llegó el día", "album": "...Llegó el día"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

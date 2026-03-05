@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURORA — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / AURORA</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">A</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">AURORA</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Norway</strong></span><span class="meta-chip">est. <strong>1996</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>12</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">trance</span><span class="tag">Melodic Death Metal</span><span class="tag">seen live</span><span class="tag">dance</span><span class="tag">pop</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/1WgXqy2Dd70QQOU7Ay074N" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="http://www.youtube.com/user/iamAURORAVEVO" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://auroraborealisrecordings.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Aurora_Aksnes" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/484a4e90-6899-4e4b-a948-a2255d365340" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/532900" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>AURORA (Bergen, 15/06/1996), también conocida como Aurora Aksnes, es una cantante y compositora noruega. Lanzó su primer album &#x27;&#x27;All My Demons Greeting Me As a Friend&#x27;&#x27; el 10 de marzo de 2016.  . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/74 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_359803','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Rompecorazones - Canciones De Amor - Vol 7</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359801','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Rompecorazones - Canciones De Amor - Vol. 3</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359802','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Rompecorazones - Canciones De Amor - Vol. 4</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359748','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Awakening</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359804','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">UK Chart Hits Vol 26</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359749','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Under Stars</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359755','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">All My Demons Greeting Me As A Friend</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359805','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">ChartBoxx Winter Extra 2015</div><div class="disco-sub">CD, Comp, Club</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359806','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Common Culture Volume IV</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359756','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Conqueror</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359751','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Half The World Away</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359753','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Murder Song (5, 4, 3, 2, 1)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359752','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Runaway</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359754','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Running With The Wolves</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359750','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Running With The Wolves EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359807','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Vielles Charrues Compil 2015</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359757','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Walking In The Air</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359812','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Acoustic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359778','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Anjunadeep 08</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359808','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Chartboxx Sommer Extra 2016</div><div class="disco-sub">CD, Comp, Club</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359811','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Chillout Sessions XIX</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359779','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Everything At Once</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359758','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Home</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359759','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">I Went Too Far</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359809','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Sing Your Heart Out! 2016</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359810','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">The Dome Vol. 77</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359760','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Warrior</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359780','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">1989</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359813','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Triple J: Like A Version 13</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359783','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">About:Berlin Vol:19</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359814','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Deus Salve O Rei</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359762','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Infections Of A Different Kind (Step 1)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359761','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Queendom</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359781','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">The Purple Collection</div><div class="disco-sub">CD, Comp + CD, Mixed + Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359782','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">True North</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359767','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">A Different Kind Of Human (Step 2)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359765','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Animal</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359785','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Eve Of Dubstruction</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359786','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Frozen II (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359766','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Infections Of A Different Kind Of Human</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359815','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">La Reine Des Neiges 2 (Bande Originale Française Du Film)</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359784','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">No Geography</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359816','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">The #1 Acoustic Album</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359764','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">The River</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359763','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">The Seed</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359817','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">89.3 The Current | Live Current Volume 16</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359769','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Exist For Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359819','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Good Night Songs For Rebel Girls</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359789','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Juleroser</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359788','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">My Frail Body</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359768','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Stjernestøv</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359787','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">The Secret Garden (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359818','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Top Hits U.S.A. May 22, 2020</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359770','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Wolfwalkers (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359771','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Cure For Me</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359820','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Promo Only Mainstream Radio: June 2021</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359774','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">A Temporary High (Acoustic)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359794','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Avatars Of Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359790','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Chartboxx 3.2022</div><div class="disco-sub">CD, Comp, Club</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359792','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Frozen Planet II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359791','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Hive</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359773','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Storm</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359775','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Gods We Can Touch</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359772','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Woman I Am</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359821','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Tiktok Classics: Memes &amp; Viral Hits</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359793','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">馬拉美的星期二</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359796','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Existential Dance Music</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359797','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">The Endless Coloured Ways (The Songs Of Nick Drake)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359795','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Três Anos de Escorpião em Touro</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359776','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">A Different Kind Of Human</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359798','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Post Human: Nex Gen</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359777','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">What Happened To The Heart?</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359800','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">One Piece (Soundtrack From The Netflix Series)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_359799','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Ring The Alarm</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-06</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/american-football-2019-album-review-2461076" target="_blank" rel="noopener">American Football – &#x27;American Football&#x27; (2019) album review</a></div><div class=feed-snippet>NME Review:  Third time’s a charm for American Football, as this new sequel to their seminal 1999 debut sees them expand into more exploratory, even jazzy territory. They’re a band revitalised.  Coming off the back of reunion so hyped and so unexpected, American Football’s 2016 c</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/14732/reviews/4138109" target="_blank" rel="noopener">Album Review: F*ck Buttons - Tarot Sport / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>In an age where poetry occupies a similar status to the BCG jab (something unpleasant, to be got out of the way with at school), it’s remarkable how many people can still dredge up the climax to TS Eliot’s “The Hollow Men”.  Or maybe it’s not   that   impressive.   “This is the w</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/king-krule/space-heavy" target="_blank" rel="noopener">King Krule: Space Heavy - Music Review - No Ripcord</a></div><div class=feed-snippet>King Krule   Space Heavy     (Matador)     While one can expect Archy Marshall to follow a subdued tone with each release, his propensity for taking left turns remains unchanged. At first, entering   Space Heavy   requires the right headspace to appreciate its deceptively dreary </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/47970-aurora-all-my-demons-greeting-me-as-a-friend.php" target="_blank" rel="noopener">AOTY Summary - AURORA - All My Demons Greeting Me as a Friend (User: 77/Critic: 74)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 77/100 (based on 2016 ratings) Critic Score: 74/100 (based on 12 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/all-my-demons-greeting-me-as-a-friend/aurora" target="_blank" rel="noopener">Metacritic Summary - AURORA - All My Demons Greeting Me as a Friend (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 10 critic reviews Distribution: +8 ±10 -10</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/aurora-all-my-demons-greeting-me-as-a-friend-album-review-a-wise-young-soul-a3200966.html" target="_blank" rel="noopener">Aurora - All My Demons Greeting Me As A Friend, album review: ‘a wise young soul’ | London Evening Standard | The Standard</a></div><div class=feed-snippet>I’m afraid it was Aurora Aksnes who sang that aspartame cover of Oasis’s Half the World Away on the John Lewis Christmas advert with the moon.  Aurora - All My Demons Greeting Me As A Friend  It was clearly valuable exposure – a major label deal soon followed – but an association</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/aurora-all-my-demons-greeting-me-as-a-friend-album-review" target="_blank" rel="noopener">Aurora - All My Demons Greeting Me As A Friend review • DIY Magazine</a></div><div class=feed-snippet>Aurora - nineteen year-old Norwegian pop star Aurora Asknes - was given an almighty nudge towards stardom when she was handed the now-prestigous accolade of performing the track that appeared on 2015’s John Lewis Christmas advert, a cover of ‘Half The World Away’ by Oasis. While </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2016/mar/10/aurora-all-my-demons-greeting-me-as-a-friend-review-angsty-melodrama" target="_blank" rel="noopener">Aurora: All My Demons Greeting Me As a Friend review – angsty melodrama | Pop and rock | The Guardian</a></div><div class=feed-snippet>L  ike   Ellie Goulding  , Norwegian singer-songwriter   Aurora Aksnes   is a John Lewis artist, having lent her ethereal voice to the department store’s Christmas TV ad   last year  . Also like Goulding, Aurora makes coldly bombastic pop, but she is more given to angsty melodram</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>irishtimes.com</span></div><div class="feed-title"><a href="https://www.irishtimes.com/culture/music/aurora-all-my-demons-greeting-me-as-a-friend-melancholic-dark-and-alien-synth-pop-1.2585614" target="_blank" rel="noopener">Aurora – All My Demons Greeting Me as a Friend: melancholic, dark and alien synth-pop – The Irish Times</a></div><div class=feed-snippet>All My Demons Greeting Me as a Friend              Artist:     Aurora  Genre:     Pop  Label:     Glassnote  Many will remember Aurora Aksnes from her version of an Oasis song for a Christmas TV ad, but the 19-year-old Norwegian singer’s debut album indicates she has a lot m</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>themusic.com.au</span></div><div class="feed-title"><a href="https://themusic.com.au/reviews/aurora-all-my-demons-greeting-me-as-a-friend-tara-johnston/toCpqKuqraw/04-03-16" target="_blank" rel="noopener">Album Review: Aurora - All My Demons Greeting Me As A Friend</a></div><div class=feed-snippet>More Aurora     All My Demons Greeting Me As A Friend   is an ambitious and emotional debut concocted by an old soul, specifically that of 19-year-old Norwegian songstress Aurora.     With an overarching airy electro-pop sound, and flourishes of Florence, Goldfrapp and even a bit</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/aurora-all-my-demons-greeting-me-as-a-friend" target="_blank" rel="noopener">Aurora gets ready to fly | The Line of Best Fit</a></div><div class=feed-snippet>Nineteen year old Norwegian and native of Bergen Aurora Aksnes, AURORA to the pop music world, lives in this world. In portraits and videos she surrounds herself with butterflies; symbols of freedom, carriers of dreams, the personification of a soul – living or dead. In her lyric</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pastemagazine.com</span></div><div class="feed-title"><a href="https://www.pastemagazine.com/music/aurora/aurora-all-my-demons-greeting-me-as-friends-review" target="_blank" rel="noopener">AURORA: All My Demons Greeting Me As A Friend - Paste Magazine</a></div><div class=feed-snippet>Introducing Endless Mode: A New Games &amp; Anime Site from Paste  Nineteen-year-old Aurora Aksnes, or AURORA, just released the highly anticipated follow up to her 2015 EP,   Running With The Wolves  . The Norwegian artist garnered critical acclaim following her EP release, gaining </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/album-reviews-march-2014-9159447.html" target="_blank" rel="noopener">Album reviews: March 2014 | London Evening Standard | The Standard</a></div><div class=feed-snippet>Released on Mon Mar 31  POP  Education, Education, Education &amp; War  It’s fortunate that Kaiser Chiefs were never cool enough for Ricky Wilson’s TV career on The Voice to seriously damage their reputation. Having also survived the departure of their song-writing drummer and a half</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/deafheaven-ordinary-corrupt-human-love/" target="_blank" rel="noopener">Deafheaven - Ordinary Corrupt Human Love | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>Deafheaven   have been provoking debate ever since they broke through with 2013’s genre-bending ‘Sunbather’.     The San Francisco band’s sound, which melds swirling, visceral black metal with luscious post-rock and shoegaze, has polarised, entranced and infuriated listeners in e</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/william_basinski-a_shadow_in_time" target="_blank" rel="noopener">William Basinski │ Exclaim!</a></div><div class=feed-snippet>There is so much in the stillness of William Basinski&#x27;s music, layer upon layer of musical information that finds a richness of harmony and melody in the very immobility it often describes. The first of the two side-long tracks is an aurora of drone that lives primarily in highs </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/sunn-o-life-metal-review-2635722537.html" target="_blank" rel="noopener">Sunn O)))&#x27;s &#x27;Life Metal&#x27; Loses Some of Their Patented Experimentalism » PopMatters</a></div><div class=feed-snippet>The memory of Earth circa 1993-1996 spawned Sunn O))) whose tribute so transcended that point of origin that it would birth the entire genre of drone metal. With a burgeoning parade of adherents filling the defined template the bar kept rising, yet somehow Sunn O))) returned agai</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>recordcollectormag.com</span></div><div class="feed-title"><a href="https://recordcollectormag.com/reviews/album/life-metal" target="_blank" rel="noopener">Life Metal - Record Collector Magazine</a></div><div class=feed-snippet>“Play your gloom axe Stephen O’Malley/Sub bass clinging to the sides of the valley/Sub bass ringing in each last ditch and combe/Greg Anderson purvey a sonic doom.” So recited Julian Cope as part of the playful druidic poetry of My Wall, from 2003’s   White1  . And though doomsmi</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/sunn-o-life-metal/" target="_blank" rel="noopener">Sunn O))) - Life Metal - Album review - Loud And Quiet</a></div><div class=feed-snippet>The globe’s #1 doom/drone metal act   Sunn O)))   have spent over 20 years dwelling in a dark realm of their own design, each release a document of core members’ Stephen O’Malley and Greg Anderson’s single-minded expedition in search of the perfect low (and heavy). Vastly outnumb</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/sunn-o-life-metal/" target="_blank" rel="noopener">Sunn O))): Life Metal Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Sunn O))) albums have tended to be summits where the luminaries of noise and volume gather for electric communion. Almost as soon as the duo of Greg Anderson and Stephen O’Malley moved beyond the simple amplifier worship of their early days, they began recruiti</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2019/04/28/sunn-o-life-metal-review/" target="_blank" rel="noopener">Sunn O))): Life Metal - Spectrum Culture</a></div><div class=feed-snippet>The perpetual mystery of Sunn O))) is how a band so steadfastly, even parodically, devoted to stripping rock music down to its most basic sine wave element can constantly release work so distinctive from its other output. From the distended black metal deconstruction of   Black O</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/album-of-the-week/sunn-o-life-metal-review/" target="_blank" rel="noopener">Masters Of The Ecstatic – Life Metal By Sunn O))) | The Quietus</a></div><div class=feed-snippet>On their eighth studio album, Life Metal, Seattle&#x27;s Sunn O))) prove once again that the greatest art is often simultaneously deadly serious and utterly ridiculous, finds Luke Turner        I often think we’ve got Sunn O))) wrong. For all the talk of records about hidden civilisat</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/sunn_o_-life_metal" target="_blank" rel="noopener">Sunn O))) │ Exclaim!</a></div><div class=feed-snippet>If one ever needed proof of the old adage &quot;less is more,&quot; they need look no further than   Sunn O)))  . Over the course of 20 years, the founding duo of Greg Anderson and   Stephen O&#x27;Malley   have redefined musicality, crafting songs of immense feeling and magnitude out of compar</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>mixmag.net</span></div><div class="feed-title"><a href="https://mixmag.net/feature/october-18-albums-you-need-to-hear-this-month" target="_blank" rel="noopener">October: 18 albums you need to hear this month - Reviews - Mixmag.net</a></div><div class=feed-snippet>Reviews        Plenty to last you the rest of the month        Mixmag Crew     4 October 2017                    Album of the month                                                                           Kölsch &#x27;1989&#x27; (Kompakt)                                            1989 w</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>theskinny.co.uk</span></div><div class="feed-title"><a href="https://www.theskinny.co.uk/music/reviews/albums/the-haxan-cloak-excavation" target="_blank" rel="noopener">The Haxan Cloak – Excavation | Album Review | The Skinny</a></div><div class=feed-snippet>Album title:              Excavation               Artist:              The Haxan Cloak               Label:              Tri Angle               Release date:              15 Apr                  The Haxan Cloak&#x27;s self-titled 2011 album on Aurora Borealis brought Bobby Krlic, ak</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2013/04/the-haxan-cloak-excavation-tri-angle-bobby-krlic/" target="_blank" rel="noopener">The Haxan Cloak, &#x27;Excavation&#x27; (Tri Angle) - SPIN</a></div><div class=feed-snippet>9     SPIN Rating:   9 of 10  Release Date:   April 16, 2013  Label:   Tri Angle        Even if you’ve never heard a lick of the Haxan Cloak’s music, you can guess that he makes some pretty sinister stuff. It’s right there in the name, after all: The first part comes from   Häxan</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/17903/reviews/4146972" target="_blank" rel="noopener">Album Review: Tim Hecker - Virgins / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>When avant-garde electronic music crosses over from gallery spaces, Arts Council-subsidised performance venues, specialist magazines and blogs to the larger collective consciousness, you sometimes have to wonder which comes first: the chin-stroking conceptual framework that vastl</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>irishtimes.com</span></div><div class="feed-title"><a href="https://www.irishtimes.com/culture/music/the-chemical-brothers-no-geography-review-back-to-planet-dust-1.3854562" target="_blank" rel="noopener">The Chemical Brothers: No Geography review – Back to Planet Dust – The Irish Times</a></div><div class=feed-snippet>No Geography              Artist:     The Chemical Brothers  Genre:     Dance  Label:     Virgin EMI  They have never been short of guest collaborators throughout their lengthy career – most recently on 2015&#x27;s Born in the Echoes, which saw everyone from Beck to St Vincent pr</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2019/apr/14/chemical-brothers-no-geography-review" target="_blank" rel="noopener">The Chemical Brothers: No Geography review – rewinding the 90s | Chemical Brothers | The Guardian</a></div><div class=feed-snippet>T  he conceit of this ninth   Chemical Brothers   album is a tantalising one: dusting down the kit used on their first two acclaimed albums,   Exit Planet Dust   (1995) and   Dig Your Own Hole   (1997).   Tom Rowlands and Ed Simons   have not just endured but prospered since thei</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>ra.co</span></div><div class="feed-title"><a href="https://ra.co/reviews/23702" target="_blank" rel="noopener">The Chemical Brothers - No Geography · Album Review ⟋ RA</a></div><div class=feed-snippet>Events  London  Festivals  Music  RA Podcast  Reviews  Mix of the day  Playlists  Magazine  Features  Films  RA Exchange  News  A solid addition to The Chemical Brothers&#x27; catalogue.  You have to feel a bit for the position that The Chemical Brothers—or, really, any era-defining a</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/the_chemical_brothers-no_geography" target="_blank" rel="noopener">The Chemical Brothers │ Exclaim!</a></div><div class=feed-snippet>Since their seminal late &#x27;90s dominance, the   Chemical Brothers   have released respectable albums at a reasonable pace, arguably maintaining a higher profile than many of their big-beat peers. This was achieved primarily via their savvy recruitment of various star guest vocalis</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Norway</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1996</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Caroline Polachek,Marina,Sigrid,Allie X,Melanie Martinez</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">trance,Melodic Death Metal,seen live,dance,pop</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Aurora Aksnes</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 74 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">1</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://www.facebook.com/iamAURORA" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="http://www.twitter.com/AURORAmusic" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="http://www.instagram.com/AURORAmusic" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="http://www.youtube.com/user/iamAURORAVEVO" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="http://soundcloud.com/auroraaksnes" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/532900" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://en.wikipedia.org/wiki/Aurora_%28singer%29" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Caroline Polachek</div><div class="similar-item">Marina</div><div class="similar-item">Sigrid</div><div class="similar-item">Allie X</div><div class="similar-item">Melanie Martinez</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">AURORA</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"89946": {"lyrics": "can you hear a man\r\nhammering his face against the door?\r\nhe is to numb\r\nto use his hands\r\ncan you see a man\n\ntrying to talk with his wife?\n\nbut she'll never let him in\n\n\"because she is f...... someone else\"\n\n\n\ni'm coming home\n\n\n\n...the man invites her...\n\nwelcome to a new machine\n\nwelcome to a new beginning\n\n\n\n...the wife invites him...\n\nwelcome to the final chapter of life\n\nwelcome to the final step of me\n\nwelcome to a life in hell\n\n\n\nstill home!!!\n\n\n\nwhy can they never forgive?\n\nwhy do i feel like a pig?\n\nwhy is the world so cold?\n\nwhy can't we greet a new morning?\n\n\n\ndid you see the man\n\nfalling down to the ground?\n\nhe was begging on his bleeding knees\n\n\n\ndid you cry the day\n\nyou couldn't feel me?\n\nor are you still a (cynic) bitch\n\nwho will never forgive?\n\n\n\n... did you ever feel the same sin like i did?...", "source": "lyrics.ovh", "title": "Home", "album": "All My Demons Greeting Me as a Friend"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

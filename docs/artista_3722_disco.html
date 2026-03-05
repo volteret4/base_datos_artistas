@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disco — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Disco</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><img src="/home/huan/gits/pollo/music-fuzzy/.content/artistas_img/Disco/image_1_unknown.jpg" alt="Disco" loading="lazy"></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Disco</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>antiguo_local</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span></div>
+    <div class="tags-row"><span class="tag">finnish</span><span class="tag">pop</span><span class="tag">electropop</span><span class="tag">Suomi</span><span class="tag">finland</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/20JZFwl6HVl6yg8a4H3ZqK" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.last.fm/music/Disco" target="_blank" rel="noopener">Last.fm</a><a class="ext-link" href="https://disco-inferno.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://musicbrainz.org/artist/c131bca1-79d1-4c2f-8985-c9bc700d5c77" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/11038" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>There are more artists using the name Disco:</p><p>1) Disco is a Finnish synth-pop band</p><p>2) An english-speaking rapper from Berlin , Germany, but grown up in Texas. www.myspace.com/discoberlin</p><p>3) Disco (or Disco. or DisCo or DisCompany or later and more famously known as Disco Ensemble) is also a hardcore / post-hardcore / emo band from Pori, Finland.</p><p>4) Disco is a D-beat band from Southern California.</p><p>5) Disco is a Welsh punk band.</p><p>6) Disco was a Swedish breakcore/experimental digital hardcore-project in the 90&#x27;s. Started of as Marmelad, changed name to e.g. smith and is today named melodija. www.wang-electronics.com</p><p>7) Hadrcore-punk band from Krasnoyarsk, Russia  https://discohc.bandcamp.com/releases</p><p>8) Disco was a German independent rock band (90s)from Hamburg . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/231 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_564308','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Music Unites Presents The Ultimate Beach Party Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564157','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Right Here Right Now</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564312','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Allenby 58 Volume-1</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564317','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">An Introspective Of House (1st Dimension)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564166','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Club Mix 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564313','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Cool Cuts</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564310','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Dance Opera - Live Party Mix 3</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564316','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Dance Opera Trip 7</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564165','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Dance Tip 2000</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564162','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Essential Mix 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564158','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Footprint</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564309','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">La Demence - Second Coming</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564311','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Nacht Van De Dancings</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564161','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Offshore</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564314','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Panic Records Hiver 96/97 - Encore Plus De Dance Music</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564160','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Promo Only Import Club: December 1996</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564167','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Renaissance: The Mix Collection Part 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564163','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Ride A Rocket</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564315','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Shaker (Music For The Club Generation)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564164','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The House Collection - Club Classics Volume 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564301','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The Sound Of Amato Volume One</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564302','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The X-Ray Dance Party 2000</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564169','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">100% Dream - Music For Your Mind Volume 1</div><div class="disco-sub">CD, Comp, P/Mixed + CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564220','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">A Decade Of Ibiza 1987-1997</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564213','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Abduction V:02</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564183','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Becherovka 15 Dance Hits Vol. 4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564175','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Circuit Suite - Volume 4</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564373','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club Attack Vol. 1</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564174','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club Beats (Volume 8)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564224','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club Cuts 97 Volume 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564377','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club House Mellow Mix Volume 5</div><div class="disco-sub">CD, Comp, Ltd, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564350','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club MTV</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564170','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club Scene Vol. 2</div><div class="disco-sub">CD, Comp + CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564185','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club Tools - The Tools For The Night</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564319','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club Tools Volume One</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564218','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Club World Tour Volume 1 - Ibiza Traxx</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564341','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Clubland</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564207','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Clubmix 97 Volume 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564327','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Clubtraxx 10</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564195','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Cream Anthems 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564217','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">D.D.D. Compilation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564380','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">DJ Dance Summer Edition &#x27;97 Vol. 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564173','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">DJ Excursions</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564375','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">DJ Hits 1100</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564201','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Dance Mania 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564208','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Dance Max 21</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564222','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Dance Nation 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564318','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Dance Smash</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564221','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Dance Train &#x27;97 Vol. 2 (Club Edition)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564177','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Dance: House And Club Anthems Volume 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564187','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Dance: House And Club Anthems Volume 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564349','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Donde Esta Curro Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564338','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Dream Dance Vol.5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564329','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Edelstück &gt; 1 - 1997</div><div class="disco-sub">CD, Comp + CD-ROM + Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564194','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Electricidade &#x27;97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564336','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">EuroXclusive - Show # 97/14</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564196','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Far From The Maddening Crowds</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564369','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Fiesta En Mallorca Vol. 1 - The Spanish Megamix Collection</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564180','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Fresh 97/1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564320','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">From The Soundlabs Of... Van Diepen&#x27;s Dance Department</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564225','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Future Trance Vol.2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564331','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Giga &#x27;97</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564197','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Gute Zeiten Schlechte Zeiten Vol. 10 - Party Alarm</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564229','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Hackers²</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564214','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Hasta Luego Lucas...Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564178','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Hi - Life DJ Sampler</div><div class="disco-sub">CD, Comp, Mixed, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564192','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">HitDisc 188D</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564219','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">House &amp; Dance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564374','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">House Mission 2</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564212','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">House Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564188','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">House Nature - The Definition Of House Music</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564176','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">House Party &#x27;97 Vol. 1</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564211','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">House Power</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564172','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Houseverbot Vol. 3</div><div class="disco-sub">CD, Comp + CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564340','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">In Da House 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564202','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">In The Mix 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564347','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">In The Mix 97 ②</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564226','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Just Be Tonight</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564190','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Kiss FM 90 - Taste The Flavours Of 100% Dance</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564199','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Kiss Mix 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564352','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Kix Mix Volume 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564230','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Klubbhoppin&#x27;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564223','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Lo Que + Rompe</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564381','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">MTV Dance Hits Vol. 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564330','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Magika Compilation</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564184','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Masterbeat Session 7 Summer 1997</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564371','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Mastermind 6 - The Power Sound!</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564228','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Maxi Dance Sensation 24</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564210','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Maxi Dance Sensation 26</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564345','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Maximum Dance 7/97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564348','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Maximum Energy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564342','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Mega Hits 97 Die Zweite</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564337','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Meltdown</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564370','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Mix Network Inc. Issue 15</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564193','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">More Than Miles 4 - Dreamhouse 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564304','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">N-Joy The Hits &#x27;97</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564168','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">No-One MDP - The Third Compilation</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564198','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Offshore &#x27;97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564321','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Orlando Trip 1</div><div class="disco-sub">CD, Comp + CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564303','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Out Soon - Club Session</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564324','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Party Zone 9</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564182','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Passion Traxx Vol 1</div><div class="disco-sub">CD, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564209','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Platinum On Black (The Final Chapter)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564189','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Positive Energy</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564367','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Power Play...Solid Muscle Mix # 1</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564335','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Pro DJ International - &quot;Golden&quot;</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564205','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Progressive Attack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564344','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Progressive Attack 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564181','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Promo Only Club Series: October 97</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564325','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Promo Only Import Club: February 1997</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564326','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Promo Only Import Club: May 1997</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564334','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Pumping The Dance Hits Volume 2</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564200','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">RaveBase Phase 8</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564215','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Real Club - 100% Chemical</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564191','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Reif Í Fíling</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564179','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Retrospective</div><div class="disco-sub">CD, Comp, Mixed, Promo, Dis</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564323','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Rio Club Trax Part 4 - Dance Selection 97</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564343','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Shock Room</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564171','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Smart Dance Too</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564368','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Spin-In Volume Two</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564339','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Summer Dance Attack 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564206','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Sunstroke</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564376','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Super DJ Hits Volume 1</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564351','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Taneční Liga 8</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564216','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Tekno Party (Verze: 3.0)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564372','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">The Bab-Gaga Special Dream Nation 3</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564305','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">The Best Club Anthems...Ever!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564328','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">The Original Hitz Volume 5</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564227','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">To Be Loved</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564366','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Trance Dance Vol. 5</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564204','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Trance Extreme 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564332','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Ultra Mix 4</div><div class="disco-sub">CD, Comp + CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564379','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Viva Dance Volume 8</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564186','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Volume 11</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564378','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Voo-Doo Trance Vol. 1</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564346','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">X-Tended Dance Traxx</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564203','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Čágo Belo Tekno! #3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564322','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Čágo Belo Tekno! #4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564333','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">היסטריה (אוסף להיטים עכשווי)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564355','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">!Go Dance</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564239','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Ahora &#x27;98</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564361','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Algarve &#x27;98 - The Club Sound Sellection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564354','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Boxed - Dance Hits - Volume Two</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564360','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Dance Power 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564357','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">E S C A P E</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564235','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Ear This</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564238','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Gatecrasher: Black</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564231','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Genre - The Ultimate Pride Mix Volume 1</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564353','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Millenium</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564159','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Nagasaki Badger</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564232','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Nu Dance Traxx Volume 23</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564382','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Sense Of Rhythm Vol. I</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564233','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Speed Garage Techno</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564237','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Strong In Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564356','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Sunrise on X &#x27;98 - A Circuit Mix By DJ Don Bishop</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564307','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Techno Culture Le Son De La Génération Techno</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564236','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Annual IV</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564240','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Master Ibiza Selection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564358','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Ultimate 90s Collection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564234','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">This Is Ultra Violet Recordings</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564306','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Ultra Techno - Volume 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564359','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Танцевальный Рай Club Version 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564246','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Acid Factor - The Modavation</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564256','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Adrenalin</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564245','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Autumn</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564241','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Chilled</div><div class="disco-sub">CD, EP, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564244','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Chillout &#x27;99 (The Best Of Chillout Trance And Dream House)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564250','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Club Ibiza</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564362','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">DJ.Net - L&#x27;univers Techno</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564249','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Gatecrasher Wet</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564243','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">House Trancemissions V.1 - A Continuous Mix By Phil B.</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564251','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Ibiza Anthems 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564247','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Ibiza Balearic Feeling = イビサ 〜 バレアリック・フィーリング</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564252','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">National Anthems 99</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564253','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Saltwater</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564248','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Best Trance Anthems ...Ever! - The John &#x27;00&#x27; Fleming Wise Buddah Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564257','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Chillout Album</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564255','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Ibiza Annual - Summer Ninety Nine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564242','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Ibiza Selection CD 3</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564254','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Trance Nation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564261','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Behind The Sun</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564383','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Best Hits &amp; Remixes</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564384','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Best Of</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564263','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Club Sounds Vol.13</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564262','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Don&#x27;t Give Up</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564258','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Energy 99 - Millennium - The Official Compilation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564264','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Gatecrasher: National Anthems</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564260','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Loved Up</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564259','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Promo Only Progressive Club: March 2000</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564265','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">So Fresh: The Hits Of Spring 2000</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564266','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Club Epic Presents Trance</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564385','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Saltwater (The Best)</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564386','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">1000% House Vol.2</div><div class="disco-sub">CD, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564267','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Back To The Old Skool Ibiza Anthems</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564269','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Ibiza - The History Of House</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564268','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Synthetic2</div><div class="disco-sub">CD, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564270','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Definitive 12&quot; Sampler</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564271','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Club-Styles.com</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564274','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Classic Euphoria Level 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564273','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">This Is Trance! 4</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564272','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Trance Nation</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564387','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">MP3 Collection - 1000% Dream Dance, House, Klubbheads Hit&#x27;s</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564275','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Anthems</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564276','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Poppiholla</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564281','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">A Decade Of Trance Anthems Euphoria</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564277','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Essential Club Hits 52</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564278','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Giants</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564279','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Middledistancerunner</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564280','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Where Do I Start</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564282','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">CD Pool Tech-Mixes 261</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564284','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">One Thousand Suns</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564283','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">T.M.S. Bonus Tracks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564286','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Cream Anthems 20th Anniversary</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564285','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">One More Time</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564288','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Still With Me</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564287','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Whole Is Greater Than The Sum Of Its Parts</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564289','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Oxygen (Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564290','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">A State Of Trance Classics 11</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564291','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Twenty</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564292','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Generations - Three Decades Of Dance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564293','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Far From The Maddening Crowds (Evolution Mixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564294','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Watching Over Me (Disco Citizens Mix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564296','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">The Sleepless Year / Freefall (Beatless Mixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564295','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Trampolines</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564298','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">B-Klub</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564363','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">B-Klub 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564300','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Café Del Mare (Sunset Collection)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564299','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">In The Mix 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564364','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Mad Zone</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564297','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Marlboro DJ Tracks</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_564365','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Retro Volume#04</div><div class="disco-sub">CD, Album, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">antiguo_local</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 231 total</span></div></div>
+    
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Petri Munck</div><div class="similar-item">Neon 2</div><div class="similar-item">Virve Rosti</div><div class="similar-item">Esa Kaartamo</div><div class="similar-item">Vilma Alina</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Disco</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

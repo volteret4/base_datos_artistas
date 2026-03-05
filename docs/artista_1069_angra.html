@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angra — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Angra</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">A</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Angra</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Brazil</strong></span><span class="meta-chip">est. <strong>1991</strong></span><span class="meta-chip"><strong>3</strong> álbumes en colección</span><span class="meta-chip"><strong>47</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">Power metal</span><span class="tag">Progressive metal</span><span class="tag">metal</span><span class="tag">melodic metal</span><span class="tag">heavy metal</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/7IAXZaLTb6nkJr8RmVPn5y" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/user/AngraChannel" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://angra.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Angra" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/b0fe8ef0-d59b-4d41-afee-2d21b59112ab" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/267536" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>La formación primigenia de Angra se remonta a 1992 y está compuesta por Luis Berrios a las voces y teclado, Kiko Loureiro en la guitarra, Rafael Bittencourt en la guitarra, Luis Mariutti al bajo y Marco Antunes a la batería. Con la entrada de Andre Matos, proveniente de Viper, la banda encontró finalmente su dirección. Influenciada por el melodic/heavy metal clásico de grupos como Helloween o Iron Maiden el estilo de Angra continúa en la línea de las guitarras rápidas con altísimos componentes de carácter melódico y voces agudas al estilo de Michael Kiske o Bruce Dickinson.</p><p>El año 1992 publican su primera maqueta, Reaching Horizons donde, amén de las influencias ya mencionadas, se incluyen melodías étnicas y algo de Metal Progresivo.</p><p>No es, sin embargo, hasta el año 1993, con la publicación de su primer álbum Angels Cry que se volverán mundialmente conocidos. Éste es un disco en el que ya se pone de manifiesto el estilo propio de la formación, que cuenta con la batería de Alex Holzwarth (Sieges Even),(Rhapsody of Fire) y Thomas Nack (ex-Gamma Ray) como sesionistas, siendo Ricardo Confessori el baterista official; y su madurez musical como grupo power con algunas reminiscencias de speed metal. En 1996 Angra, con su cautivador Holy Land, quizá su mejor y más completo trabajo que, con canciones como Carolina IV, llega al máximo esplendor en materia de power metal sinfónico de los años 90.</p><p>Al año siguiente graban el directo Holy Live un EP grabado en Francia que incluye algunos de sus éxitos. En 1998, publican su tercer disco, quizá el más heavy de todos, Fireworks, disco que produciría algunas quiebras en el grupo por romper su carácter melódico. El grupo se fragmentó. Sólo quedaron Loureiro y Bittencourt, quienes reclutaron a Edu Falaschi, actual vocalista del grupo y antiguo cantante del grupo Symbols, al bajista Felipe Andreoli y al batería Aquiles Priester.</p><p>La nueva formación demostró su calidad en su siguiente disco, Rebirth (2001), un auténtico renacimiento de la banda y donde el power metal más clásico vuelve a dominar el centro de las composiciones.</p><p>En 2004, su siguiente disco se presenta como un trabajo de metal progresivo resultado de tres años de trabajo continuo en donde Kiko Loureiro nos brinda los solos más rápidos que se habían escuchado en la historia de la banda. Temple Of Shadows supone un cambio, una fusión entre el power metal y el heavy progresivo. Este disco es una estupenda mezcla de distintos estilos musicales, (típicos de Brasil o no) donde consiguen sacarle el máximo partido a cada instrumento. Así mismo, cuenta con varias colaboraciones de otros artistas famosos y consolidados del panorama musical del metal. Como curiosidad, decir que el disco entero describe el recorrido de un personaje desde su nacimiento hasta su resurrección.</p><p>En Julio de 2006 empieza la grabación de su último disco titulado Aurora Consurgens (basado en un libro del siglo XIV) manteniendo los mismos componentes del grupo. En Octubre, el disco salió al mercado. Como innovación, el primer single pudo ser descargado desde la página oficial (incluidas las portadas). A diferencia de Temple of Shadows, no es un disco conceptual, aunque si temático y habla de algunos de los distintos estados mentales que un humano puede llegar a tener. Este CD se caracteriza por un sonido mucho más potente, directo, más heavy metal y no tan power metal como en discos anteriores. Sin embargo sigue sin perder la escencia que caracteriza a Angra, que son los toques progresivos (muy bien utilizados) y los arreglos brasileños (The Course of Nature, So Near so Far).</p><p>Podriamos decir que es una banda que colabora con el desarrollo musical del progresivo (en general) y de &quot;fusiones&quot;, dada la variedad de estilos con los que se vinculan en canciones, a lo largo de su historia, o incluso dentro de un mismo disco. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/168 en Discogs · 3 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_358250','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Reaching Horizons</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358251','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Angels Cry</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358252','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Evil Warning</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358291','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Hard Rock, C&#x27;est Noël Avant L&#x27;heure...</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358288','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Metal 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358292','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Metal 1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358290','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Pure Metal Sampler Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358289','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Pure Metal Sampler Vol. 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358402','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Eyes Of Christ</div><div class="disco-sub">CD, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358401','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Live From Holy Land</div><div class="disco-sub">CD, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358294','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Promo CD</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358296','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Silent Crying - Rock Ballads Against Nuclear Terror</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358295','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">The Loco-llector</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358293','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Time For A Cut: 12 Natural Born Thrillers</div><div class="disco-sub">CD, Comp, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358253','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">En Tournée</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358303','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">A Tribute To Judas Priest: Legends Of Metal Vol. II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358255','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Freedom Call</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358257','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Holy Land</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358299','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Horror Infernal April / Mai 1996 - Sound Check Highlights</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358301','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">La Saga Du Metal 11 - Ballades</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358302','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">La Saga Du Metal 7 - Mélodique - Progressif</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358254','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Live Acoustic At Fnac</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358256','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Make Believe</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358304','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Metal 1 Ballad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358297','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Metal Explosion Volume 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358404','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">New Metal Ballads Volume 3</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358298','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Silent Crying - Volume 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358403','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The Gates Of Holy Land</div><div class="disco-sub">CD, Unofficial, Pro</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358300','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The Resurrection Of True Metal...Vol. 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358405','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">All Acoustic</div><div class="disco-sub">CD, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358406','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Angels Cry / Freedom Call</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358305','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Hard Rock N°5</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358258','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Holy Live</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358308','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">MTV Video Music Brasil 97 Volume 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358311','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Metal 1 Vol.3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358309','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Metal Ballad Vol.2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358310','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Metal Maniacs</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358307','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Oitente Noise</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358306','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Radio Force 1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358407','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Unplugged Live 1997</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358259','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Acoustic... And More</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358322','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Bride Of Chucky = 鬼娃新娘 試聽片</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358314','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Dynamit Vol.  13</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358262','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Fireworks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358324','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Guitar &amp; Bass N°50 CD Sampler</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358312','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Hard N&#x27; Heavy Vol. 6</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358315','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Hard N&#x27; Heavy Vol. 9</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358318','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Hard Rock N°19</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358260','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Heavy Metal Rendez Vous</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358319','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Let There Be Rock</div><div class="disco-sub">CD, Album, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358261','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Lisbon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358313','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Off Road Tracks Vol. 12</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358323','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Planet Metal</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358320','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Planete Hard</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358321','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Pure Metal Sampler (Club Members&#x27; Edition 1998 Vol. 2)</div><div class="disco-sub">CD, Mini, Club, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358325','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Radio Force 17</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358316','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Radio Force 7</div><div class="disco-sub">CD, Enh, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358317','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Radio Force 8</div><div class="disco-sub">CD, Enh, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358326','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Worx</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358334','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">89 A Revista Rock Oito</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358336','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Identity Five: I Defy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358332','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Knuckletracks XIII</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358333','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Metal 1 Vol. 5</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358335','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Pure Metal Sampler Vol. 9</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358329','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Radio Force 12</div><div class="disco-sub">CD, Enh, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358328','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Radio Force 17</div><div class="disco-sub">CD, Smplr, Enh</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358264','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Rainy Nights</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358327','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Suburban Open Air &#x27;99</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358331','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Best Heavy Metal Compilation</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358263','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Tournée Française</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358330','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">True Metal #1</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358337','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">A Tribute To Judas Priest - Legends Of Metal</div><div class="disco-sub">CD, Comp + CD, Comp + Box</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358339','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">A Tribute To Judas Priest: Delivering The Goods Vol. II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358338','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Israeli  True Metal Force Vol.10</div><div class="disco-sub">CD, Comp, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358408','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">The Dark Saga / Lisbon</div><div class="disco-sub">CD, Album, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358265','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Acid Rain</div><div class="disco-sub">CD, Single, Promo, Dem</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358266','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Angels Cry / Holy Land</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358349','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Ave Cesar (La Subasta)</div><div class="disco-sub">CD, Comp, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358344','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Compilation Promo N° 11</div><div class="disco-sub">CD, Comp, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358341','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Dynamit Vol. 29</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358352','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Dynamit Vol. 29</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358342','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Hard N&#x27; Heavy Vol. 40</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358345','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Hard Rock #55</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358409','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Metal Ballads (Charter 4)</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358351','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Metal ReMaster</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358353','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Metal Warriors Wacken 1999 (10 Years Anniversary Special)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358340','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Off Road Tracks Vol. 50 Spezial</div><div class="disco-sub">CD, Comp, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358348','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Psychosonic! Volume 29</div><div class="disco-sub">CD, Comp, Enh, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358267','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Rebirth</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358347','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">RockHard N°3</div><div class="disco-sub">CD, Comp, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358343','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">RockHard N°4</div><div class="disco-sub">CD, Comp, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358350','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Soundcheck # 48</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358346','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Very Metal II</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358268','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Hunters And Prey</div><div class="disco-sub">CD, EP, Enh, RE</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358269','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Hunters And Prey</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358360','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Magnum Sampler 08</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358358','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Metal Attitude Melodic Heavy Metal</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358357','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">NIG Strings Evolution</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358355','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Planet Metal Volume 11</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358359','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Promo Radio (Promo Verão) 2003</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358270','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Rebirth World Tour • Live In São Paulo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358356','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Rock Hard Presenta Explosión Heavy Metal</div><div class="disco-sub">CD, Comp, Promo, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358354','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">RockHard N°9</div><div class="disco-sub">CD, Comp, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358361','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">The Music Remains The Same (A Metal Tribute To Led Zeppelin)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358410','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Unplugged And More</div><div class="disco-sub">CD, Ltd, Unofficial, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358365','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Captain Wada&#x27;s Rock Drive - Dramatic Metal Super Edition</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358364','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Compilation Promo N° 18</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358362','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Hard Rock #70</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358366','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Loud Sounds #9</div><div class="disco-sub">CD, Comp, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358363','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Viña Rock 2003</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358370','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">2003 - 2004</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358367','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Dynamit Vol. 44</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358369','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Hard N&#x27; Heavy Blaster #70</div><div class="disco-sub">CD, Enh, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358368','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Le Sampler RockHard N°37</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358373','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Loud Sounds # 25</div><div class="disco-sub">CD, Comp, Enh, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358372','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Metal Hammer Special Compilation 2004</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358374','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Planet Metal Volume 7</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358286','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">RituAlive</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358371','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Sweden Rock Magazine CD # 9</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358271','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Temple Of Shadows</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358375','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Battle Metal</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358377','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Heavy Metal / Hard Rock Sampler 2005 &quot;DANGAN&quot;</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358378','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Heavy Metal / Hard Rock Sampler 2005 &quot;DANGAN&quot;</div><div class="disco-sub">CD, Album, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358376','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Ich Zahl&#x27; Nicht Mehr! - Metal</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358379','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">15 Great Tracks - Classic Rock Magazine Issue 100 CD</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358273','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Aurora Consurgens</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358411','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Aurora Consurgens</div><div class="disco-sub">CD, Album, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358385','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Dale Caña Al Loro</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358384','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Hear It! Volume 28</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358383','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Le Sampler RockHard N°59</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358382','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Loud Sounds # 47</div><div class="disco-sub">CD, Comp, Enh, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358386','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Rock S&#x27;Cool</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358381','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Soundcheck #87</div><div class="disco-sub">CD, Album, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358380','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Sweden Rock Magazine # 39</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358272','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">The Course Of Nature</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358388','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Mastertrax 20 Años 20 Temas</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358387','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Power Files - Chapter 27</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358389','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Rock S&#x27;Cool II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358412','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">1000% Best Rock Ballads</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358274','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">2 Originals Of Angra (Rebirth / Temple Of Shadows)</div><div class="disco-sub">CD, Album, RE + CD, Album, RE + Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358390','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Metal Hammer - Battle Metal VII</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358391','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Victor Metal Archive</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358276','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Aqua</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358275','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Arising Thunder</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358392','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Le Sampler RockHard 102</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358277','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Best Reached Horizons</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358287','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Metal Party Night</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358278','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Angels Cry (20th Anniversary Tour)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358393','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Le Sampler RockHard 149</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358279','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Secret Garden</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358280','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Secret Garden</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358394','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Le Sampler RockHard 184</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358413','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">MP3 Collection - Part 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358281','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">ØMNI</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358282','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">ØMNI Live</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358283','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Cycles Of Pain</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358395','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Hear It! Volume 129</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358284','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Acoustic - Live At Opera De Arame</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358414','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Fireworks / Lisbon</div><div class="disco-sub">CD, Album, Comp, RM, Unofficial, 24</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358285','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Freedom Call / Holy Live</div><div class="disco-sub">CD, EP + CD, EP + Comp, RE</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358416','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Heavenly Ballads</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358398','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Heavy Metal</div><div class="disco-sub">CD, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358417','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Holy Land / Live Acoustic At Fnac</div><div class="disco-sub">CD, Comp, RM, Unofficial, 24</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358397','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Israeli True Metal Force Vol.18</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358415','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Rebirth / Holy Live</div><div class="disco-sub">CD, Album, Comp, RM, Unofficial, 24</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358399','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Selection Sampler Vol. 12</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358400','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Superсборка Play № 20&#x27;04</div><div class="disco-sub">CD, Comp, Promo, Smplr, Sni</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_358396','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Welcome To Our World!</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>3</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-06</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/103572-angra-omni.php" target="_blank" rel="noopener">AOTY Summary - Angra - Ømni (User: 73/Critic: 88)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 73/100 (based on 0 ratings) Critic Score: 88/100 (based on 2 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/752763-angra-cycles-of-pain.php" target="_blank" rel="noopener">AOTY Summary - Angra - Cycles of Pain (User: 79/Critic: 82)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 79/100 (based on 0 ratings) Critic Score: 82/100 (based on 3 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/79905-angra-temple-of-shadows.php" target="_blank" rel="noopener">AOTY Summary - Angra - Temple of Shadows (User: 83/Critic: 83)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 83/100 (based on 0 ratings) Critic Score: 83/100 (based on 2 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Brazil</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1991</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Edu Falaschi,Andre Matos,Almah,Hangar,Shaman</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">Power metal,Progressive metal,metal,melodic metal,heavy metal</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 168 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">3</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">28</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/AngraOfficialPage" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/angraofficial" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://www.instagram.com/angraofficial" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://www.youtube.com/user/AngraChannel" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="https://www.discogs.com/artist/267536" target="_blank" rel="noopener">Discogs</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Edu Falaschi</div><div class="similar-item">Andre Matos</div><div class="similar-item">Almah</div><div class="similar-item">Hangar</div><div class="similar-item">Shaman</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Angra</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"90763": {"lyrics": "Divinum Iudicium\r\nTempestas vocata est\r\nPræparate\r\nWe are the beasts, we are the saviors too\r\nLooking out across the land to nowhere\n\nThere is a force to reckon with\n\n(Divided)\n\nIt's only human nature\n\nAnd what has been shall never be again\n\nJust dismiss the way we suffer, there is more than life at stake\n\n\n\nThere is a way, I know (A way, I know)\n\nWe change our forms and grow (Forms and grow)\n\nThe winds prevail, advance and sail into the sun\n\nThere is no rain or snow (Rain or snow)\n\nTo shroud the afterglow (Afterglow)\n\nA new crusade, unrest will fade, we're marching on\n\nRide into the storm\n\n\n\nThe air is static, you can smell the burn\n\nOf a thousand points of light and thunder\n\nThe clouds of years of hate will soon dispel\n\nTo illuminate our minds and to free the truth again\n\nWe are the soldiers of the blessed\n\n(United)\n\nControlling circumstances\n\n\n\nThere is a way, I know (A way, I know)\n\nWe change our forms and grow (Forms and grow)\n\nThe winds prevail, advance and sail into the sun\n\nThere is no rain or snow (Rain or snow)\n\nTo shroud the afterglow (Afterglow)\n\nA new crusade, unrest will fade, we're marching on\n\nRide into the storm\n\n\n\nThis night, so quiet, no haze, calmness all around\n\nNo fear, hope is near, follow the guiding light\n\nOnwards, to the eye, straight line, dive into the mayhem\n\nNo trial, no deep denial, justice served\n\n\n\nThere is a way, I know (A way, I know)\n\nWe change our forms and grow (Forms and grow)\n\nThe winds prevail, advance and sail into the sun\n\nThere is no rain or snow (Rain or snow)\n\nTo shroud the afterglow (Afterglow)\n\nA new crusade, unrest will fade, we're marching on\n\nRide into the storm\n\n\n\nPræparate", "source": "lyrics.ovh", "title": "Ride Into the Storm", "album": "Cycles of Pain"}, "96042": {"lyrics": "If I could command the wind\r\nI would make it blow a whisper to you\r\nOn a soft and quiet breeze\r\n'Cause I see what you're going through\r\nIf I could convince the angels\n\nI would have them blowing\n\nWords of wisdom in your ears\n\nWith the dinging sound of bells\n\nJust to make you understand what I mean\n\n\n\nThat there's always more\n\nThere's always more\n\nAlways more to learn\n\nThere's always more\n\nAlways more\n\nThere's always more to know\n\n\n\n'Cause there's always a reason\n\nThere's always a way\n\nThere's always a better word to say\n\nAnd there's always an answer\n\nThere's always a why\n\nThere's always a chance to give a try\n\n\n\nAlways more, always more\n\nThere's always more to know\n\n\n\nAlways more, always more\n\nAlways more to love, to live, to cry, to sing…\n\n\n\n'Cause there's always a reason\n\nThere's always a way\n\nThere's always a better word to say\n\nSo let's say you have answers\n\nSo let's say you know why\n\nLet's say you have reached the final line\n\n\n\nThere'll always be a way\n\nAnd always more to learn\n\nAlways more for us…", "source": "lyrics.ovh", "title": "Always More", "album": "Ømni"}, "96041": {"lyrics": "Trumpets cry warnings from heaven\r\nThe virgin dressed with the sun\r\nWith the moon on her feet\r\nOn her head a garland of twelve stars\r\nbeing with a child she cries\r\nfor the birth of a King\n\n\n\nWar Horns the sign of the times\n\nBreak through the silent cries\n\n\n\nPetrified I'm facing the rapture\n\nChoking on tears the prophecy fulfills\n\nThe angels arise announcing the gathering\n\nThe wages of sin are for all who live to see\n\n\n\nWar Horns the sign of the times\n\nBreak through the silent cries\n\nVisions from prophets unveiled\n\nAll burns in the lake of fire\n\n\n\nFire will be raining from the sky\n\nThe sun will be darkened\n\nThe moon will not give its light\n\nThe stars will fall\n\nAnd the powers of heaven are shaken\n\nThat's when the Son of Man\n\nWill arise in the clouds\n\n\n\nWar Horns the sign of the times\n\nBreak through our silent cries\n\nVisions from prophets unveil\n\nAll burns in the lake of fire", "source": "lyrics.ovh", "title": "War Horns", "album": "Ømni"}, "96040": {"lyrics": "If you come close I'll tell you a little secret\r\nThe best ones you can learn from are, your enemies\r\nWhen it comes to know and defeat your weakness\r\nYou need to be the hunter and the prey\r\nUh\n\nRemembering the days\n\nWe would be lying on the grass out in the sun\n\nUh\n\nFelt good to be friend back then\n\nBut now we've built a fence of differences\n\n\n\nNow please present me what I've lost\n\nAnd I'll portray your failures\n\nSo that we can be complete\n\n\n\nIt's like a magic mirror\n\nColliding mind's reflection\n\nThey are the sacred window\n\nReveals the other side\n\nSo be the magic mirror\n\nThe other eye's perception\n\nThey are the sacred window\n\nGrant that light to shine\n\n\n\nYou and I know what's the best for both of us\n\nEven though our thoughts are not the same\n\nLiving in worlds\n\nThat might be slightly different\n\nLet us build a bridge, unite our ways!\n\n\n\nUh\n\nRemembering the days\n\nWe would be lying on the grass out in the sun\n\n\n\nSo, every time you point your fingers\n\nYou deny your own mistakes\n\nNow who's the one to blame?\n\n\n\nI see the magic mirror\n\nColliding mind's reflection\n\nThey are the sacred window\n\nReveals the other side\n\nSo be the magic mirror\n\nThe other eye's perception\n\nThey are the sacred window\n\nLeave that light inside\n\n\n\nI see the magic mirror\n\nColliding mind's reflection\n\nThey are the sacred window\n\nReveals the other side\n\nSo be the magic mirror\n\nThe other eye's perception\n\nThey are the sacred window\n\nGrant that light to shine", "source": "lyrics.ovh", "title": "Magic Mirror", "album": "Ømni"}, "96039": {"lyrics": "This anxiety\r\nDrills a hole within my soul\r\nHow did I get here?\r\nIn the ruins of my own\r\nOh, I guess I'll never know\n\nStabbing agony\n\nCutting words off from my throat\n\nI've been falling so deep\n\nIn the bottom of my soul?\n\n\n\nI've been drowning here\n\nIn the waters of my pain\n\nHow could I crawl so low\n\nTo the bottom of my soul\n\n\n\nEvil scenery\n\nQuiet needles thrust my eyes\n\nAnd there's nothing I can do\n\nDeep inside it hurts\n\nThe blood is bitter in my mouth\n\nWhile I'm sinking down in the mud\n\n\n\nStabbing agony\n\nCutting words off from my throat\n\nI've been falling so deep\n\nIn the bottom of my soul?\n\n\n\nI've been drowning here\n\nIn the waters of my pain\n\nHow could I crawl so low\n\nTo the bottom of my soul\n\n\n\nI'm down in the mud\n\nAt the bottom of my soul\n\n\n\nStabbing agony\n\nCutting words off from my throat\n\nI've been falling so deep\n\nIn the bottom of my soul?\n\n\n\nI've been drowning here\n\nIn the ocean of my hurt\n\nWhere have I lost my wings\n\nTo the bottom of my soul\n\n\n\nThis anxiety\n\nIn the ruins of my own…", "source": "lyrics.ovh", "title": "The Bottom of my Soul", "album": "Ømni"}, "96038": {"lyrics": "Olha o macaco na árvore\r\nÓ outro naquele galho\r\nOnde que eu não tô vendo?\r\nEmbaixo daquela flor\r\nWho are you?\n\n\n\nQuem quer matar o diabo?\n\nAtire a primeira pedra\n\n\n\nWho are you?\n\nWho are you?\n\n\n\nWhen I realized that we all will die\n\nLike prisoners inside this cave\n\nA thunder of truth have torn down the walls\n\nThat I couldn't stop to gaze\n\n\n\nAs the night went so cold\n\nDarkness and fire\n\nReflecting a world\n\nOf inner desire\n\n\n\nQuem vai matar o macaco?\n\nHey, você quer um martelo?\n\n\n\nWho are you?\n\n\n\nSilence your mind\n\nLet me inside\n\nNo reason to be afraid\n\nFeelings that burn\n\nFrom thoughts without words\n\nJust shadows of real things\n\n\n\nAs the seasons went on\n\nYou survived through the days\n\nAnd now you've grown strong\n\nYou can break all these chains\n\n\n\nCrossing the border line\n\nBeyond the knowledge of man\n\nOne simple step\n\nA giant leap for mankind\n\n\n\nCrossing the border line\n\nThe world outside the cave\n\nReaching the light\n\nThe future starts today", "source": "lyrics.ovh", "title": "Caveman", "album": "Ømni"}, "96037": {"lyrics": "Let me tell a little tale\r\nMaybe you have heard about\r\nBlack Widow spider is on the wall\r\nWeaving a silken web\r\nPatiently works her thread\r\nQuiet she lies there waiting\n\nfor your time to fall\n\n\n\nI was fooled by your false adulation\n\nJust another bait that fell into your trap\n\n\n\nStop your whining of victimization\n\n'Cause you know well how to differ crap from gold\n\n\n\nThe Black Widow's web\n\nShe silently waits for a chance\n\nOnce you're caught she gets hold of your life\n\nYou are mine\n\nThen her poison will make you blind\n\n\n\nThe Black Widow's web\n\nShe'll be carefully spreading her net\n\nYou have nowhere to hide, she will find you\n\nBetter run from me\n\nTempting your worse desires\n\n\n\nWhen I turned on my device of alienation\n\nYou were draining out all my identity\n\n\n\nYou're not obligated, social isolation\n\nAnd you are trapped by your own vanity\n\n\n\nThe Black Widow's web\n\nShe silently waits for a chance\n\nOnce you're caught she gets hold of your life\n\nBetter run from me\n\nThen her poison will make you blind\n\nYou can't hide\n\n\n\nThe Black Widow's web\n\nShe'll be carefully spreading her net\n\nYou have nowhere to hide, she will find you\n\nYou can't hide\n\nTempting your worse desires\n\n'Cause you're mine\n\n\n\nYour need for attention made your blind\n\nNow your identity is mine\n\n\n\nShe may look so innocent\n\nYou are fooled by charming eyes\n\nBetter face the consequence\n\nFrom her reckless heart\n\n\n\nDon't be frightened little one\n\nI never meant to harm you\n\nTrust me now come closer here\n\nAnd taste my kiss of death\n\n\n\nThe Black Widow's web\n\nShe silently waits for a chance\n\nOnce you're caught she gets hold of your life\n\nBetter run from me\n\nThen her poison will make you blind\n\nYou can't hide\n\n\n\nYou better face the fact\n\nThat no matter how fast you react\n\nShe will always be there to strike you\n\nEnticing your worst desire\n\n'Cause you're mine\n\n\n\nBlack Widow spider is on the wall\n\nWeaving a fragile web\n\nPatiently works her thread\n\nQuiet she lies there waiting\n\nFor your time to fall", "source": "lyrics.ovh", "title": "Black Widow's Web", "album": "Ømni"}, "96036": {"lyrics": "Blind your eyes\r\nThe journey is beginning\r\nHold on tight\r\nWe're heading to past times\r\nFeel how your brain is distorting\r\nAll you see\n\nI have been shouting your name\n\nBut you just can't hear\n\nListen to me!\n\n\n\nI'm your guide\n\nApproaching from the future\n\nBe prepared\n\nTo fly above the rainbow\n\nKnow that your mind is distorting\n\nAll you feel\n\nJumping from places in time\n\nYou have never been\n\nNow come along with me!\n\n\n\nRiding faster than the speed of light\n\nFlash throught the skies\n\nTowards forever\n\nWe'll bring a message that can save mankind\n\nOpen your minds\n\nCause we are the travelers of time\n\n\n\nI have been sailing in a dream\n\nYou can take me through this door\n\nEternally!\n\nThere's so many places we can go\n\nLet's get moving on!\n\n\n\nWe're riding faster than the speed of light\n\nFlash through the skies\n\nThe age of forever\n\nWe'll bring a message that can save mankind\n\nOpen your minds\n\nWe are the travelers of time\n\n\n\nFlash through the skies\n\nRiding the rainbow's eye\n\nOpen your minds\n\nCause we are the travelers of time", "source": "lyrics.ovh", "title": "Travelers of Time", "album": "Ømni"}, "96035": {"lyrics": "Sorry, you're nothing but an illusion\r\nYou're just a mind projecting our world\r\nWorries are nothing but conclusions\r\nWorries are lies deterring your rebirth\r\nYou are the silent bliss\n\nBehind the abyss of thoughts\n\nOf conscious mind\n\n\n\nSorrow are faces on the mirror\n\nBillions are hearts and names ethereal\n\nYou are the quiet dream\n\nThat's always been before the seeds of time\n\n\n\nShed all the fears\n\nAnd trust the universe\n\nLight of transcendence\n\nThe real perfection\n\n\n\nIt's all in your hands\n\nTo trust the universe\n\nLight of transcendence\n\nThe human conception comes\n\n\n\nA brand new world\n\nConception comes!", "source": "lyrics.ovh", "title": "Light of Transcendence", "album": "Ømni"}, "96032": {"lyrics": "[Insania\r\nWill trap you there\r\nInsania\r\nMeet the dead]\r\nI was just a normal guy in this crazy world\n\nStrange like most everyone around me\n\nStruggling to survive my senseless days\n\nTill I steepped through this curious gateway\n\n\n\nDragged inside I thought I'd go insane\n\nI tried to reach the doors, but I knew it was too late\n\n\n\nInsania\n\nInsania will trap you there\n\nReality is torn apart\n\nThe living ones will meet the dead\n\nInsania\n\nWhere gravity won't hold you down\n\nAnd everyone is free to fly\n\nWhen passing through the open gates\n\n\n\nIt's a sight you can't conceive in a dream reality\n\nIt's a space that blows your mind when you enter\n\nOnce you're there you'll know there is no return\n\nAnd the walls keep falling down in front of me\n\n\n\nTerrified my feet had no control\n\nTry your way out, there is nowhere to run\n\n\n\nInsania\n\nInsania will trap you there\n\nReality is torn apart\n\nThe living ones will meet the dead\n\nInsania\n\nWhere gravity won't hold you down\n\nAnd everyone is free to fly\n\nWhen passing through the open gates\n\n\n\nImagine a world where we walk\n\nHigh above the ground\n\nYou'll find all the cities floating in the clouds\n\nWhere people are transparent\n\nOur minds are transcendent\n\nWe all will be blessed until the end\n\n\n\n[Insania\n\nInsania\n\nPlease let me in\n\nBehind your walls]\n\n\n\nInsania\n\nInsania will trap you there\n\nReality is torn apart\n\nThe living ones will meet the dead\n\nInsania\n\nWhere gravity won't hold you down\n\nAnd everyone is free to fly\n\nWhen passing through the open gates", "source": "lyrics.ovh", "title": "Insania", "album": "Ømni"}, "95285": {"lyrics": "If I could command the wind\r\nI would make it blow a whisper to you\r\nOn a soft and quiet breeze\r\n'Cause I see what you're going through\r\nIf I could convince the angels\n\nI would have them blowing\n\nWords of wisdom in your ears\n\nWith the dinging sound of bells\n\nJust to make you understand what I mean\n\n\n\nThat there's always more\n\nThere's always more\n\nAlways more to learn\n\nThere's always more\n\nAlways more\n\nThere's always more to know\n\n\n\n'Cause there's always a reason\n\nThere's always a way\n\nThere's always a better word to say\n\nAnd there's always an answer\n\nThere's always a why\n\nThere's always a chance to give a try\n\n\n\nAlways more, always more\n\nThere's always more to know\n\n\n\nAlways more, always more\n\nAlways more to love, to live, to cry, to sing…\n\n\n\n'Cause there's always a reason\n\nThere's always a way\n\nThere's always a better word to say\n\nSo let's say you have answers\n\nSo let's say you know why\n\nLet's say you have reached the final line\n\n\n\nThere'll always be a way\n\nAnd always more to learn\n\nAlways more for us…", "source": "lyrics.ovh", "title": "Always More", "album": "Ømni"}, "95284": {"lyrics": "Trumpets cry warnings from heaven\r\nThe virgin dressed with the sun\r\nWith the moon on her feet\r\nOn her head a garland of twelve stars\r\nbeing with a child she cries\r\nfor the birth of a King\n\n\n\nWar Horns the sign of the times\n\nBreak through the silent cries\n\n\n\nPetrified I'm facing the rapture\n\nChoking on tears the prophecy fulfills\n\nThe angels arise announcing the gathering\n\nThe wages of sin are for all who live to see\n\n\n\nWar Horns the sign of the times\n\nBreak through the silent cries\n\nVisions from prophets unveiled\n\nAll burns in the lake of fire\n\n\n\nFire will be raining from the sky\n\nThe sun will be darkened\n\nThe moon will not give its light\n\nThe stars will fall\n\nAnd the powers of heaven are shaken\n\nThat's when the Son of Man\n\nWill arise in the clouds\n\n\n\nWar Horns the sign of the times\n\nBreak through our silent cries\n\nVisions from prophets unveil\n\nAll burns in the lake of fire", "source": "lyrics.ovh", "title": "War Horns", "album": "Ømni"}, "95283": {"lyrics": "If you come close I'll tell you a little secret\r\nThe best ones you can learn from are, your enemies\r\nWhen it comes to know and defeat your weakness\r\nYou need to be the hunter and the prey\r\nUh\n\nRemembering the days\n\nWe would be lying on the grass out in the sun\n\nUh\n\nFelt good to be friend back then\n\nBut now we've built a fence of differences\n\n\n\nNow please present me what I've lost\n\nAnd I'll portray your failures\n\nSo that we can be complete\n\n\n\nIt's like a magic mirror\n\nColliding mind's reflection\n\nThey are the sacred window\n\nReveals the other side\n\nSo be the magic mirror\n\nThe other eye's perception\n\nThey are the sacred window\n\nGrant that light to shine\n\n\n\nYou and I know what's the best for both of us\n\nEven though our thoughts are not the same\n\nLiving in worlds\n\nThat might be slightly different\n\nLet us build a bridge, unite our ways!\n\n\n\nUh\n\nRemembering the days\n\nWe would be lying on the grass out in the sun\n\n\n\nSo, every time you point your fingers\n\nYou deny your own mistakes\n\nNow who's the one to blame?\n\n\n\nI see the magic mirror\n\nColliding mind's reflection\n\nThey are the sacred window\n\nReveals the other side\n\nSo be the magic mirror\n\nThe other eye's perception\n\nThey are the sacred window\n\nLeave that light inside\n\n\n\nI see the magic mirror\n\nColliding mind's reflection\n\nThey are the sacred window\n\nReveals the other side\n\nSo be the magic mirror\n\nThe other eye's perception\n\nThey are the sacred window\n\nGrant that light to shine", "source": "lyrics.ovh", "title": "Magic Mirror", "album": "Ømni"}, "95282": {"lyrics": "This anxiety\r\nDrills a hole within my soul\r\nHow did I get here?\r\nIn the ruins of my own\r\nOh, I guess I'll never know\n\nStabbing agony\n\nCutting words off from my throat\n\nI've been falling so deep\n\nIn the bottom of my soul?\n\n\n\nI've been drowning here\n\nIn the waters of my pain\n\nHow could I crawl so low\n\nTo the bottom of my soul\n\n\n\nEvil scenery\n\nQuiet needles thrust my eyes\n\nAnd there's nothing I can do\n\nDeep inside it hurts\n\nThe blood is bitter in my mouth\n\nWhile I'm sinking down in the mud\n\n\n\nStabbing agony\n\nCutting words off from my throat\n\nI've been falling so deep\n\nIn the bottom of my soul?\n\n\n\nI've been drowning here\n\nIn the waters of my pain\n\nHow could I crawl so low\n\nTo the bottom of my soul\n\n\n\nI'm down in the mud\n\nAt the bottom of my soul\n\n\n\nStabbing agony\n\nCutting words off from my throat\n\nI've been falling so deep\n\nIn the bottom of my soul?\n\n\n\nI've been drowning here\n\nIn the ocean of my hurt\n\nWhere have I lost my wings\n\nTo the bottom of my soul\n\n\n\nThis anxiety\n\nIn the ruins of my own…", "source": "lyrics.ovh", "title": "The Bottom of my Soul", "album": "Ømni"}, "95281": {"lyrics": "Olha o macaco na árvore\r\nÓ outro naquele galho\r\nOnde que eu não tô vendo?\r\nEmbaixo daquela flor\r\nWho are you?\n\n\n\nQuem quer matar o diabo?\n\nAtire a primeira pedra\n\n\n\nWho are you?\n\nWho are you?\n\n\n\nWhen I realized that we all will die\n\nLike prisoners inside this cave\n\nA thunder of truth have torn down the walls\n\nThat I couldn't stop to gaze\n\n\n\nAs the night went so cold\n\nDarkness and fire\n\nReflecting a world\n\nOf inner desire\n\n\n\nQuem vai matar o macaco?\n\nHey, você quer um martelo?\n\n\n\nWho are you?\n\n\n\nSilence your mind\n\nLet me inside\n\nNo reason to be afraid\n\nFeelings that burn\n\nFrom thoughts without words\n\nJust shadows of real things\n\n\n\nAs the seasons went on\n\nYou survived through the days\n\nAnd now you've grown strong\n\nYou can break all these chains\n\n\n\nCrossing the border line\n\nBeyond the knowledge of man\n\nOne simple step\n\nA giant leap for mankind\n\n\n\nCrossing the border line\n\nThe world outside the cave\n\nReaching the light\n\nThe future starts today", "source": "lyrics.ovh", "title": "Caveman", "album": "Ømni"}, "95280": {"lyrics": "Let me tell a little tale\r\nMaybe you have heard about\r\nBlack Widow spider is on the wall\r\nWeaving a silken web\r\nPatiently works her thread\r\nQuiet she lies there waiting\n\nfor your time to fall\n\n\n\nI was fooled by your false adulation\n\nJust another bait that fell into your trap\n\n\n\nStop your whining of victimization\n\n'Cause you know well how to differ crap from gold\n\n\n\nThe Black Widow's web\n\nShe silently waits for a chance\n\nOnce you're caught she gets hold of your life\n\nYou are mine\n\nThen her poison will make you blind\n\n\n\nThe Black Widow's web\n\nShe'll be carefully spreading her net\n\nYou have nowhere to hide, she will find you\n\nBetter run from me\n\nTempting your worse desires\n\n\n\nWhen I turned on my device of alienation\n\nYou were draining out all my identity\n\n\n\nYou're not obligated, social isolation\n\nAnd you are trapped by your own vanity\n\n\n\nThe Black Widow's web\n\nShe silently waits for a chance\n\nOnce you're caught she gets hold of your life\n\nBetter run from me\n\nThen her poison will make you blind\n\nYou can't hide\n\n\n\nThe Black Widow's web\n\nShe'll be carefully spreading her net\n\nYou have nowhere to hide, she will find you\n\nYou can't hide\n\nTempting your worse desires\n\n'Cause you're mine\n\n\n\nYour need for attention made your blind\n\nNow your identity is mine\n\n\n\nShe may look so innocent\n\nYou are fooled by charming eyes\n\nBetter face the consequence\n\nFrom her reckless heart\n\n\n\nDon't be frightened little one\n\nI never meant to harm you\n\nTrust me now come closer here\n\nAnd taste my kiss of death\n\n\n\nThe Black Widow's web\n\nShe silently waits for a chance\n\nOnce you're caught she gets hold of your life\n\nBetter run from me\n\nThen her poison will make you blind\n\nYou can't hide\n\n\n\nYou better face the fact\n\nThat no matter how fast you react\n\nShe will always be there to strike you\n\nEnticing your worst desire\n\n'Cause you're mine\n\n\n\nBlack Widow spider is on the wall\n\nWeaving a fragile web\n\nPatiently works her thread\n\nQuiet she lies there waiting\n\nFor your time to fall", "source": "lyrics.ovh", "title": "Black Widow's Web", "album": "Ømni"}, "95279": {"lyrics": "Blind your eyes\r\nThe journey is beginning\r\nHold on tight\r\nWe're heading to past times\r\nFeel how your brain is distorting\r\nAll you see\n\nI have been shouting your name\n\nBut you just can't hear\n\nListen to me!\n\n\n\nI'm your guide\n\nApproaching from the future\n\nBe prepared\n\nTo fly above the rainbow\n\nKnow that your mind is distorting\n\nAll you feel\n\nJumping from places in time\n\nYou have never been\n\nNow come along with me!\n\n\n\nRiding faster than the speed of light\n\nFlash throught the skies\n\nTowards forever\n\nWe'll bring a message that can save mankind\n\nOpen your minds\n\nCause we are the travelers of time\n\n\n\nI have been sailing in a dream\n\nYou can take me through this door\n\nEternally!\n\nThere's so many places we can go\n\nLet's get moving on!\n\n\n\nWe're riding faster than the speed of light\n\nFlash through the skies\n\nThe age of forever\n\nWe'll bring a message that can save mankind\n\nOpen your minds\n\nWe are the travelers of time\n\n\n\nFlash through the skies\n\nRiding the rainbow's eye\n\nOpen your minds\n\nCause we are the travelers of time", "source": "lyrics.ovh", "title": "Travelers of Time", "album": "Ømni"}, "95278": {"lyrics": "Sorry, you're nothing but an illusion\r\nYou're just a mind projecting our world\r\nWorries are nothing but conclusions\r\nWorries are lies deterring your rebirth\r\nYou are the silent bliss\n\nBehind the abyss of thoughts\n\nOf conscious mind\n\n\n\nSorrow are faces on the mirror\n\nBillions are hearts and names ethereal\n\nYou are the quiet dream\n\nThat's always been before the seeds of time\n\n\n\nShed all the fears\n\nAnd trust the universe\n\nLight of transcendence\n\nThe real perfection\n\n\n\nIt's all in your hands\n\nTo trust the universe\n\nLight of transcendence\n\nThe human conception comes\n\n\n\nA brand new world\n\nConception comes!", "source": "lyrics.ovh", "title": "Light of Transcendence", "album": "Ømni"}, "95275": {"lyrics": "[Insania\r\nWill trap you there\r\nInsania\r\nMeet the dead]\r\nI was just a normal guy in this crazy world\n\nStrange like most everyone around me\n\nStruggling to survive my senseless days\n\nTill I steepped through this curious gateway\n\n\n\nDragged inside I thought I'd go insane\n\nI tried to reach the doors, but I knew it was too late\n\n\n\nInsania\n\nInsania will trap you there\n\nReality is torn apart\n\nThe living ones will meet the dead\n\nInsania\n\nWhere gravity won't hold you down\n\nAnd everyone is free to fly\n\nWhen passing through the open gates\n\n\n\nIt's a sight you can't conceive in a dream reality\n\nIt's a space that blows your mind when you enter\n\nOnce you're there you'll know there is no return\n\nAnd the walls keep falling down in front of me\n\n\n\nTerrified my feet had no control\n\nTry your way out, there is nowhere to run\n\n\n\nInsania\n\nInsania will trap you there\n\nReality is torn apart\n\nThe living ones will meet the dead\n\nInsania\n\nWhere gravity won't hold you down\n\nAnd everyone is free to fly\n\nWhen passing through the open gates\n\n\n\nImagine a world where we walk\n\nHigh above the ground\n\nYou'll find all the cities floating in the clouds\n\nWhere people are transparent\n\nOur minds are transcendent\n\nWe all will be blessed until the end\n\n\n\n[Insania\n\nInsania\n\nPlease let me in\n\nBehind your walls]\n\n\n\nInsania\n\nInsania will trap you there\n\nReality is torn apart\n\nThe living ones will meet the dead\n\nInsania\n\nWhere gravity won't hold you down\n\nAnd everyone is free to fly\n\nWhen passing through the open gates", "source": "lyrics.ovh", "title": "Insania", "album": "Ømni"}, "96033": {"lyrics": "6 ContributorsØmni - Silence Inside Lyrics[Instrumental Intro]\n\n[Verse 1 – Rafael Bittencourt]\nYou realize, silence inside, free from time and space\nEcho the horns and thus we reborn in glory\nNo surprise, mesmerized, the new flow\n\n[Chorus – Fabio Lione]\nThe miracle of love\nOn the edge of the world\nExpands in and out the horizon of Ømni's infinity\nOn the edge of the world\nThe madness of love\nAshes blown as the sun goes down like a dying ember burns out\n\n[Verse 2 – Rafael & Fabio]\nThere goes life unbroken and fragile, around the ømniverse\nThe limits of void back to the source where we belong\nHold your breath, be quiet, receive, be sure of nothingness\nCertain and calm, beneath the tides, you cross the line\nFrom the bounds, sparkling skies are crimson\n\n[Chorus – Fabio]\nThe miracle of love\nOn the edge of the world\nExpands in and out the horizon of Ømni's infinity\nOn the edge of the world\nThe madness of love\nAshes blown as the sun goes down like a dying ember\nLeaves a silence inside\n\n\n[Guitar Solo]\n\n[Verse 3 – Fabio]\nNeutron stars are now colliding\nBursting somewhere in the sky\nEvery day we're better on destroying\nWhat love and chaos organize\nCan't our God be wrong?\n\n[Guitar Solo]\n\n[Chorus – Fabio]\nThe miracle of love\nOn the edge of the world\nExpands in and out the horizon of Ømni's infinity\nOn the edge of the world\nOn the edge of the world\nAshes blown as the sun goes down like a dying member\nThe miracle of love\nThe madness of love\nOur mirrors collide, the trumpets shall cry as the walls fall down\n\n[Instrumental Outro – Fading]", "source": "Genius", "title": "Ømni - Silence Inside", "album": "Ømni"}, "95276": {"lyrics": "6 ContributorsØmni - Silence Inside Lyrics[Instrumental Intro]\n\n[Verse 1 – Rafael Bittencourt]\nYou realize, silence inside, free from time and space\nEcho the horns and thus we reborn in glory\nNo surprise, mesmerized, the new flow\n\n[Chorus – Fabio Lione]\nThe miracle of love\nOn the edge of the world\nExpands in and out the horizon of Ømni's infinity\nOn the edge of the world\nThe madness of love\nAshes blown as the sun goes down like a dying ember burns out\n\n[Verse 2 – Rafael & Fabio]\nThere goes life unbroken and fragile, around the ømniverse\nThe limits of void back to the source where we belong\nHold your breath, be quiet, receive, be sure of nothingness\nCertain and calm, beneath the tides, you cross the line\nFrom the bounds, sparkling skies are crimson\n\n[Chorus – Fabio]\nThe miracle of love\nOn the edge of the world\nExpands in and out the horizon of Ømni's infinity\nOn the edge of the world\nThe madness of love\nAshes blown as the sun goes down like a dying ember\nLeaves a silence inside\n\n\n[Guitar Solo]\n\n[Verse 3 – Fabio]\nNeutron stars are now colliding\nBursting somewhere in the sky\nEvery day we're better on destroying\nWhat love and chaos organize\nCan't our God be wrong?\n\n[Guitar Solo]\n\n[Chorus – Fabio]\nThe miracle of love\nOn the edge of the world\nExpands in and out the horizon of Ømni's infinity\nOn the edge of the world\nOn the edge of the world\nAshes blown as the sun goes down like a dying member\nThe miracle of love\nThe madness of love\nOur mirrors collide, the trumpets shall cry as the walls fall down\n\n[Instrumental Outro – Fading]", "source": "Genius", "title": "Ømni - Silence Inside", "album": "Ømni"}, "90757": {"lyrics": "5 ContributorsGods Of The World Lyrics[Radio Spoken Intro]\n–\"She needed calming energy that I want captured.\"\n–\"I was suspicious in this form.\"\n–\"We were rising in another planet for all-\"\n\n[Verse 1]\nAaaaah!\nYou know we're not the same\nNo matter who's to blame\nWe're dreaming of a better world\nTime for the human race\nDon't give up in disgrace\nGive meaning to your words\n\n[Chorus]\nWords are lies\nYou know how well the story goes\nThey blind, blind your eyes\nYou fall in with the darkest minds\nGods of the world\n\n[Verse 2]\nYou have to realize\nOld hеroes in disguise\nNo one is pеrfect in this world\nThey force us to divide\nAnd all the cards they hide\nSo they have full control\n\n\n[Chorus]\nWords are lies\nYou know how well the story goes (Story goes)\nThey blind, blind your eyes\nYou fall in with the darkest minds\nGods of the world\nControl us all\nThey play your fortune in a game of rise and fall\nAnd every minute\nThey call the shots\nMarionettes under the strings of the gods\nGods of the world\nGods of the world\n\n[Guitar Solo]\n\n[Chorus]\nWords are crimes\nThe enemy's been idolized (Idolized)\n(They blind) Blind your eyes\nSustaining all the darkest minds\nGods of the world\nControl us all\nThey play your fortune in a game of rise and fall\nAnd every minute\nThey call the shots\nMarionettes under the strings of the gods\nGods of the world\nGods of the world\nGods of the world", "source": "Genius", "title": "Gods of the World", "album": "Cycles of Pain"}, "90752": {"lyrics": "4 ContributorsGeneration Warriors Lyrics[Verse 1]\nSkies have turned to black\nDestruction\nBlood stains of the innocent\nPrimal fear has been reset\nBear my shield to face the rival\nDeath will be their punishment\nImpale every freak of hate\n\n[Pre-Chorus]\nInstruments of evil decimate mankind\nThe wreckage scattered everywhere\nNow they have to face the\n\n[Chorus]\nGeneration warriors\nOnce еnslaved by our technology\nDisregard philosophy of man\nGеneration warriors\nLost the concept of the universe\nEvolution in reverse again\nGeneration warriors\n\n[Verse 2]\nAll is torn apart\nConfusion\nStreets became a battlefield\nThis, our day of reckoning\nWe dissolve the vicious regime\nDisengage their relevance\nReclaim our confidence\n\n\n[Pre-Chorus]\nLaw and order reinstated, new decree\nThe devices of supremacy\nHave proclaimed their legacy\n\n[Chorus]\nGeneration warriors\nOnce enslaved by our technology\nDisregard philosophy of man\nGeneration warriors\nLost the concept of the universe\nEvolution in reverse again\nGeneration warriors\n\n[Guitar Solo]\n\n[Chorus]\nGeneration warriors\nOnce enslaved by our technology\nDisregard philosophy of man\nGeneration warriors\nLost the concept of the universe\nEvolution in reverse again\nGeneration warriors\nWe are warriors", "source": "Genius", "title": "Generation Warriors", "album": "Cycles of Pain"}, "90753": {"lyrics": "3 ContributorsCyclus Doloris Lyrics[Intro]\nDolor venit et transire potest\nVulnera aperta per viam manent\n\nDolor videtur abire\nSed numquam plene ex corde evanescit\n\nCyclus doloris multam patimur\nAngeli vocant ad vitam æternam", "source": "Genius", "title": "Cyclus doloris", "album": "Cycles of Pain"}, "90758": {"lyrics": "4 ContributorsCycles Of Pain Lyrics[Verse 1]\nYou wake up alone again\nIt's hard to get out of bed\nYour mind is blank\nYour heart is black\nAll these fears that you can’t explain\nWhen nothing seems to make sense\nA shallow grave you're buried in\n\n[Pre-Chorus]\nEverything goes wrong and you're lonely\nTry to control\nPut up a fight\nLying helpless in the dark\nEverything goes wrong and you’re desperate\nTaking a life\nWon't make it right\nHide your tears\n\n[Verse 2]\nThe battle of everyday\nPretend it's all gone away\nThe agony of broken dreams\nThe hours are all the same\nAnd misery wants to stay\nTortures me, oh\n\n\n[Pre-Chorus]\nEverything goes wrong and you're lonely\nJust try to control\nPut up a fight\nIt's so hard for everyone\nEverything goes wrong and you're desperate\nAvoiding yourself\nTaking the blame\nHere it comes again\n\n[Chorus]\nCycles of pain, burning my heart\nScreaming in rage won't tear it apart\nCycles of pain, burning my heart\nLost in the dark\n\n[Guitar Solo]\n\n[Bridge]\nWhen there is no ground, I fall so deep\nAll the angels sing a song but I can't hear\nStand up, be strong now, be brave for me\n\n[Chorus]\nOh, cycles of pain, burning my heart\nScreaming in rage won’t tear it apart\nWalking alone, lost in the dark\nCycles of pain, helpless despair\nTry to escape from all that is there\nCycles of pain, burning my heart\nBurning my heart\nBut I will survive\n\n\n[Outro]\nI will survive\n\nI was lost and lonely\nBut I know I will survive", "source": "Genius", "title": "Cycles of Pain", "album": "Cycles of Pain"}, "90762": {"lyrics": "4 ContributorsFaithless Sanctuary Lyrics[Instrumental Intro – 00:00-01:26]\n\n[Verse 1]\nI remember a simpler time for which I still yearn\nWillow trees sway by the lake, memories like ashes burn\nSeasons passed and the years went by, dreams without an end\nEvery day the sun would shine, bliss running through my hands\n\n[Verse 2]\nSomewhere down my beaten path\nShadows were freed from my cage\nI gave in and then let go\nSurrendered to the unknown\nThis bird has flown\n\n[Chorus]\nI can close my eyes, ghosts are always there\nI can't hide, shadows are everywhere\n\n[Refrain]\nWe'll get knocked down, put aside our fears\nWe don't need no sympathy\nThe cross we bear\nA faithless sanctuary\nBlind help the blind, lead the way\nTo the light, so out of sight\n\n\n[Chorus]\nI can close my eyes, ghosts are always there\nI can't hide, shadows are everywhere\nLive and learn, nothing in return\n(Please don't listen to a word I said\nListen to the voice inside instead)\nHope is no concern, I found the truth at last\n(Hope is no concern, I found the truth at last)\n\n[Verse 3]\nTake what you have, you’ve got to live in the moment\nTear off those chains that confine you\nNothing will lead you astray anymore\n\n[Instrumental Break]\n[Guitar Solo]\n\n[Bridge]\nPlease don't listen to a word I said\nListen to the voice inside instead\nPlease don't listen to a word I said\nListen to the voice inside instead\n'Cause the truth's not in the words you've read\nNevermind the past, just look ahead\n\n[Chorus]\nI can close my eyes, ghosts are always there\n(Please don't listen to a word I said\nListen to the voice inside instead)\nI can't hide, shadows are everywhere\nLive and learn, nothing in return\n('Cause the truth's not in the words you've read\nNevermind the past, just look ahead)\nHope is no concern, I found the truth at last\n(Please don't listen to a word I said\nListen to the voice inside instead)\n('Cause the truth's not in the words you've read\nNevermind the past, just look ahead)\nPlease don't listen to a word I said\nListen to the voice inside instead\n'Cause the truth's not in the words you've read\nNevermind the past", "source": "Genius", "title": "Faithless Sanctuary", "album": "Cycles of Pain"}, "90756": {"lyrics": "1 ContributorTide of Changes: Pts. I & II (JSS Version) Lyrics[Tide of Changes (Pt. I): 00:00-01:11]\n\n[Intro: JSS & Fabio Lione]\nIf you'd go back in time for just one single day\nOne tiny change in life and you wouldn't be the same\nOh, life is a tide of changes\nOoh-ooh, why a deed so small may affect it all\nMysteries that make me wonder\nOh, life is a tide of changes\nRemember this\n[Tide of Changes (Pt. II): 01:11-06:48]\n\n[Verse 1: JSS]\nHere I am, torn down to pieces\nAnd from where I stand\nRock bottom made me stronger\nEven when the days seemed longer\nFor all kinds of stormy weather\nI had enough\nI had enough to make my fears my strength\nAnd now you're back\n\n[Chorus: Fabio Lione & JSS]\nTo take another piece of me\nTake another piece and think I'm falling\nTake your chance I've waited for this moment\nTake another piece of me\nTake another piece of me, I'm warning\nTake your chance I'm ready for this moment to rise again\nOoh-ooh, I'll rise again\n\n\n[Verse 2: Fabio Lione & Both]\nThere I was\nAn ordinary man struggling to get along\nI wonder where you were when I was\nBreaking all the chains around me\nTrying to find a place for myself in this world\nAnd I can't wait to see you come again\nOoh, to feel my fire\n\n[Chorus: JSS]\nJust wanna take it, so take it\nTake another piece of me\nTake another piece and think I'm falling\nTake your chance I've waited for this moment\nTake another piece of me\nTake another piece of me, I'm warning\nTake your chance I'm ready for this moment to rise again\nI'll rise again (again, again, again)\n\n[Bridge: Fabio Lione, JSS & Vanessa Moreno]\nCalm tide ahead\nCalm tide ahead\n(Salve, salve Iemanjá)\nStrong tide ahead\nStrong tide ahead\n(Salve Janaína, e tudo que se fez na água)\nWhen you think you know it\n(Jogue flores para o mar)\nLife's a tide of changes!\n(Deus salve a rainha)\n\n\n[Guitar Solo]\n\n[Chorus: JSS, Both & Fabio Lione]\nIf you wanna take it!\nTake another piece of me\nTake another piece and think I'm falling\nTake your chance I've waited for this moment\nTake another piece of me\nTake another piece of me, I'm warning\nTake your chance I'm ready for this moment to rise again\nOoh, I'll rise again, woah-oh-oh!\n\n[Outro: JSS]\nStrong tide ahead", "source": "Genius", "title": "Tide of Changes - Part I", "album": "Cycles of Pain"}, "90761": {"lyrics": "4 ContributorsDead Man On Display Lyrics[Segue: Instrumental Intro – 00:00-01:24]\n\n[Verse 1]\nI was living so out of control\nLike I was immortal\nNo man of mercy\nCouldn't understand\nAlways raise the way\nEternally through the fire\n\n[Pre-Chorus]\nIn the end there'll be resolution\nOne's confined by their own conclusions\nNo forgiveness for sins we can't explain\nSo one sided\n\n[Chorus]\nPaintings in the gallery of life\nPassing before my eyes\nMoments we caught in frames\nAre all that remain\nDead man on display\n\n[Verse 2]\nIn the mirror all that I can see\nAre the eyes of a stranger\nJust staring back and assеssing me\nThen I fall to the ground in agony\nI surrеnder\n\n\n[Pre-Chorus]\nThey remember a past existence\nAll was new and the end was distant\nSaw me cower with no persistence\nNow I'm only a shell\n\n[Chorus]\nPaintings in the gallery of life\nPassing before my eyes\nMoments we caught in frames\nAre all that remain\nDead man on display!\n\n[Guitar Solo]\n\n[Bridge]\nWe are only portraits on a wall\nNothing's forever, nothing's forever\n\n[Pre-Chorus]\nPaintings in the gallery of life\nPassing before my eyes\nMoments we caught in frames\nAnd all that remains\nIs the memory\n\n\n[Chorus]\nGod have mercy, I have lost my way\nNothing can bring me back\nI must accept my fate\nFor now I've become\nA dead man on display!", "source": "Genius", "title": "Dead Man on Display", "album": "Cycles of Pain"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

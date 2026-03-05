@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thundercat — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Thundercat</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">T</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Thundercat</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>1984</strong></span><span class="meta-chip"><strong>2</strong> álbumes en colección</span><span class="meta-chip"><strong>39</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">funk</span><span class="tag">electronic</span><span class="tag">jazz</span><span class="tag">soul</span><span class="tag">seen live</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/4frXpPxQQZwbCu3eTGnZEw" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="http://www.youtube.com/user/thundercattheamazing" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://thundercat.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Thundercat_(músico)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/044fd265-79dd-43eb-afc4-8b20becf7e17" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/1800656" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Stephen Bruner ama los felinos intergaláctico de dibujos animados Thundercats tanto que tomó su nombre como el suyo. Después de eso, el hecho de que Bruner es a la vez el bajista de Suicidal Tendencies y responsable de este álbum de electro-jazz fusión no acaba de parecer tan extraño. Parte de Brainfeeder Flying Lotus es colectiva, Bruder ha aprovechado la vena establecido por LP Lotus Cosmogramma del año pasado, un continuo donde breakbeats y improvisación en solitario se combinan con sonidos abstractos, y el uso de la palabra &quot;astralidad&quot; se anima.</p><p>. User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>2/120 en Discogs · 2 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_228090','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Cosmogramma</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228088','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">New Amerykah Part Two: Return Of The Ankh</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228089','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Ninja Tune XX (20 Years Of Beats &amp; Pieces)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228091','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">A Sucker For Pumps</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228058','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">The Golden Age Of Apocalypse</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228094','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Accelerando</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228072','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Agápē</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228152','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Brainfeeder Sampler 2012</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228095','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Rad America</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228093','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Rocket Juice &amp; The Moon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228092','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Until The Quiet Comes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228059','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Apocalypse</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228096','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">INNANETAPE</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228073','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Live From Space</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228154','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Ninja Tune Publishing &amp; Synch Sampler Vol 19</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228153','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">N° 346</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228155','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Podcast 311</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228097','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">28 Grams</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228074','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Because The Internet</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228156','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">DJ-Kicks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228099','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Early Riser</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228075','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Faces</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228157','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">R &amp; B Mixtape</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228087','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Souled Out</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228100','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Music Of Grand Theft Auto V (Original Music, Score And Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228098','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">You&#x27;re Dead!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228101','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Neighborhood Wonderful</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228060','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">The Beyond / Where The Giants Roam</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228102','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">The Epic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228076','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">To Pimp A Butterfly</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228061','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Bus In These Streets</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228103','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Cryptic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228104','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Only Heaven</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228158','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Palmtrees &amp; Sundowns Vol. 3 (Soft Rock, AOR/Westcoast Blue Eyed-Soul, Mellow Funk And More Sunny Groovy Stuff)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228105','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">The Divine Feminine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228107','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Untitled Unmastered.</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228106','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Velvet Portraits</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228109','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Aromanticism</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228114','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Damn</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228062','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Drank</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228159','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Dreams (15 Tracks Of The Month&#x27;s Best Music)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_228063','1',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Drunk</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_228063"><div class="tl-header"><span class="tl-header-name">Drunk</span><span class="tl-header-info">Jazz · Brainfeeder</span></div><div class="tl-song has-lyrics" data-song-id="82923"><span class="tl-num">1</span><span class="tl-title">Rabbot Ho</span><span class="tl-dur">0:38</span></div><div class="tl-song has-lyrics" data-song-id="82911"><span class="tl-num">2</span><span class="tl-title">Captain Stupido</span><span class="tl-dur">1:41</span></div><div class="tl-song has-lyrics" data-song-id="82919"><span class="tl-num">3</span><span class="tl-title">Uh Uh</span><span class="tl-dur">2:16</span></div><div class="tl-song has-lyrics" data-song-id="82905"><span class="tl-num">4</span><span class="tl-title">Bus in These Streets</span><span class="tl-dur">2:24</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">A Fan’s Mail (Tron Song Suite II)</span><span class="tl-dur">2:38</span></div><div class="tl-song has-lyrics" data-song-id="82909"><span class="tl-num">6</span><span class="tl-title">Lava Lamp</span><span class="tl-dur">2:58</span></div><div class="tl-song has-lyrics" data-song-id="82908"><span class="tl-num">7</span><span class="tl-title">Jethro</span><span class="tl-dur">1:34</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Day &amp; Night</span><span class="tl-dur">0:37</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Show You the Way</span><span class="tl-dur">3:34</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Walk On By</span><span class="tl-dur">3:19</span></div><div class="tl-song has-lyrics" data-song-id="82904"><span class="tl-num">11</span><span class="tl-title">Blackkk</span><span class="tl-dur">1:59</span></div><div class="tl-song has-lyrics" data-song-id="82920"><span class="tl-num">12</span><span class="tl-title">Tokyo</span><span class="tl-dur">2:24</span></div><div class="tl-song has-lyrics" data-song-id="82926"><span class="tl-num">13</span><span class="tl-title">Jameel’s Space Ride</span><span class="tl-dur">1:09</span></div><div class="tl-song has-lyrics" data-song-id="82915"><span class="tl-num">14</span><span class="tl-title">Friend Zone</span><span class="tl-dur">3:12</span></div><div class="tl-song has-lyrics" data-song-id="82913"><span class="tl-num">15</span><span class="tl-title">Them Changes</span><span class="tl-dur">3:08</span></div><div class="tl-song has-lyrics" data-song-id="82922"><span class="tl-num">16</span><span class="tl-title">Where I’m Going</span><span class="tl-dur">2:09</span></div><div class="tl-song " ><span class="tl-num">17</span><span class="tl-title">Drink Dat</span><span class="tl-dur">3:35</span></div><div class="tl-song has-lyrics" data-song-id="82921"><span class="tl-num">18</span><span class="tl-title">Inferno</span><span class="tl-dur">4:00</span></div><div class="tl-song has-lyrics" data-song-id="82918"><span class="tl-num">19</span><span class="tl-title">I Am Crazy</span><span class="tl-dur">0:25</span></div><div class="tl-song has-lyrics" data-song-id="82917"><span class="tl-num">20</span><span class="tl-title">3AM</span><span class="tl-dur">1:15</span></div><div class="tl-song has-lyrics" data-song-id="82914"><span class="tl-num">21</span><span class="tl-title">Drunk</span><span class="tl-dur">1:42</span></div><div class="tl-song " ><span class="tl-num">22</span><span class="tl-title">The Turn Down</span><span class="tl-dur">2:29</span></div><div class="tl-song has-lyrics" data-song-id="82910"><span class="tl-num">23</span><span class="tl-title">DUI</span><span class="tl-dur">2:18</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_228111','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Harmony Of Difference</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228161','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Here Comes The Wave (New Noises Vol. 134)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228165','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">LateNightTales</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228160','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">ME-CD Nr. 0417</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228163','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Mixtape 2017 (Die Songs Des Jahres)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228162','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Musik Zur Zeit CD 137 Spex 374</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228108','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">No_One Ever Really Dies</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228113','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Quazarz: Born On A Gangster Star</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228115','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Red Focus</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228164','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Straymetabolic 3</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228110','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Take The Time</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228112','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Triumph</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228078','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Astroworld</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228077','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Brainfeeder X</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228167','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Brainfeeder X &quot;Shinka&quot;</div><div class="disco-sub">CD, Mixed, Mixtape, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228166','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Def Mix Vol. 2</div><div class="disco-sub">CD, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228116','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Dirty Computer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228064','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Final Fight</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228065','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Final Fight / Bowzer&#x27;s Ballad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228119','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Isolation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228168','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Kenny Loggins And Friends: Live On Soundstage</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228118','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Oxnard</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228169','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Rough Trade Shops Counter Culture 17</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228120','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Swimming</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228117','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Time</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228123','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Flamagra</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228080','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Harlan &amp; Alondra</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228121','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Presents INFINITY Infinitum Maida Vale Session</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228122','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Victor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228079','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">uknowhatimsayin¿</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228067','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Black Qualls</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228125','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Bubba</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228126','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Circles</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228066','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Dragonball Durag (Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228068','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Fair Chance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_228069','1',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">It Is What It Is</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_228069"><div class="tl-header"><span class="tl-header-name">It Is What It Is</span><span class="tl-header-info">Electronic · Brainfeeder</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Lost in Space / Great Scott / 22–26</span><span class="tl-dur">1:22</span></div><div class="tl-song has-lyrics" data-song-id="82933"><span class="tl-num">2</span><span class="tl-title">Innerstellar Love</span><span class="tl-dur">2:41</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">I Love Louis Cole</span><span class="tl-dur">3:24</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Black Qualls</span><span class="tl-dur">3:09</span></div><div class="tl-song has-lyrics" data-song-id="82930"><span class="tl-num">5</span><span class="tl-title">Miguel’s Happy Dance</span><span class="tl-dur">2:11</span></div><div class="tl-song has-lyrics" data-song-id="82940"><span class="tl-num">6</span><span class="tl-title">How Sway</span><span class="tl-dur">1:14</span></div><div class="tl-song has-lyrics" data-song-id="82929"><span class="tl-num">7</span><span class="tl-title">Funny Thing</span><span class="tl-dur">1:56</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Overseas</span><span class="tl-dur">1:28</span></div><div class="tl-song has-lyrics" data-song-id="82936"><span class="tl-num">9</span><span class="tl-title">Dragonball Durag</span><span class="tl-dur">3:01</span></div><div class="tl-song has-lyrics" data-song-id="82941"><span class="tl-num">10</span><span class="tl-title">How I Feel</span><span class="tl-dur">1:08</span></div><div class="tl-song has-lyrics" data-song-id="82931"><span class="tl-num">11</span><span class="tl-title">King of the Hill</span><span class="tl-dur">2:51</span></div><div class="tl-song has-lyrics" data-song-id="82932"><span class="tl-num">12</span><span class="tl-title">Unrequited Love</span><span class="tl-dur">3:14</span></div><div class="tl-song " ><span class="tl-num">13</span><span class="tl-title">Fair Chance</span><span class="tl-dur">3:57</span></div><div class="tl-song has-lyrics" data-song-id="82938"><span class="tl-num">14</span><span class="tl-title">Existential Dread</span><span class="tl-dur">0:51</span></div><div class="tl-song " ><span class="tl-num">15</span><span class="tl-title">It Is What It Is</span><span class="tl-dur">5:02</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_228172','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">La Bande-son Du Printemps 2020</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228124','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Moon Trip Radio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228170','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Musikexpress 04/20</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228171','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">On Cloud Nine (15 Tracks Of The Month&#x27;s Best Music)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228173','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">The Sound Of 2020 (15 Tracks Of The Year&#x27;s Best Music)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228127','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">græ</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228128','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">An Evening With Silk Sonic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228174','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">For The Love Of The King Volume IV: Party With Power</div><div class="disco-sub">CD, Comp, Gat</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228176','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Remixes Pt. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228175','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Women In Music Pt. III</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228129','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Yasuke</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228081','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">A Tribute To Ryuichi Sakamoto - To The Moon And Back</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228130','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Blue Water Road</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228070','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Cracker Island</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228134','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Heroes &amp; Villains</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228082','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Melt My Eyez See Your Future</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228133','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Minions: The Rise Of Gru (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228131','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Mr. Morale &amp; The Big Steppers</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228132','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Not Tight</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228083','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Ballads 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228137','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Cracker Island</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228136','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Louie</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228071','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">No More Lies</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228135','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Rádio Mistério</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228145','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Better Me Than You</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228143','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Chromakopia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228084','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Chupacabra</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228144','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Endless Planets</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228140','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Fearless Movement</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228138','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Head Rush</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228148','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Hyperdrama</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228141','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Jaguar II : Deluxe</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228147','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Maybe In Nirvana</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228142','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Timeless</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228146','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Why Lawd?</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228139','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Yo Gabba GabbaLand!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228085','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Balloonerism</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228177','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">NPR Music Tiny Desk Concert</div><div class="disco-sub">CD, Album, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228149','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Spirit Box</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228086','0',event)">
+  <div class="disco-year">2026</div>
+  <div><div class="disco-title">Don&#x27;t Be Dumb</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228150','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Cracker Island + Demon Days</div><div class="disco-sub">CD, Album, RE + CD, Album, RE + Box, Comp, Ltd, Sl</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_228151','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">GO:OD AM</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/yves-tumor-heaven-to-a-tortured-mind/" target="_blank" rel="noopener">Yves Tumor - Heaven To A Tortured Mind - Review - Loud And Quiet</a></div><div class=feed-snippet>After this fourth album and second for Warp, we are still none the wiser about exactly who or what   Yves Tumor   is. Opening track ‘Gospel For a New Century’ comes in on a bed of scratchy horns, rolling drums and stoned vocals, but with a clear sense of forward momentum. It is a</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pastemagazine.com</span></div><div class="feed-title"><a href="https://www.pastemagazine.com/music/yves-tumor/heaven-for-a-tortured-mind-review" target="_blank" rel="noopener">Yves Tumor Review: &#x27;Tortured Mind&#x27; Destroys Concept of Rock Music</a></div><div class=feed-snippet>Introducing Endless Mode: A New Games &amp; Anime Site from Paste  Yves Tumor’s new album opens with Sean Bowie shouting “I think I can solve it / I can be your all.” Later, on “Medicine Burn,” they claim “I can’t lift my own troubles,” then shout a reversal on single “Kerosene!”: “I</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2015/05/21/kamasi-washington-the-epic/" target="_blank" rel="noopener">Kamasi Washington: The Epic - Review</a></div><div class=feed-snippet>As has been noted elsewhere, many listeners will come to the music of Kamasi Washington through his work with Kendrick Lamar. Equally dense and inherently socially conscious, Washington’s music requires a great deal of time and effort to fully process. At a sprawling three hours,</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/20557-the-epic/" target="_blank" rel="noopener">Kamasi Washington: The Epic Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  It is probably impossible to discuss Kamasi Washington&#x27;s new record—all three impressive hours of it—without copping to at least some awareness of two extra-musical truths. The first of these holds that, as a member of the studio wrecking crew that brought Kend</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>independent.co.uk</span></div><div class="feed-title"><a href="https://www.independent.co.uk/arts-entertainment/music/reviews/cinematic-orchestra-review-to-believe-album-release-date-a8822431.html" target="_blank" rel="noopener">The Cinematic Orchestra, To Believe, album review: A genuinely remarkable comeback | The Independent | The Independent</a></div><div class=feed-snippet>Absence makes the heart grow fonder – which perhaps explains the tendency to hail the comeback of any bands who have been gone for more than three years. But   The Cinematic Orchestra  ’s is a genuinely remarkable comeback.  It’s been 12 years since DJ Jason Swinscoe and long-ter</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/the_cinematic_orchestra-to_believe" target="_blank" rel="noopener">The Cinematic Orchestra │ Exclaim!</a></div><div class=feed-snippet>It will surprise virtually no one that the latest from the Cinematic Orchestra is a drop-dead gorgeous slice of lush, soulful electronic pop. It is what they do, arguably better than anyone on the global stage.     Also unsurprising is how founders Jason Swinscoe and Dominic Smit</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theartsdesk.com</span></div><div class="feed-title"><a href="https://www.theartsdesk.com/new-music/album-brittany-howard-what-now" target="_blank" rel="noopener">Album: Brittany Howard - What Now</a></div><div class=feed-snippet>Best known for fronting Southern rockers Alabama Shakes, Brittany Howard has always been something of a rule breaker.              	 After bagging four Grammy Awards with the Shakes, Howard cut loose from the rollicking riffs with leather jacket-clad   punk   solo endevour Thunde</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/brittany-howard-what-now/" target="_blank" rel="noopener">Brittany Howard: What Now Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Almost immediately after Alabama Shakes broke through with tasteful retro-soul style, Brittany Howard pushed back against categorization. Her band’s Grammy-winning 2015 record, Sound &amp; Color, borrowed from touchstones as far-reaching as Y2K post-punk, Erykah Ba</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2017/10/16/kamasi-washington-harmony-difference/" target="_blank" rel="noopener">Kamasi Washington: Harmony of Difference review</a></div><div class=feed-snippet>In the two years since he released his sprawling, triple-disc album   The Epic  , saxophonist Kamasi Washington has become the de facto savior of modern jazz, bringing new found relevance and accessibility to an art form that has by some accounts become the rarified realm of virt</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/chromeo-head-over-heels/" target="_blank" rel="noopener">Chromeo: Head Over Heels Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Karl Marx said that history repeats “the first time as tragedy, the second as farce.” Like a slap bass or Zapp drum, it’s an irresistible cliché, but useful. Chromeo first got me thinking about Marx because they got me thinking about Daft Punk. Like the louche </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theartsdesk.com</span></div><div class="feed-title"><a href="https://www.theartsdesk.com/new-music/album-justice-hyperdrama" target="_blank" rel="noopener">Album: Justice - Hyperdrama review - same old vibe, fresh sounds</a></div><div class=feed-snippet>Album: Justice - Hyperdrama |    reviews, news &amp; interviews                  Album: Justice - Hyperdrama            Album: Justice - Hyperdrama  French electronic dance stalwarts return from eight-year break in fine fettle           Crossbones        Justice are a couple of super</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/albums/justice-hyperdrama-reckon-with-their-place-in-electronic" target="_blank" rel="noopener">Justice: Hyperdrama Review - | Electronic | The Line of Best Fit</a></div><div class=feed-snippet>Two words have plagued Justice since the French duo of Gaspard Augé and Xavier de Rosnay began releasing their earliest tracks – Daft Punk. Unfortunately, there’s been a perpetual yin and yang in the timing of both artist&#x27;s releases and the natural comparisons of locale, musical </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/justice-hyperdrama/" target="_blank" rel="noopener">Justice: Hyperdrama Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  For a brief spell on Hyperdrama, Justice’s fourth studio album, it’s 1991 all over again and the rave gods are raining down lightning bolts from on high. Justice have always been time travelers, and on “Generator,” the album’s second track, they zap us back to </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/justice-hyperdrama-album-review" target="_blank" rel="noopener">Justice Ditch the Clutter on &#x27;Hyperdrama&#x27; │ Exclaim!</a></div><div class=feed-snippet>If you&#x27;re talking about French disco-funk and you&#x27;re not talking about Daft Punk, you&#x27;re probably talking about   Justice.   Few have challenged the former&#x27;s supremacy, but Justice arguably came closest in 2007 with their electrifying debut (Daft Punk&#x27;s seminal   Homework   came </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/album/justice-hyperdrama-album-review-3749457" target="_blank" rel="noopener">Justice - &#x27;Hyperdrama&#x27; review: a blockbuster return</a></div><div class=feed-snippet>NME Review:  The French duo’s first record in eight years – which stars Tame Impala and Thundercat – features their best songs since their 2007 debut  It will not shock you that, on an album appropriately titled ‘Hyperdrama’, Justice have absolutely put their laces through it. Th</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>mixmag.net</span></div><div class="feed-title"><a href="https://mixmag.net/feature/april-2017-18-albums-you-need-to-hear-this-month/19" target="_blank" rel="noopener">April: 18 albums you need to hear this month - Albums - Mixmag.net</a></div><div class=feed-snippet>Albums     Thundercat, Talaboman, Kingdom and more        Mixmag Staff     31 March 2017              Depeche Mode &#x27;  Spirit&#x27; (Columbia)     This album gets off to a barnstorming start. ‘Backwards’ and ‘Revolution’ are among the most anthemic things Depeche Mode have done this ce</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/albums-of-the-week-nine-inch-nails-bebe-rexha-and-panic-at-the-disco-a3869891.html" target="_blank" rel="noopener">Albums of the week: Nine Inch Nails, Bebe Rexha and Panic! At the Disco | London Evening Standard | The Standard</a></div><div class=feed-snippet>Nine Inch Nails - Bad Witch  “I eat your loathing, hate, and fear,” warns Trent Reznor amid the sulphuric hurricane of Nine Inch Nails in assault mode. “Should probably stay away from here.”  Oh but it’s so comfy! The percussion sounds like it’s corroding in real time, the guitar</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>independent.co.uk</span></div><div class="feed-title"><a href="https://www.independent.co.uk/arts-entertainment/music/reviews/album-reviews-sleaford-mods-english-tapas-stormzy-gang-signs-and-prayer-thundercat-drunk-a7594086.html" target="_blank" rel="noopener">Album reviews: Sleaford Mods - English Tapas, Stormzy - Gang Signs &amp; Prayer, Thundercat​ - Drunk, and more | The Independent | The Independent</a></div><div class=feed-snippet>Sleaford Mods,   English Tapas  ★★★★☆  Download: Time Sands; Snout; Drayton Manored; Carlton Touts; Messy Anywhere  Since Sleaford Mods released Key Markets in 2015, things have changed radically, and arguably not for the better. Indeed, the general trajectory of creeping decline</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/181185-teebs-e-s-t-a-r-a-2495666243.html" target="_blank" rel="noopener">Teebs: E S T A R A » PopMatters</a></div><div class=feed-snippet>Teebs  Brainfeeder  2014-04-07  “Easy Listening” can be a derogatory term. The connotations are of elevator rides, music labeled “Adult Contemporary”, and Kenny G. Teebs’ (aka Mtendere Mandowa) newest album   E S T A R A   isn’t easy listening, but it is one of the easiest listen</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/208221-thundercat-it-is-what-it-is.php" target="_blank" rel="noopener">AOTY Summary - Thundercat - It Is What It Is (User: 75/Critic: 80)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 75/100 (based on 2020 ratings) Critic Score: 80/100 (based on 35 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/it-is-what-it-is/thundercat" target="_blank" rel="noopener">Metacritic Summary - Thundercat - It Is What It Is (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 23 critic reviews Distribution: +22 ±23 -23</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/thundercat-it-is-what-it-is/" target="_blank" rel="noopener">Thundercat - It Is What It Is - Review - Loud And Quiet</a></div><div class=feed-snippet>Since his break-out collaboration with   Kendrick Lamar   on his 2015 masterpiece   To Pimp A Butterfly  , which built upon the considerable reputation he’d garnered through his work with Flying Lotus, Suicidal Tendencies and others,   Thundercat   has swiftly graduated from a mu</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>ft.com</span></div><div class="feed-title"><a href="https://www.ft.com/content/bea6f31a-7292-11ea-ad98-044200cb277f" target="_blank" rel="noopener">Client Challenge</a></div><div class=feed-snippet>Accessibility help  Skip to navigation  Skip to content  Skip to footer  Subscribe to unlock this article  Try unlimited access  Only   €1   for 4 weeks  Then   €69   per month. Complete digital access to quality FT journalism on any device.  Cancel anytime during your trial.  Ex</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>rollingstone.com</span></div><div class="feed-title"><a href="https://www.rollingstone.com/music/music-album-reviews/thundercat-it-is-what-it-is-979753/" target="_blank" rel="noopener">Thundercat&#x27;s &#x27;It Is What It is?&#x27;: Album Review</a></div><div class=feed-snippet>Rolling Stone Review:  Rollingstone Logo        Click to expand the Mega Menu         Click to Expand Search Input               	Music    	Politics    	TV &amp; Movies    	Culture    	RS Recommends          	Got A Tip?     	Account     	Welcome    	Manage Account    	Manage Print Ac</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2020/apr/04/thundercat-it-is-what-it-is-review-stephen-bruner" target="_blank" rel="noopener">Thundercat: It Is What It Is review – love, loss and hyper-speed star jumps | Thundercat | The Guardian</a></div><div class=feed-snippet>F  ew virtuoso jazz bassists could a spend a decade in a legendary thrash punk band and then swap all the shredding to tour with Snoop Dogg, purveyor of languid west coast hip-hop. It’s a rare musician, too, who can combine writing   songs for his cat, Tron  , with picking up a G</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-thundercat-it-is-what-it-is/" target="_blank" rel="noopener">Album Review: Thundercat – It Is What It Is – Beats Per Minute</a></div><div class=feed-snippet>[Brainfeeder; 2020]     It Is What It Is   is the fourth album from Stephen Bruner under his   Thundercat   moniker, and it’s his most solemn to date. From the title to the cover and into the music, this is Thundercat at his most reserved – although he still takes a couple of opp</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/thundercat-it-is-what-it-is/" target="_blank" rel="noopener">Thundercat: It Is What It Is Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Thundercat the bassist and Thundercat the lyricist arise from separate sides of Stephen Bruner’s brain. The former is a fleet-fingered virtuoso, plucking out lines as dazzling and complex as a star system. The words on top of those basslines, meanwhile, are far</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>xsnoize.com</span></div><div class="feed-title"><a href="https://www.xsnoize.com/album-review-thundercat-it-is-what-it-is/" target="_blank" rel="noopener">ALBUM REVIEW: Thundercat - It Is What It Is</a></div><div class=feed-snippet>Stephen Lee Bruner aka Thundercat is best known for producing Kendrick Lamar’s 2015 album To   Pimp a Butterfly   earning Lee a Grammy. However there so much more to this jazz enthusiast than this.  Despite being in a boyband at aged fifteen and playing bass in Los Angeles punk b</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/thundercat-it-is-what-it-is-review/" target="_blank" rel="noopener">Thundercat — It Is What It Is | The Quietus</a></div><div class=feed-snippet>It Is What It Is     With stomping bass lines and celestial synths, Thundercat&#x27;s It Is What It Is makes an expansive record for intensive times, finds Zara Hedderman                    “Hi, Hello? Is anybody there? Let me know if you can hear me. It feels so cold and so alone.”  </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/thundercat-it-is-what-it-is/" target="_blank" rel="noopener">Thundercat - It Is What It Is | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>An inspired album that embraces difference...                                                     01 · 04 · 2020                                                      Thundercat   says his latest album is “about love, loss, life and the ups and downs that come with that”, and it’s</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1984</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Louis Cole,DOMi &amp; JD Beck,The Internet,Free Nationals,Steve Lacy</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">funk,electronic,jazz,soul,seen live</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Stephen Bruner</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">2 tengo / 120 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">26</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://twitter.com/Thundercat" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="http://www.youtube.com/user/thundercattheamazing" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="https://www.discogs.com/artist/1800656" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://www.whosampled.com/Thundercat/" target="_blank" rel="noopener">WhoSampled</a><a class="net-link" href="http://en.wikipedia.org/wiki/Thundercat_(musician)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">DOMi &amp; JD Beck</div><div class="similar-item">Louis Cole</div><div class="similar-item">Free Nationals</div><div class="similar-item">Steve Lacy</div><div class="similar-item">The Internet</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Thundercat</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"82940": {"lyrics": "Hey, yo\r\nYo, hey, hey\r\nYo, hey\r\nYo, hey, hey\r\n\n\nHey, yo\n\nYo, hey, hey\n\nYo, hey\n\nYo, hey, hey", "source": "lyrics.ovh", "title": "How Sway", "album": "It Is What It Is"}, "82931": {"lyrics": "You say you ain't got time for games\r\nNo more games\r\nBut the world got time for games with you\r\nPlay your own\r\nPlaying with your money and your heart\r\nJust admit you don't know what to do\n\nI've seen a lot of things come and go\n\nLots of pimps and tons of hoes\n\nHow this ends, we'll never know\n\n\n\nA king in his castle\n\nA king of the hill\n\nWasting his time\n\nChasing cheap thrills\n\nHe knows it's gonna cost him\n\nGod knows how much\n\n\n\nBut you know you gotta pay or play (pay or play)\n\nAt the end of the day (at the end of the day)\n\nPlaying with your money and your heart\n\nThere's got to be another way\n\n\n\nA king in his castle\n\nA king of the hill\n\nWasting his time\n\nChasing cheap thrills\n\nHe knows it's gonna cost him\n\nGod knows how much", "source": "lyrics.ovh", "title": "King of the Hill", "album": "It Is What It Is"}, "82929": {"lyrics": "Do you mind if I walk around\r\nA little\r\n'Cause I'm just a little drunk and I wanna come party with you\r\nA little\r\nCan I look into your eyes\r\nI can tell that you're high, too\n\nThat's okay baby, 'cause I just wanna party with you\n\n'Cause when we get the feeling, baby\n\nI just wanna party with you\n\nAll night\n\n\n\nSomeone call my phones 'cause I keep blowing my time\n\n'Cause if I'm victim from you baby, then I'm runnin' round on my phone\n\nIt's my problem, it's because I'm seein' too much, baby\n\nSorry if I give you PTSD\n\n\n\nBut I just wanna party with you\n\nAll night\n\nBecause you make me happy\n\nThat's right\n\nI wanna come and party with you\n\nTonight\n\nBecause you're makin' me feel\n\nAlright", "source": "lyrics.ovh", "title": "Funny Thing", "album": "It Is What It Is"}, "82941": {"lyrics": "Ooh-ooh-ooh\r\nOoh-ooh-ooh\r\nOoh-ooh-ooh\r\nOoh-ooh-ooh\r\nOoh-ooh-ooh\r\nOoh-ooh-ooh\n\n\n\nHow I feel?\n\nIs this real?\n\nIs this real?\n\nIs this real?", "source": "lyrics.ovh", "title": "How I Feel", "album": "It Is What It Is"}, "82930": {"lyrics": "Do the fuckin' happy dance\r\nEven when you're really fuckin' mad\r\nI guess that it's supposed to subside\r\nEven though you're probably really mad\r\nEven if you're really, really sad\r\nYou can probably be worse\n\nJust have that sink in for a while\n\nIt's okay if it's not goin' your way\n\nIt never was\n\nDon't believe their hype\n\nIt's probably all covered in lies\n\nI should take my own advice\n\nEven if it hurts, it's always gonna hurt the same\n\nHurt the same\n\nDance away the pain\n\nIt's gonna be alright\n\nJust do the fuckin' dance\n\nEven if you started to cry\n\nIt's okay\n\nEverything will be alright\n\nTake your time, Rome wasn't built in a day\n\nIt's okay, it's time to dance away your pain\n\nIt's alright\n\nJust do the happy dance\n\nEven if you're not alright\n\nIt's okay\n\nJoy inside your pain\n\nThat's alright\n\nSometimes pain, it just fades\n\nAnd then you'll breathe\n\nJust dance\n\nYou will be alright\n\nKeep dancin'\n\nEven though you're not alright again\n\nIt's alright\n\nDance\n\nThe sun will eventually shine", "source": "lyrics.ovh", "title": "Miguel’s Happy Dance", "album": "It Is What It Is"}, "82936": {"lyrics": "I feel kinda fly standing next to you\r\nBaby girl, how do I look in my durag?\r\nWould you tell me the truth?\r\nStay with me and love me through the night\r\nEndlessly\r\nI'ma keep on all my chains, when I'm making love to you\n\nHold me close and let me squeeze you tight\n\nThrough the night\n\nBut baby girl, how do I look in my durag?\n\nWould you tell me the truth?\n\n\n\nDo you like my new whip?\n\nWatch me go zoom, zoom\n\nBaby girl, how do I look in my durag?\n\nWould you tie the drapes?\n\nStay with me and love me through the night\n\nEndlessly\n\n\n\nI just wanna know how you feel\n\nTell me, am I doing it right?\n\nI may be covered in cat hair, but I still smell good\n\nBaby let me know, how do I look in my durag?\n\nDon't bother me, let me rock you all night long\n\nI'm tryna impress you girl\n\nLet me know, how do I look in my durag?\n\nI'm tryna get intimate\n\nLet me love you like you never been before, baby\n\nAhh, ahh, ahh, ahh, ahh\n\nOoh, ooh\n\n\n\nYou don't have to like my video games or my comic books\n\nBut baby girl, how do I look in my durag?\n\nDid I tie it right?\n\nDid you wear that dress just for me?\n\n'Cause I'm tryna smash\n\nBaby girl, I'ma smash in my durag\n\n'Cause it's only right\n\n\n\nDo you like the way my ice drips in the light?\n\nBaby girl, do you like me in my durag?\n\nLet me know\n\nWould you let me know?\n\nLet me know, girl\n\nLet's make love\n\nUntil we fall asleep\n\nI like the way you feel\n\nNext to me\n\nBaby you look so good in this moonlight\n\nStay with me and love me through the night, baby\n\nLet's make love\n\nUntil we fall asleep", "source": "lyrics.ovh", "title": "Dragonball Durag", "album": "It Is What It Is"}, "82933": {"lyrics": "Somewhere beneath the stars\r\nBeyond just more of our space\r\nNothing is yours, nothing is mine\r\nWe are decaying over time\r\nI'm gonna find someone to love\r\nLet's go together, innerstellar love\n\n\n\nInnerstellar love\n\nOoh-ooh\n\nAh, ah, ah", "source": "lyrics.ovh", "title": "Innerstellar Love", "album": "It Is What It Is"}, "82932": {"lyrics": "Lost in the flames of love\r\nUnrequited love\r\nTime won't always heal\r\nAnd it eats at my mind\r\nBecause you're the one that got away\n\nI've been searching high and low\n\nWondering where my feelings go\n\nNothing feels the same 'cause\n\nThere's no one like you, no one like you\n\nAnd even though you're far away\n\nEven if your time decays\n\nNothing feels quite the same\n\nYou're the one that got away\n\nUnrequited love\n\n\n\nSometimes I feel low\n\nTried to hold my breath\n\nSomewhere deep in space\n\nAnd I felt like you understood\n\nWhat it truly means to be in love\n\n\n\nBaby, you're the one\n\nThe one that got away\n\nThis is what it feels like, do have regrets\n\nIt is what it is\n\nNow I'm wide open\n\nIt's so hard to focus\n\nNow that it's the end\n\nI guess you'll always be\n\nThe one that got away", "source": "lyrics.ovh", "title": "Unrequited Love", "album": "It Is What It Is"}, "82938": {"lyrics": "Sometimes, existential dread\r\nCome ringin' through, loud and clear\r\nI'll adjust and simply let go\r\nI guess it is what it is\r\nI'm not sure, of what's comin' next\n\nBut I'll be alright\n\nAs long as I keep breathin'\n\nI know I'll be alright\n\nI know I'll be alright", "source": "lyrics.ovh", "title": "Existential Dread", "album": "It Is What It Is"}, "82909": {"lyrics": "Sometimes you have to let go\r\nTo free fall away\r\nI won't judge you anymore\r\n'Cause sometimes I needed to\r\nFree fall far away\r\nOut of sight, out of mind\n\n\n\nI'm so tired\n\nWhere can I lay my head?\n\nI'll just close my eyes\n\nHope I wake up dead\n\nDon't want to live without you\n\nDon't leave me out here to die\n\n\n\nMaybe another time and space\n\nWhen I look you in the face\n\nFar, far away\n\nMaybe in another life", "source": "lyrics.ovh", "title": "Lava Lamp", "album": "Drunk"}, "82914": {"lyrics": "I'm drowning away all of the pain\r\nTill I'm totally numb\r\nSometimes you want to feel alive\r\nBut not on someone else's time\r\nMorning heartache\n\nSenses your love\n\nI just can't catch a break\n\nSquirrels and snakes keep me on my toes\n\nWill you go down with me?\n\nDon't care what you say\n\nSo many feels, bro\n\nLOL, I'm so over it\n\n'Cause I think he's real\n\nI'd rather be up my mind\n\nThan to be dead alive\n\n\n\nI'm drowning away all of the pain\n\nTill I'm totally numb\n\nSometimes you want to feel alive\n\nBut not on someone else's time\n\n\n\n(Baby) I just can't catch a break", "source": "lyrics.ovh", "title": "Drunk", "album": "Drunk"}, "82922": {"lyrics": "Here it comes\r\nIn and out and around\r\nFeeling bare\r\nAlmost there\r\nHere it comes\r\nThis is the best part\n\nThis is the best part\n\nGetting weak\n\nBut I'm doing fine\n\nHow are you?\n\nHow are you?\n\nEverything and nothing\n\nTwirling around in my head\n\nAll at once\n\nAll at once\n\n\n\nWhere am I going?\n\nCan you take me with you?\n\nCan you take me with you?", "source": "lyrics.ovh", "title": "Where I’m Going", "album": "Drunk"}, "82911": {"lyrics": "I feel weird\r\nComb your beard, brush your teeth\r\nStill feel weird\r\nBeat your meat, go to sleep\r\nOoh, ooh, ooh, ooh\n\nI think I left my wallet at the club\n\nYeah, yeah, yeah, yeah\n\nOoh, ooh, ooh\n\nJesus, take the wheel\n\n\n\nI feel weird\n\nComb your beard, brush your teeth\n\nStill feel weird\n\nBeat your meat, go to sleep\n\n\n\nOoh, ooh, ooh, ooh\n\nI think I left my wallet at the club\n\nYeah, yeah, yeah, yeah\n\nOoh, ooh, ooh\n\nJesus, take the wheel\n\n\n\nI feel weird\n\nComb your beard, brush your teeth\n\nStill feel weird\n\nBeat your meat, go to sleep\n\n\n\nI think I left my wallet at the club", "source": "lyrics.ovh", "title": "Captain Stupido", "album": "Drunk"}, "82915": {"lyrics": "I'm your biggest fan, but I guess that's just not good enough\r\nIs it cause I wear my hair in or because I like to play Diablo\r\nDon't act like you don't know what I'm talking 'bout\r\nCause I really don't wanna have to spell it out\r\nAnd next time you call me\r\nI'm gon' sit and stare at the screen\n\nWaiting for the call to end\n\n\n\nYou stuck me in the friendzone\n\nThat's that bullshit\n\nI'm gonna play Diablo either way\n\nYou can go or you can go\n\n\n\nBecause I'd rather play Mortal Kombat anyway, hey\n\nI want a love like Johnny Cage\n\nIf you're not bringing bottles I suggest you start to walk away\n\nBitch don't kill my vibe\n\nI can tell you've kinda got uncomfortable\n\nSo let me break it down for you\n\nDon't call me, don't text me, after 2am\n\nUnless you plan on giving me some\n\nCause I got enough friends\n\n\n\nI will throw you in the garbage\n\n'Cause you play too many games\n\nI'm better off by myself\n\nLoving you's bad for my health\n\n\n\nNo one wants to be in the\n\nFriendzone\n\nFriendzone\n\nFriendzone", "source": "lyrics.ovh", "title": "Friend Zone", "album": "Drunk"}, "82919": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Uh Uh", "album": "Drunk"}, "82926": {"lyrics": "I want to go right, I'm safe on my block\r\nExcept for the cops\r\nWill they attack?\r\nWould it be 'cause I'm black\r\nI want to fly away off into space and into the sun\r\nWith all those spirits and space space dust and aliens\n\nWhere we belong\n\n\n\n(Fuck yeah!)\n\n\n\nAlthough it seems like it's all crashing down\n\nI just want to ride my bike\n\nThrough all the bullshit with the wind in my face\n\nMiss me with that nonsense\n\nI'm free as a bird (free)\n\nAnd light as the wind\n\nJust leave me alone (easy)\n\nJust let me ride off into space (space ride)\n\nThat's where I want to be (space ride)", "source": "lyrics.ovh", "title": "Jameel’s Space Ride", "album": "Drunk"}, "82923": {"lyrics": "When it rains, it pours\r\nOpen windows and closed doors\r\nAll the pretty light and sounds to open up the night\r\nFriends, they come and go\r\nThat's okay, I'm kind of bored\r\nLet's go hard, get drunk, and travel down a rabbot hole", "source": "lyrics.ovh", "title": "Rabbot Ho", "album": "Drunk"}, "82908": {"lyrics": "Young drifting light\r\nDrift on by\r\nShine on me\r\nThen pass me by\r\nPour me out\r\nThen leave me cold\n\nAnd when I die\n\nInto your light", "source": "lyrics.ovh", "title": "Jethro", "album": "Drunk"}, "82910": {"lyrics": "Sometimes you're alive\r\nSometimes you are dead inside\r\nWith the time to read between the lines of life and death\r\nSometimes it's okay\r\nSometimes it's the worst thing ever\r\nHopefully you work it off and get a DUI\n\n\n\nYou will see that it's not so bad\n\nThere's always tomorrow\n\n\n\nBottom of the glass\n\nAt this point you've made an ass\n\nAnd your friends will let you know tomorrow\n\n\n\nI'm so tired\n\n\n\nOne more glass to go\n\nWhere this ends we'll never know", "source": "lyrics.ovh", "title": "DUI", "album": "Drunk"}, "82917": {"lyrics": "3 o'clock, just can't close my eyes\r\nSomething's wrong with me\r\nNo, I can't deal, I can't go to sleep\r\nThere's something in my heart\r\nThe streets keep calling me\n\n3 o'clock, just can't close my eyes\n\nSomething's wrong with me\n\nNo, I can't deal, I can't go to sleep\n\nThere's something in my heart\n\nThe streets keep calling me", "source": "lyrics.ovh", "title": "3AM", "album": "Drunk"}, "82921": {"lyrics": "Into the fire\r\nBlack skies filled with smoke\r\nDarker horizons ahead\r\nOut of the pan and into the fire\r\nThe descent into madness\n\nBrightest day\n\nDarkest night\n\nThe inferno\n\n\n\nInto the fire\n\nBlack skies filled with smoke\n\nDarker horizons ahead (that's right)\n\nOut of the pan and into the fire\n\nThe descent into madness\n\n\n\nBrightest day\n\nDarkest night\n\nThe inferno\n\n\n\nBurn down to the madness, madness\n\nLeave your mind at the door\n\nCheck out...\n\nMadness, madness\n\nMadness, madness", "source": "lyrics.ovh", "title": "Inferno", "album": "Drunk"}, "82904": {"lyrics": "Travel through the light\r\n[?]\r\nTake me to the highest mountain\r\nAnd the lowest seas\r\nGlory of your light\r\nBreak through\n\n\n\nI want to experience all the light has to offer me\n\nBathing in your glow\n\nPatterns in the light\n\nPressing your frontiers\n\nTotally reborn\n\nDon't be afraid of death\n\nWe'll be gone in the twinkling of an eye\n\n\n\nEye\n\nEye\n\nEye", "source": "lyrics.ovh", "title": "Blackkk", "album": "Drunk"}, "82920": {"lyrics": "Restless nights in Tokyo\r\nWanna hear all the sounds and see all the sights\r\nFrom the Champs-Élysées to the Gundam Cafe\r\nGonna eat so much fish I think I'm gonna be sick\r\nGonna blow all my cash on anime (Yes!)\r\nDon't try to stop me 'cause I'm over 9000\n\nJust point me to the pachinko machines\n\nI'm think I'm Kenshiro, I think that I'm Goku\n\nCan I just stay one more day?\n\n\n\nReckless nights in Tokyo\n\nOh my god, it's Tokyo\n\n\n\nIt was premeditated, tried to get someone pregnant\n\nIt wasn't her fault, I'm just kind of psychotic\n\nLeft on my own, I would never come back\n\nI'd probably hide in the suicide forest (Shit!)\n\nThis all started when I was a boy\n\nI went to the dentist and he gave me a toy\n\nIt was Dragon Ball Z, a wrist-slap bracelet\n\nGoku fucking grew in me\n\n\n\nA love affair with Tokyo", "source": "lyrics.ovh", "title": "Tokyo", "album": "Drunk"}, "82905": {"lyrics": "Stuck in the clouds\r\nThat's my story and I'm sticking to it\r\nI'm high as a kite\r\nDon't bother me\r\nI'm out here probably doing the most\n\nFrom the minute I wake up I'm staring at the screen\n\nWatching the world go insane\n\nGotta stay connected so I know what's happening\n\nIn these streets\n\nThank God for technology cause where would we be if we couldn't tweet our thoughts?\n\nWon't you leave somethings to mystery?\n\nOpening your mouth removes all doubt\n\nSo be quiet\n\nTechnology is the key to it all\n\n\n\nWhere did I lose my phone at?\n\nDoesn't really matter because you're already behind the curve\n\nIt's okay to disconnect sometimes\n\nWe're out here doing the most", "source": "lyrics.ovh", "title": "Bus in These Streets", "album": "Drunk"}, "82918": {"lyrics": "Bittersweet memories cloud my faded mind\r\nAnd if I was so lucky, I could press rewind\r\nBut could it be I'm crazy?\r\n'Cause I've been wrong before\r\nLet a nigga know", "source": "lyrics.ovh", "title": "I Am Crazy", "album": "Drunk"}, "82913": {"lyrics": "Nobody move, there's blood on the floor\r\nAnd I can't find my heart!\r\nWhere did it go? Did I leave it in the cold?\r\nSo please give it back, cause it's not yours to take!\r\nIt must've fell when I lost my mind\r\nDeep in the cut, drowning in a pain\n\nSomebody help cause I can't find my way\n\nNobody move, nobody move!\n\n\n\n\n\nSomebody tell me how I'm supposed to feel\n\nWhen I'm sitting here knowing this ain't real\n\nWhy in the world would I give my heart to you?\n\nJust to watch you throw it in the trash\n\nI've been traveling so long, I don't think I can hold on\n\nWhere were you when I needed you the most?\n\nNow I'm sitting here with a black hole in my chest\n\nA heartless, broken mess", "source": "lyrics.ovh", "title": "Them Changes", "album": "Drunk"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

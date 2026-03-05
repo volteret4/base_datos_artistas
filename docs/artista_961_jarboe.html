@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jarboe — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Jarboe</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">J</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Jarboe</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip"><strong>2</strong> álbumes en colección</span><span class="meta-chip"><strong>23</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">Blackmouth</span><span class="tag">Skin (2)</span><span class="tag">Swans</span><span class="tag">Beautiful People Ltd</span><span class="tag">The Sweet Meat Love And Holy Cult</span><span class="tag">AEAEA</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/5cCzokwZSw5IRKcm7LpRbH" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://jarboe1.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://en.wikipedia.org/wiki/Jarboe" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/9b7130d0-558a-4599-b721-04b68c43aaad" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/65694" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Jarboe es un reconocido icono del rock experimental y post-industrial . Su ascenso dentro de la escena underground comenzó a partir de su entrada en los Swans en el año 1986 como teclista aunque comenzaría a asumir la voz principal a partir de discos como Holy Money.</p><p>Fue un momento de cambio para una de las bandas más representativas del movimiento No Wave de Nueva York que comenzó a introducir elementos acústicos en su música, aparte de tornar su interés hacia el cuestionamiento religioso y la experiencia mística. Antes del definitivo cambio musical de la formación lanzarían el proyecto paralelo World of Skin (o Skin simplemente).</p><p>En el año 1989 lanzaban su primer y único disco en un gran sello de proyección internacional, MCA, acercándose a elementos del folk y la música new age, aunque el resultado no fuera muy del agrado de Michael  Gira. Demasiado pop a pesar de hablar tratar la depresión, la muerte y la desesperación; y mal tratado por la industria. Así decidirían editar sus últimos tres discos en sellos independientes. El último, Soundtracks for the Blind daría entrada a muchos de los elementos que Jarboe ha desarrollado en su carrera en solitario... esto es experimentación electrónica, ambientaciones oscuras y tendencia a la épica post-industrial  con grandes dosis de teatralidad y espiritualidad y una puesta en escena muy atrayente. .Desde la definitiva separación de Swans, Jarboe se ha mostrado especialmente activa autoproduciendo gran cantidad de material a través de su web, colaborando con decenas de proyectos junto a Monica Richards, James Maynard Keenan (en A Perfect Circle y Puscifer) quién siempre ha alabado su inspiradora figura, The Agony Scene, Neurosis, Byla, Kirlian Camera o Jesu.Ha puesto la voz de los dibujos animados The Venture Brothers. Ha trabajado con artistas visuales procedentes de diversos campos, como el cine, la fotografía y el diseño, como Richard Kern, Cedric Victor, Beth B, Laura Levine, Wim Van De Hulst, Rochelle Heagh Phister y Auriea Harvey &amp; Michael Samyn.</p><p>Considerada una verdadera artista independiente del siglo XXI y una pionera de Internet en el campo de la música, Jarboe ha sido invitada a participar en “Artists and the Internet”, en la convención de CMJ de Nueva York. Ha grabado 14 álbumes en solitario, más de 20 con The Swans y más de 60 en colaboración con artistas visuales y sonoros de todo el mundo.</p><p>Discografía en solitario</p><p>Thirteen Masks (1991, SKY Records)</p><p>Red CD single (1991, Jarboe Records )</p><p>Beautiful People Ltd with Lary Seven (1993, Sub Rosa Records )</p><p>Warm Liquid Event CD single (1993, Sub Rosa Records )</p><p>Sacrificial Cake (1995, Alternative Tentacles )</p><p>Anhedoniac (1998, autoeditado  )</p><p>Disburden Disciple (2000)</p><p>Dissected (2002, autoeditado )</p><p>A Mystery of Faith: Unreleased Pieces - Swans + World of Skin (2004)</p><p>The Men Album CD (2005, Atavistic Records )</p><p>The Conduit CD (2005, Atavistic Records )</p><p>Mahakali CD (2008, The End Records )</p><p>Durga CD (2009, autoeditado)</p><p>Alchemic CD (2010, Twilight Records )</p><p>http://www.thelivingjarboe.com/</p><p>http://www.myspace.com/jarboeliving</p><p>. User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>1/194 en Discogs · 2 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_117759','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Walls</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117925','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Dry Lungs (A Compilation of Industrial Music From Around The World)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117806','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">A Screw</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117812','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Dry Lungs II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117807','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Greed</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117808','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Holy Money</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117926','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Insane Music For Insane People Vol. 8</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117927','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Insane Music For Insane People Vol. 9</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117809','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Public Castration Is A Good Idea</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117811','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Time Is Money (Bastard)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117810','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Time Is Money (Bastard) / A Screw</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117813','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Children Of God</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117928','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Empty Shadows</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117815','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Girl: Come Out</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117818','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">It&#x27;s Clean, It Just Looks Dirty</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117814','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">New Mind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117816','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">One Thousand Years</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117817','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Smack My Crack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117819','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Feel Good Now</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117823','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Indie Top 20 Volume V - Spirit Of Independents</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117820','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Love Will Tear Us Apart</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117821','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Shame, Humility, Revenge</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117822','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">The World Of Skin</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117824','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Can&#x27;t Find My Way Home</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117825','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Saved</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117826','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">The Burning World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117827','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Ten Songs For Another World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117828','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Body To Body Job To Job</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117760','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Thirteen Masks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117829','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">White Light From The Mouth Of Infinity</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117931','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Expand-O CD Tune Up 25</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117831','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Greed / Holy Money</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117929','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Hy! ...To Hypersonic (The Hyperium Compilation | Part II)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117930','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Hyperium Promo-Sampler</div><div class="disco-sub">CD, Album, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117830','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Love Of Life</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117832','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Omniscience</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117761','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Red</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117834','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">A Far Cry</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117932','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Cháng&#x27;é (Hyperium Asia Compilation)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117833','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Shrine</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117762','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Warm Liquid Event - 3 Mixes By Michael Gira (Swans)</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117835','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">The Great Annihilator</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117933','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Attack Of The Tentacles: An Alternative Tentacles Records Sampler</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117801','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Drainland</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_117764','1',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Sacrificial Cake</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_117764"><div class="tl-header"><span class="tl-header-name">Sacrificial Cake</span><span class="tl-header-info">Downtempo · Young God Records</span></div><div class="tl-song has-lyrics" data-song-id="87473"><span class="tl-num">1</span><span class="tl-title">Lavender Girl</span><span class="tl-dur">4:37</span></div><div class="tl-song has-lyrics" data-song-id="87474"><span class="tl-num">2</span><span class="tl-title">Ode to V</span><span class="tl-dur">7:26</span></div><div class="tl-song has-lyrics" data-song-id="87469"><span class="tl-num">3</span><span class="tl-title">Shimmer (instrumental)</span><span class="tl-dur">2:16</span></div><div class="tl-song has-lyrics" data-song-id="87467"><span class="tl-num">4</span><span class="tl-title">My Buried Child</span><span class="tl-dur">2:11</span></div><div class="tl-song has-lyrics" data-song-id="87478"><span class="tl-num">5</span><span class="tl-title">Not Logical</span><span class="tl-dur">5:26</span></div><div class="tl-song has-lyrics" data-song-id="87475"><span class="tl-num">6</span><span class="tl-title">Spiral Staircase</span><span class="tl-dur">4:25</span></div><div class="tl-song has-lyrics" data-song-id="87476"><span class="tl-num">7</span><span class="tl-title">Yum‐Yab</span><span class="tl-dur">2:55</span></div><div class="tl-song has-lyrics" data-song-id="87472"><span class="tl-num">8</span><span class="tl-title">Surgical Saviour</span><span class="tl-dur">4:17</span></div><div class="tl-song has-lyrics" data-song-id="87465"><span class="tl-num">9</span><span class="tl-title">Caché toi</span><span class="tl-dur">0:26</span></div><div class="tl-song has-lyrics" data-song-id="87471"><span class="tl-num">10</span><span class="tl-title">Tragic Seed</span><span class="tl-dur">2:13</span></div><div class="tl-song has-lyrics" data-song-id="87466"><span class="tl-num">11</span><span class="tl-title">Troll Lullaby</span><span class="tl-dur">3:11</span></div><div class="tl-song has-lyrics" data-song-id="87477"><span class="tl-num">12</span><span class="tl-title">Deflowered</span><span class="tl-dur">3:41</span></div><div class="tl-song has-lyrics" data-song-id="87464"><span class="tl-num">13</span><span class="tl-title">The Body Lover</span><span class="tl-dur">3:37</span></div><div class="tl-song has-lyrics" data-song-id="87468"><span class="tl-num">14</span><span class="tl-title">Shimmer</span><span class="tl-dur">3:18</span></div><div class="tl-song has-lyrics" data-song-id="87470"><span class="tl-num">15</span><span class="tl-title">Act III</span><span class="tl-dur">1:46</span></div><div class="tl-song has-lyrics" data-song-id="87479"><span class="tl-num">16</span><span class="tl-title">Troll</span><span class="tl-dur">7:41</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_117763','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Swans Related Projects 1995: M. Gira • Drainland / Jarboe • Sacrificial Cake</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117765','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Cache Toi</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117766','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Demos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117837','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Die Tür Ist Zu</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117836','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Life-Sense Revoked</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117767','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Sound Sketches</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117802','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Soundtracks For The Blind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117951','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">2. 9. 1987 Live In Brno</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117838','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Children Of God / World Of Skin</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117840','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Headmix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117839','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">I Am The Sun</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117768','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">My Delicate Beast</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117935','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Redemption 1+2 (Various Artists 86-93)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117934','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Theme: Desire</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117844','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">1692 / 2092</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117769','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Anhedoniac</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117936','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Got Ink?</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117847','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Isles Of The Blest</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117842','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Number One Of Three</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117845','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Swans Are Dead</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117937','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Carnival Within (A Tribute To Dead Can Dance)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117841','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Futility Goddess</div><div class="disco-sub">CD, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117843','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Trance EP</div><div class="disco-sub">CD, EP, Ltd, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117846','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">What Is Eternal</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117848','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">34:13</div><div class="disco-sub">CD, EP, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117854','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Anthems From The Pleasure Park</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117850','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Dopamine Quest</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117849','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">In Sweet Sorrow</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117853','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Number One Of Three / 34:13</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117851','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Pixies Fuckin&#x27; Die! (A Tribute)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117770','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Slices From The Disburden Disciple</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117852','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Various Failures 1988-1992</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117938','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">What&#x27;s The Word Vol. 1</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117855','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Abnormal Love</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117772','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Disburden Disciple</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117771','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Over</div><div class="disco-sub">CD, Ltd, Num, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117939','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Summon Room: A Compilation Of Spoken Word Artists</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117940','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">The Unaccompanied Voice (An A Capella Compilation)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117856','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">The Woman In The Dunes</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117857','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Zann</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117858','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">La Prochaine Fois</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117859','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">:Per:Version: Vol.3</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117861','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">An Evil Heat</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117941','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Apocalypse Always</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117773','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Dissected - A Collection Of Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117860','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">God Is Mine</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117862','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Forever Burned</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117942','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Music With Attitude - Volume 55</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117774','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Neurosis &amp; Jarboe</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117863','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Thirteenth Step</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117867','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">A Pleasant Fiction</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117776','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Beautiful People Ltd</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117943','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Electronic Thisturbance</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117865','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Invisible Front. 2005</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117864','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Rivulets / Marc Gartman</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117944','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Staf Diecinueve</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117866','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Tribute To Dead Can Dance: The Lotus Eaters</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117775','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">_Process</div><div class="disco-sub">CD, Album, Ltd, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117868','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">CD Side 31</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117869','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Elegy Sampler 38</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117777','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">The Men Album</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117945','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">How To Destroy The Universe : Part 5</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117874','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Humility</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117873','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">InfraWarrior</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117872','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Love That&#x27;s Last (A Wholly Hypnographic &amp; Disturbing Work Regarding Oxbow)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117871','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Rising (06.06.06)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117870','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">SeieS</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117778','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">The Conduit</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117779','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">The End</div><div class="disco-sub">CD, Album, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117876','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">&quot;V&quot; Is For Vagina</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117875','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Antibothis CD</div><div class="disco-sub">CD, Comp, Boo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117877','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Eater Of Birds</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117946','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Entulho Sonoro 4 / Thisagree &amp; Shadow</div><div class="disco-sub">CD, Comp, Ltd, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117878','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Lifeline</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117780','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Magick For Prudence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117781','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Viscera</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117782','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Dark Consort</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117952','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Disc Is Eighties 2 - Rare Remixes From The Past</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117880','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Elegy Sampler 56</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117879','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Elixirs</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117947','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Face The Colossus</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117784','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">J²</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117881','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Like Black Holes In The Sky: The Tribute To Syd Barrett</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117783','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Mahakali</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117785','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Alchemic</div><div class="disco-sub">CD, Album, Gol</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117882','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Bitter River</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117885','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Forgive Us Our Trespasses</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117883','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Gin</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117948','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Scott Walker - 30 Century Man (Music Inspired By The Film)</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117949','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Gospels Of The Gash</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117884','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Harvest Floor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117886','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Cop/Young God · Greed/Holy Money</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117786','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Dark Consort / Alchemic</div><div class="disco-sub">CD, Album + CDr, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117887','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Stains Of Resignation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117787','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Summer Mothercrow</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117788','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Path</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117891','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Alchemic Heart</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117888','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Anatomy Of A Tear</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117889','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">As The Valley Of Death Becomes Us Our Silver Memories Fade</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117892','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Asylum</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117950','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Delirious Music For Delirious People</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117890','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Even Weight</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117893','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Empires Should Burn...</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117789','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Money</div><div class="disco-sub">CD, Mini, Ltd + Box</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117895','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Seer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117894','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">There I Saw The Grey Wolf Gaping</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117896','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Ζήτω Ο Θάνατος</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117901','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">A Scattering Time</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117898','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Blindness Of The Sun</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117790','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Dreams</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117791','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Indemnity</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117897','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Rebellion Hymns</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117902','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Sister</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117899','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">The Word As Power</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117900','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Zaplešimo Grešnici</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117904','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Drink The New Wine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117903','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Gehenna</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117792','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Jarboe &amp; Helen Money</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117906','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">MITRA Music For Nepal</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117905','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">White Light From The Mouth Of Infinity / Love Of Life</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117909','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Scanni</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117907','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Scanni Remix EP 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117908','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Scanni Remix EP 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117910','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Thismorphia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117793','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Artbox</div><div class="disco-sub">CD, Album, RE + CD, RE + 2xCD + Box, Comp, Dlx, Lt</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117794','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">As Mind Dissolves As Song</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117911','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Horrific Honorifics</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117803','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">The Great Annihilator - Drainland</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117912','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Deliberate Brakes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117804','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Soundtracks For The Blind / Die Tür Ist Zu</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117795','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">The Cut Of The Warrior</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117913','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Before The Tears Came</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117805','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Blackmouth (Deluxe Edition)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117796','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Blackmouth: To Forget Time</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117914','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Elegy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117915','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117798','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">A Tulpa</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117916','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Black House</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117918','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Children Of God • Feel Good Now</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117917','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Ex Mortis</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117797','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Illusory</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117921','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Ondinata. Songs For Ondine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117920','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Tholos Gateway</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117919','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Without The Moon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117799','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Skin Blood Women Roses</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117800','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Whiteout</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117922','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">The Reprobate</div><div class="disco-sub">CD, Album, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117924','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Amsterdam 88</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_117923','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Haltern 1988</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>12</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theartsdesk.com</span></div><div class="feed-title"><a href="https://www.theartsdesk.com/new-music/album-swans-beggar" target="_blank" rel="noopener">Album: Swans – The Beggar review - Michael Gira’s shamanic crew return with two hours of brooding heft and grit</a></div><div class=feed-snippet>It’s some 40 years since Swans first made a name for themselves through the sheer volume of their live performances and provocative song titles like “Time is Money (Bastard)” and “Raping a Slave”. Irritated by this reputation though, it wasn’t long before band leader Michael Gira</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-swans-the-beggar/" target="_blank" rel="noopener">Album Review: Swans – The Beggar – Beats Per Minute</a></div><div class=feed-snippet>[Young God/Mute; 2023]     ◒ a postcard:     Hey Michael, it’s been a while. I’m happy to hear that you’re doing well – or as good as possible in the rumbling of the 21  st   century. Part of me has this vision of our time as the labor of a new man, but I suspect the same is true</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2012/08/swans-the-seer-young-god/" target="_blank" rel="noopener">Review: Swans, &#x27;The Seer&#x27;</a></div><div class=feed-snippet>8     SPIN Rating:   8 of 10  Release Date:   August 28, 2012  Label:   Young God        Over 11 Swans and five Angels of Light albums, the mercilessly stern Michael Gira has played prison warden, funeral director, S&amp;M slavemaster,   Faces of Death   documentarian, executioner, w</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/swans-the-seer-102802" target="_blank" rel="noopener">Swans – The Seer | The Line of Best Fit</a></div><div class=feed-snippet>If you believe Swans leader Michael Gira,   The Seer   is the culmination of thirty years’ worth of work. I’m not inclined to call him a liar. Through whatever medium he’s used to deliver his art, be that Swans, Angels of Light or his equally captivating solo acoustic performance</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2012/08/album-review-swans-the-seer-2/" target="_blank" rel="noopener">Album Review: Swans - The Seer</a></div><div class=feed-snippet>The bulk of the 32 minute title track on   The Seer   is two chords, one tritone apart from each other, played over and over again. The interval –   once thought to actually be demonic   – heaves back and forth, collapsing and recollecting like throwing a two-ton burlap sack of n</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-swans-the-seer/" target="_blank" rel="noopener">Album Review: Swans – The Seer – Beats Per Minute</a></div><div class=feed-snippet>[Young God; 2012]  Not many albums get the kind of progressive documentation that   The Seer   received prior to its release. There was a live album earlier this year (  We Rose From Your Bed With The Sun In Our Head  ) that featured almost an hour’s worth of material that ended </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/16964-the-seer/" target="_blank" rel="noopener">Swans: The Seer Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Swans are a band that conjure primal forms of power: thunder and lightning, fire and brimstone, master over slave, predator over prey. Their earliest albums came out in the wake of New York&#x27;s no wave scene, a loose, radical contest to see who could make rock&#x27;n&#x27;</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/swans/seer" target="_blank" rel="noopener">Swans: The Seer - Music Review - No Ripcord</a></div><div class=feed-snippet>Swans   The Seer     (Young God Records)     To delve into the work of Michael   Gira   is to accept the man’s excesses as well as his triumphs.  Musically speaking, the impresario of No Wave’s longest living entity, Swans,   Gira   has cultivated a grand and amorphous canon that</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/17185/reviews/4145372" target="_blank" rel="noopener">Album Review: Swans - The Seer / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>Michael Gira: &#x27;  The Seer   took 30 years to make. It’s the culmination of every previous   Swans   album, as well as any other music I’ve ever made…&#x27;       Swans are a band that attracts superlatives. I’m not going to argue for Swans as the best, or the heaviest, the loudest, or</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2025/06/04/swans-birthing-mute/" target="_blank" rel="noopener">Swans - Birthing (Mute) - God Is In The TV</a></div><div class=feed-snippet>Not unlike their now-vintage krautrock precursors (leader   Michael Gira   is a fan of   Kraftwerk  ’s album   The Man Machine  ); improvisation and live performance, along with several new studio pieces, are the essence of   Swans  ’   Birthing   – their seventeenth studio album</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/68856-jarboe-sacrificial-cake.php" target="_blank" rel="noopener">AOTY Summary - Jarboe - Sacrificial Cake (User: 75/Critic: 75)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 75/100 (based on 1995 ratings) Critic Score: 75/100 (based on 2 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/131225-jarboe-the-cut-of-the-warrior.php" target="_blank" rel="noopener">AOTY Summary - Jarboe - The Cut of the Warrior (User: 64/Critic: 65)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 64/100 (based on 0 ratings) Critic Score: 65/100 (based on 1 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Swans,Michael Gira,Diamanda Galás,Coil,Foetus</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">experimental,Avant-Garde,darkwave,industrial,post-punk</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Jarboe La Salle Devereaux</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">1 tengo / 194 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">12</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">18</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/TheLivingJarboe" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/jarboe_living" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://www.instagram.com/jarboeliving" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://jarboe1.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://soundcloud.com/jarboe-living" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/65694" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://en.wikipedia.org/wiki/Jarboe" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Jyoti</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Jarboe</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"87471": {"lyrics": "when you touch yourself again through me\r\nlove is the roaming tragedy\r\nwhen you touch yourself again through me\r\nlove is my roman polanski\r\nwhen you touch yourself again through me\r\nlove is the roman tragic seed\n\ntragic seed", "source": "lyrics.ovh", "title": "Tragic Seed", "album": "Sacrificial Cake"}, "87474": {"lyrics": "obey the strange-haired woman with sad singing lips \nthe child of pleasure unbound \nher bud and bloom are tortured execution\r\nthe valley of innocence - purgatory's caress\r\na ritual awakening \n\ntransport transformation \n\nin her altar of temptation \n\ntaste of bliss, annunciation \n\n\n\ntreasure book and temple \n\neternal idol mystica\n\ntranscendental satisfaction\n\nthe sweet meat - love and holy cult \n\n\n\nravished demons speak in tongues \n\nsoak emotion dogs \n\nthe other world\n\nbverwhelm corruption of\n\n\n\nlost in the labyrinth \n\nrevalation \n\nlost in the labyrinth\n\nthunderbolt sensation\n\n\n\ncabalistic kiss, electric spectre \n\nsleepwalker dream-hunter \n\nnightmare tempest \n\ndischarge orage and please my mind \n\n\n\nwe reap the fruit \n\nwe're calling the vultures \n\na terrible joy\n\ntransmit - Her", "source": "lyrics.ovh", "title": "Ode to V", "album": "Sacrificial Cake"}, "87473": {"lyrics": "there's patchouli, spanish blossom, frankincense, and rose \ni'm lavender, lavender \nthere's cedarwood, champa, musk, and myrrh \ni'm lavender, lavender \ni was smolderlng then you breathed deep \nmay your soul be free now my smoke is sweet \n\nthere's sandalwood, lilac, magnolia \n\ni'm lavender, lavender \n\nylang ylang, jasmine, amber \n\ni'm lavender, lavender \n\ni was smoldering then you breathed deep \n\nnow our soul is free and our smoke is sweet \n\nlavender, lavender", "source": "lyrics.ovh", "title": "Lavender Girl", "album": "Sacrificial Cake"}, "87478": {"lyrics": "open your mind \nsensational, metaphysical, insatiable, astronomical, \nphenomenological, ontological, heterosexual, astrological, \ntestimonial, biophysical, suicidal, emotlonal, sensual, bisexual,\r\nquestionable, not censurable, alienable, spiritual, musical,\r\nhorizontal, sociable, incredible, maniacal, psychological, comical, reprehensible, experimental, chronological, biological, gullible, unprofessional, beautiful, homicidal, matrimonial, testimonial, homosexual, fertile, bestial... anything at all but not logical", "source": "lyrics.ovh", "title": "Not Logical", "album": "Sacrificial Cake"}, "87469": {"lyrics": "come morocco night \nthe sand is as white \nas the moon is bright .\r\nlike birds in flight \nsoaring high \nwe're lost in the light \n\ncome morocco night, \n\nyou shimmer. \n\nyou're shimmering. \n\nyou shimmer. \n\nyou're shimmering, \n\nlost in the light.", "source": "lyrics.ovh", "title": "Shimmer (instrumental)", "album": "Sacrificial Cake"}, "87466": {"lyrics": "Don't let the troll into your bed\r\nhe'll take your soul then eat your head\r\ninside the honey hollow space\r\nlicking his fingertips of cake\r\nHe brings the whirling deep in your heart\n\nthen sing as twirling demons dark\n\nto take you down beneath the ridge\n\nTo where is found his silent bridge\n\n\n\nStill is the water green and thick\n\nhe'll drag you under with his stick\n\nsee flaxen gold floats there through the mist\n\nhe killed someone's daughter with his wick\n\n\n\nAn arm with grey skin bobs slowly in the pit\n\n\n\nNo don't let the troll creep in your door\n\nhe'll take you in sleep to his chamber of horror\n\n\n\nare you dreaming no use pleading\n\nare you dreaming he'll soon be feeding", "source": "lyrics.ovh", "title": "Troll Lullaby", "album": "Sacrificial Cake"}, "87479": {"lyrics": "after i bed with thee\r\nyour soul shall no longer be\r\ndeep inside the hollow space \nonly i can fill its ache\r\nand in your newfound ecstasy\r\nthine eyes shall search mine pleadingly\n\ni am the light the way the dark\n\nand when you sleep thy demonic heart\n\ndost take you down beneath the ridge\n\nto where is found the silent bridge\n\nso leap unto the shame no more\n\ncome sleep among us chambered whores\n\n...\n\nand i will eat you\n\nand i will eat you\n\nand i will eat you eat you eat you", "source": "lyrics.ovh", "title": "Troll", "album": "Sacrificial Cake"}, "87467": {"lyrics": "my frozen empty violent mind caressed \nthe hidden hair that shines\r\nwith liquid lust i left behind,your body stained with ruined \neyes, i cut the skin concealed the crimes with liquid hate i\r\nleft inside and loneliness is buried here in rotting holes\r\nbeneath your fear, your agony \n\nyour twisted struggle two bodies\n\nsink in meat/blood strangled.\n\nthe smell of death, your tortured\n\ngash, enfold me in your mother's arms,\n\nnow hold me in your mother's arms,\n\nnow hold me in your mother's arms", "source": "lyrics.ovh", "title": "My Buried Child", "album": "Sacrificial Cake"}, "87468": {"lyrics": "come morocco night \nthe sand is as white \nas the moon is bright .\r\nlike birds in flight \nsoaring high \nwe're lost in the light \n\ncome morocco night, \n\nyou shimmer. \n\nyou're shimmering. \n\nyou shimmer. \n\nyou're shimmering, \n\nlost in the light.", "source": "lyrics.ovh", "title": "Shimmer", "album": "Sacrificial Cake"}, "87472": {"lyrics": "i open you\r\ni make you feel\r\nthrough me you know\r\ndesires are real\r\nfrom secret dreams\r\ni give these things\n\nthis deep incision\n\ncold incislon\n\nthis deep infliction\n\nof tender precision\n\nlisten to my voice\n\nyou have no cholce\n\nnow move under me\n\nnow move under me\n\nnow move under me\n\nin your secret dreams\n\nthis deep incision\n\ncold incision\n\nthis deep infliction\n\nof tender precision", "source": "lyrics.ovh", "title": "Surgical Saviour", "album": "Sacrificial Cake"}, "87477": {"lyrics": "if you wanna be the star\r\njust get the big guitar\r\na pair of leather jeans\r\nlends credibility\r\nmake all the critics cream\r\njust get down on your knees\n\nlearn how to scream and seize\n\nevery \"opportunity\"\n\nyou'll make them beg for it\n\nyou're one tough rockin' bitch\n\nyou got a lot to show\n\non college radio\n\nso drop all the petals soft as velvet\n\ntear up your petals moist and delicate\n\nflower petals soft as velvet\n\nrip up the petals moist and delicate\n\nthey're falling\n\n\n\nnow I know you wanna be the rage\n\nwanna live inside the formaldehyde cage\n\ni know your mind's made up\n\nyour breasts tattooed\n\nthe power won't rub off\n\nnow it's part of you\n\nyou got nothing to prove\n\nyou got nothing to prove\n\nyou've shown to those pricks once more\n\nmade them beg for it\n\nyou're one bad bitchin' whore\n\nso drop all the petals soft as velvet\n\ntear up your petals moist and delicate\n\nflower petals soft as velvet\n\nrip up the petals moist and delicate drop all the petals soft as velvet\n\ntear up your petals moist and delicate\n\nflower petals soft as velvet\n\nrip up the petals moist and delicate\n\nrip up the petals moist and delicate\n\nflower petals soft as velvet\n\nrip up the petals\n\nrip up the petals\n\nthey're falling", "source": "lyrics.ovh", "title": "Deflowered", "album": "Sacrificial Cake"}, "87464": {"lyrics": "At last it's coming up, the sun \nThe bodysnatcher's day be gone \nWith blackened teeth and ruddy skin \nAnd swigging long upon his gin \nHe's weak with his breaking back \nThe corpse he carries in his sack. \n\nThe bulging burlap caked with clay \n\nIs foul yet musky from where it lay \n\nBeside his shovel, oh precious rubble \n\nInside her cold and lonely grave \n\nThe mournful wind sings songs of praise:\n\n\n\nHow lovely she in her blue dress \n\nBehold the tempting virgin flesh \n\nHer sunken eyes filled with blind grace \n\nHer shrunken lips with secret tastes...\n\n\n\nFor raven hair in tangles coiled \n\nUpon white satin, he hath toiled. \n\nHe'd held her dainty feet and sighed...\n\n\n\nThe downy smooth upon her thighs\n\n\n\nAnd wrapped within his fraying scarf \n\nOne little heart floats in a jar... \n\nSwaying quiet now lifts his head \n\nThis robber stops to toast the dead \n\nAnd pray will he in town lust waits \n\nFor paid he'll be by pounds just weighed... \n\nThis night he'll roam the streets of mud \n\nHe's slushing down these roads of blood \n\nTonight he'll own the meat and mud \n\nThis night he'll roam the streets of mud \n\nHE'S SLUSHING DOWN THESE ROADS OF BLOOD \n\nTonight he'll own the meat and mud \n\nHE'LL DRINK THESE STREETS \n\nHE'LL EAT THIS BLOOD\n\n\n\nHow lovely she in her blue dress \n\nBehold the tempting virgin flesh \n\nRavished only by one called \n\n\n\nDeath", "source": "lyrics.ovh", "title": "The Body Lover", "album": "Sacrificial Cake"}, "87476": {"lyrics": "i saw a white finger on a barbed wire fence.\r\ni knew it was dangerous but i took the risk.\r\nand yes it was sweet so sweet to eat.\r\nnow see how the flesh is pricked and bleeds.\r\nyeah it bleeds. it bleeds. yeah it bleeds. see how it bleeds.\n\n\n\ni saw a lil' baby crawlin' down the street.\n\ni said hey come over here you smell good enough to eat.\n\ni said hey come over dear and you know what i'll do.\n\ni'll make you my mirror of the things that i chew.\n\nlittle yum-yab. Little yum-yab\n\n\n\nwe are the wild. we are the risk.\n\ncome little yum-yab. come slash your wrist.\n\nwe are the wild. we are the risk.\n\ncome little yum-yab. gimme a kiss.\n\nwe are the wild. we are the risk.\n\ncome little yum-yab. come slash your wrist.", "source": "lyrics.ovh", "title": "Yum‐Yab", "album": "Sacrificial Cake"}, "87470": {"lyrics": "As your hands tightened around your throat\r\nI knew that this time you would kill me \nAnd like all the times before \nWhen I didn't struggle\r\nBecause there was no use\r\nAgain I succumbed \n\nAgain the mask melts away \n\nYour reflection", "source": "lyrics.ovh", "title": "Act III", "album": "Sacrificial Cake"}, "87465": {"lyrics": "4 ContributorsCaché Toi LyricsCaché Toi, Caché Toi\nEt sors seulement\nDans une chanson que tu chantes une fois\nUne chanson que to chantes\nUne fois seulement\n\nCaché Toi, Caché Toi\nEt sors seulement\nDans une chanson que tu chantes une fois\nUne chanson que to chantes\nUne fois seulement", "source": "Genius", "title": "Caché toi", "album": "Sacrificial Cake"}, "87475": {"lyrics": "5 ContributorsSpiral Staircase LyricsThe wind blows after dark\nAnd then goes my heart\nYou know I never wanted this to start\nForever haunted by the dark\n\nOh, the wind (Oh, comes in)\nOh, the wind (Oh)\n\nHere he comes for my life\nHere she runs for the knife\nYou know I'm not the type\nI know, to tell your wife\n\nOh, the wind (Oh, comes in)\nOh, the wind (Oh, our sin)\n\nThe wind blows after dark\nWhen he comes for my heart\nI never want this to stop\n\nAnd what is sorrow but to knife the wind\nAnd what is pain but to blind our skin", "source": "Genius", "title": "Spiral Staircase", "album": "Sacrificial Cake"}, "87484": {"lyrics": "5 ContributorsInfamous (feat. Jarren Benton) Lyrics[Intro]\nYo, Sir Skitzo\n\nVerse 1: CHVSE\nLook\nDo we gotta problem?\nShould we try to solve 'em?\nMusic harder than rock bottom\nRest in peace to the live of funk volume\nLegends never die so you won't be forgotten\nYeah!\nPerfect symmetry on beats\nGot the public leaning on their seats\nHeated MCs says trees till he sees\nThat these simple pieces\nThat no more need to be on a leash\nSo be gone and my flow be strong\nShow whats wrong but I know we gone\nThis hopeless song upon\nWhich I would write but the public would not respond\nKilling an innocent victim of rap\nYou will not win in this race\nIf a bitch is thinking of calling me dad\nImma have to commit they Casey Anthony case\nGet quick then imma smash in your face\nI'm a sick prick plus the jack of all trades\nSpit a lymerick then attack with grenades\nSomehow I was never passing in grades\nTrying to draw some attention\nMy music has started to get so depressing\nNow that I got Jarren Benton\nMy career is headed in the right direction\nI'm the definition\nOf a real fucking winner\nI'm an intermediate yet your still stuck down at a beginner\nEating these mainstream rappers\nThat ive seen for dinner\nImma turn you dicks to pussies\nI ain't talking about Bruce Jenner\n\n\n[Chorus]\nTime to go to live with this\nNo-one else is equivalent\nMe and jarren hit the beat and people say we killing it\nAll of our rhymes are limitless\nStripping you of your innocence\nThe shit we say just proves to the public\nWe are infamous..\n\n[Jarren]\nYeah\nWhat up doe\nBack in this motherfucker\nJARREN B-B-B-B\nI ain't saying my last name\nYall niggas know what time it is Let's go\nYeah Uh\nNigga i'm infamous Jarren you ignorant\nI'll write the sickest with a knights penmanship\nI dont repent for shit\nOn some pamper shit\nEat some shrimp and grits\nLike dont fuck with my temperment\nSlap the cut of his legments\nBitch we ballin you hit the bitch\nUnderground like we in the trench\nAll my bitches are immigrants\nI say fuck it im done with drugs\nAll the haters can stomach us\nFuck him up til he vomit blood\nAll the fans showing tons of love\nMan i feel like my lungs go bust\nOh my god what the fuck am i smoking yall\nFuck the protocol\nIn this bitch in some overalls\nHand grenade in the mortar saw\nFuck i might cut your torso off\nPussy nigga we know you saw\nMake them bounce like a pogo ball\nGettin' money man my show go flawless\nSo eat a rapper up with mojo sauce\nThe full four knock his logo off\nClick Clack now his flow so soft\nYeah, like, See ya later\nNiggas shootin' through the preset\nNow the preacher they can reach them\nTalking bitches into three-some\nKicking ass like Liam Neeson\nTold you niggas i dont fuck around i living from the ground\nThe illest nigga coming from my town\nI kick the door and come in unannounced\nMiddle finger to my nemesis\nMy middle fingers up to censorship\nI'm living life with no limits bitch\nIt's Mr.Benton bitch im infamous\n\n\n[Chorus]\nTime to go to live with this\nNo-one else is equivalent\nMe and jarren hit the beat and people say we killing it\nAll of our rhymes are limitless\nStripping you of your innocence\nThe shit we say just proves to the public\nWe are infamous..\n\n[Sir Skitzo]\nGet my point across\nThat you're crucified\nMy emotions are utilised\nSo I'm euthanized\nBut my suicide\nCause when you live this life\nIs either do or die\nQuestioning if my\nNoose will fit\nI'm veteran\nI ain't new to it\nTook your bitch\nAnd then I threw a fit\nBecause her uterus\nSmelled like tuna fish\nAnd that's Ludacris\nSo lemme call your bluff\nKick your ribs until I pop your lungs\nThat stupid chick\nDidn't drop the gun\nSo now they call me kirk\nCause I was shot by love\nFrom a shotgun\nNow I'm bleeding out\nCock it back and put it in my mouth\nPull the trigger; brains paint the sky\nWhile my family's still tryna figure out on\nWhy I did it, died from living\nCause if lives great then why'd I quit it\nLick a fuse and then my mind was sickened\nTill they heard my songs and realized I spit it\nI've been in it till the end\nBut I never stay intelligent\nLoosing my mind like a bitch\nWho's getting syphilis\nYo I only rap\nCause the citizens are into it\nSo I guess that my minds\nStaying infamous", "source": "Genius", "title": "Feast", "album": "The Cut of the Warrior"}, "87485": {"lyrics": "1 ContributorGotta Go Lyrics[Intro/Hook]\nUp all day we be riding hey\nWe be riding hey\nWe be riding (woah)\nUp all day we be riding hey\nWe be riding hey\nWe be riding\nHey\n\n[Verse 1]\nWe wake up\nWe break up\nWe make up\nWe make up\nYou tell me I’m the one (I’m the on-ne-ne)\nYou fought back you all that\nBut know now that we done\nYou tell me I’m the one\nBut shawty I know what you used to\nYou playin' my heart like a voodoo\nYou lovin' me once every blue moon bae\nYou do you\nYou tellin' me baby just save me\nBut I haven’t been around lately\nYou talking to me like I’m crazy\nBut I knew you (knew you)\n\n\n[Pre-Chorus]\nBut why you gotta go\nI been on after all\nAll the things\nThat we been through (been through been through)\nWhy you gotta go\nI been on while you off\nAfter all\nEverything that we been through (been through been through)\n\n[Chorus]\nCause I been getting high\nYou been getting low\nYou been on my mind bae\nYou ain’t even know\nI been getting high\nYou been getting low\nI been on your mind bae\nYou ain’t even know\nWhy you gotta go-oo-oo yeah\nWhy you gotta go hey\nWhy you gotta go-oo-oo yeah\nWhy you gotta go\nWhy you gotta go\nYeah\n\n\n[Verse 2]\nWhat do we say\nWith no one to blame\nI was so low-key\nYou were so strange\nTellin’ your mans that he gotta go\nI’ve been\nFallin' for you like geronimo\nI’ve been\nWaitin' on you like a pot of gold\nI’ve been\nSearchin' for you like a telescope bae\nSo many things that I don’t get to say\nI’ve been in the studio everyday\nMomma told me how to get it my way\nFinding my wave\nWhat is the way (splash)\n\n[Bridge]\nBut you didn’t play your part (part)\nGot me shootin’ for the moon and the stars (stars)\nTell me that you love from the start (why why why why)\nWhy you have to go away you so far\n\n[Pre-Chorus]\nBut why you gotta go (gotta go)\nI been on after all\nAll the things\nThat we been through (been through been through)\nWhy you gotta go (gotta go)\nI been on while you off\nAfter all\nEverything that we been through (been through been through)\n\n\n[Chorus]\nCause I been getting high\nYou been getting low\nYou been on my mind bae\nYou ain’t even know\nI been getting high\nYou been getting low\nI been on your mind bae\nYou ain’t even know\nWhy you gotta go-oo-oo yeah\nWhy you gotta go (why you gotta why) hey\nWhy you gotta go-oo-oo yeah\nWhy you gotta go (why baby why-o)\nWhy you gotta go\nYeah\n\n[Outro/Hook]\nUp all day we be riding hey\nWe be riding hey\nWe be riding (woah)\nUp all day we be riding hey\nWe be riding hey\nWe be riding", "source": "Genius", "title": "Karuna", "album": "The Cut of the Warrior"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

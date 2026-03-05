@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oren Ambarchi — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Oren Ambarchi</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">O</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Oren Ambarchi</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Australia</strong></span><span class="meta-chip">est. <strong>1969</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span></div>
+    <div class="tags-row"><span class="tag">Sun</span><span class="tag">Menstruation Sisters</span><span class="tag">Phlegm (2)</span><span class="tag">4g</span><span class="tag">Burial Chamber Trio</span><span class="tag">Gravetemple</span><span class="tag">Pentemple</span><span class="tag">Ear-Rational Music</span><span class="tag">Greg Kingston Big Band</span><span class="tag">Martin Ng Turntable Orchestra</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/1fIzM2bmsXG77E5EMPtdKW" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/channel/UCoJaLCfRa1OW0ZDziKgZrGA" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="http://www.last.fm/music/Oren+Ambarchi" target="_blank" rel="noopener">Last.fm</a><a class="ext-link" href="https://orenambarchi.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://en.wikipedia.org/wiki/Oren_Ambarchi" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/9ece08c4-048a-4e5f-9c43-9cf16d580db2" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/549" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Oren Ambarchi es un guitarrista y baterista australiano,  nacido en Sydney en 1969 en el seno de una familia sefardí de origen iraquí, que se mueve por lo terrenos de la electrónica, el ambient y el drone.</p><p>Ha sido miembro de la banda de noise Phlegm, junto a Robbie Avenaim, con quien co-organiza el festival What is Music.</p><p>Miembro habitual y colaborador de la banda de drone Sunn O))), forma parte del proyecto Burial Chamber Trio, junto a Greg Anderson de O))), y el vocalista Attila Csihar.</p><p>. User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/185 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_181639','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Mr Hoo-Ha Visits The Non-Stop Pissing Circus</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181640','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">My Baby Does Good Sculptures</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181548','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Clockwork</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181547','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Insulation</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181641','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Kitchen Sink Live</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181546','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Alter Rebbe&#x27;s Nigun</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181642','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Cats Can Read Our Minds</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181549','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Afternoon Tea</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181694','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Maschinelle Strategeme</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181551','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Persona</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181550','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Reconnaissance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181552','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Stacte.3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181643','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Amperase</div><div class="disco-sub">CD, Enh</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181698','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Communication Problems</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181696','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Live &amp; Direct</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181697','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Staubgold</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181644','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Sun</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181553','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Suspension</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181695','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Touch: Ringtones</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181699','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">(K-RAA-K)³ Festival Sampler 2002</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181645','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Cassia Fistula</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181555','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Flypaper</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181646','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Hello Stranger</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181554','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Mort Aux Vaches</div><div class="disco-sub">CD, Ltd, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181705','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Music Out Of Place</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181704','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">On The Shuttle Thru, Sweetness</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181701','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Paradoxes Of Enlargement</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181702','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Strewth! An Abstract Electronic Compilation From  Australia And New Zealand</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181700','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Sul - Dedicated To Chris Marker</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181556','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Thumb</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181703','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Variable Resistance (Ten Hours Of Sound From Australia)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181649','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">8 Guitars</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181648','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Compositions For Guitars</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181621','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Cook Cut Damage Destroy</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181620','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Experience Makes You Dumb</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181707','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Guitars Undressed</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181622','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Heroin + Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181557','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">My Days Are Darker Than Your Nights</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181559','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Oystered</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181708','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Prix Ars Electronica CyberArts 2003</div><div class="disco-sub">CD, Comp + DVD, PAL</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181709','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Staubgold Gravitation</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181710','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Substantials #01</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181647','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Empire Builders</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181706','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Noise Is All In Your Head</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181627','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Tomorrow Will Be Like Today</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181711','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Touch 4our</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181560','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Triste</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181558','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Vigil</div><div class="disco-sub">CD, Album, Enh</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181563','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Grapes From The Estate</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181562','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Honey Pie</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181651','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Mirages</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181650','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Operette (Opera Remixes)</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181653','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">See The World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181652','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Sleepin&#x27;  (Now That You&#x27;re Gone)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181561','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Strange Love</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181629','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Black One</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181713','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Blank Field</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181655','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Childish Music</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181712','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Liquid Architecture (Festival Of Sound Arts)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181654','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Opaque (+Re)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181628','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Small Melodies</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181714','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">The Walls Are Whispering... Volume III</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181623','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Alter</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181716','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Darkness Hath No Boundaries</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181717','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Darkness Knows No Boundaries</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181715','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Evening At Room40</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181565','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Squire</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181718','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Touch 25</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181719','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Viva Negativa! - A Tribute To The New Blockaders Volume I</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181564','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Willow Weep And Moan For Me</div><div class="disco-sub">CD, Mini</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181656','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">3:Flight Of The Behemoth</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181632','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Burial Chamber Trio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181631','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">I&#x27;ll Be The Same</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181567','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">In The Pendulum&#x27;s Embrace</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181566','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">In the Pendulum&#x27;s Embrace</div><div class="disco-sub">CD, Advance, Album, Promo, wit</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181658','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Oracle</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181657','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Black Ark</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181630','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Holy Down</div><div class="disco-sub">CD, Album, Ltd, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181720','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Within The Church Of Thee Overlords</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181569','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">A Final Kiss On Poisoned Cheeks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181634','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Ambient / Ruin (Demo 2008)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181633','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">O))) Presents...</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181659','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Passing Out</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181568','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Spirit Transform Me</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181570','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Intermission 2000–2008</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181660','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Le Vampire De Paris</div><div class="disco-sub">CD, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181661','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Monoliths &amp; Dimensions</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181721','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">100 Jahre Einsamkeit</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181624','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Claws Overhead</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181722','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Mind The Gap Volume 86</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181571','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Tima Formosa</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181662','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">26000</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181572','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Hit &amp; Run</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181635','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Smoking The Contracts</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181574','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Audience Of One</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181575','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Connected</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181579','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">In The Mouth - A Hand</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181664','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Instrumentarium</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181636','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Nazoranai</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181663','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Rune Grammofon 2012 Preview</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181577','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Sagittarian Domain</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181573','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Mortimer Trap*</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181576','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Wired Lab / Wired Open Day 2009</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181723','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Touch Go Series 90</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181724','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Touch. 30 Years And Counting</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181578','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">いみくずし Imikuzushi</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181725','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Air Texture Volume III</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181580','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Cat&#x27;s Squirrel</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181665','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Desolation Row</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181637','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Solstitium Fulminate</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181581','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">まだ　暖かい内に　この今に　全ての謎を　注ぎ込んでしまおう = Now While It&#x27;s Still Warm Let Us Pour In All The Mystery</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181584','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Alps</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181587','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Amulet</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181726','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">God</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181585','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Live At TUSK Festival 2013</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181583','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Quixotism</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181666','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Rituals</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181588','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Shade Themes From Kairos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181669','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Stay Tuned</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181638','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Most Painful Time Happens Only Once Has It Arrived Already... ? 一番痛い時は一度だけそれは もう 訪れているのかな．．．</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181582','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Tikkun</div><div class="disco-sub">CD, Album + DVD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181667','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Tunnels</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181668','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Yeah</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181586','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">ただ美しく溶けてしまいたいのに　まだまだ満ち足りていないから　まだ見えてないはずの　ものの　ほうが愛おしく　思えてしまう = Only Wanting To Melt Beautifully Away Is It A Lack Of Contentment That S</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181671','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Deviate From Balance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181590','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Live Knots</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181670','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Me And My Rhythm Box</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181591','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Sleepwalker’s Conviction</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181589','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Subsound Split Series #4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181672','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">观世音 Kannon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181592','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">18.58</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181597','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Aithein</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181678','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Bitter Earth</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181595','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Hubris</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181593','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Hubris Variation (Ricardo Villalobos Mix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181677','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">I And Thou</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181674','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Musik Zur Zeit  CD 134  Spex No. 371</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181596','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Pale Calling</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181676','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">She Sleeps, She Sleeps</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181673','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Tomorrow Outside Tomorrow</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181675','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">neoN</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181727','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">いわゆるゆうや</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181594','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">君は気がついたかな 「すみません」 という響きがとても美しいことに それ以上悪くしないように = I Wonder If You Noticed &quot;I&#x27;m Sorry&quot; Is Such A Lovely Sound It Keeps Things From Getting Worse</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181683','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Entropien I</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181598','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Hotel Record</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181684','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Illuminated By The Moon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181681','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Impassable Fears</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181599','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Live In Melbourne</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181680','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Love Everything</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181679','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Reverse</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181682','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Suoni Di Frontiera</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181625','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">The Triad Remix Versions</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181728','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Touch Movements</div><div class="disco-sub">CD, Ltd, Har</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181600','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Face Time</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181729','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Scale</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181602','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">In The Past Only Geniuses Were Capable Of Staging The Perfect Crime (Also Known As A Revolution) Today Anybody Can Accomplish Their Aims With The Push Of The Button</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181604','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Knotting</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181685','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Minecxio Emanations 1993-2018</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181601','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Oglon Day</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181603','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Simian Angel</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181730','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">En El Fin Del Mundo, Hasta El Fin Del Mundo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181606','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Hubris Variation Parts 2 &amp; 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181626','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">The Triad - Ambient Versions</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181686','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Utopien I</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181687','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Works For The Ever Present Orchestra</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181605','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">tummypen42</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181607','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Each Side Has A Depth Of 5 Seconds   A Polka Dot Pattern In Horizontal Array   A Flickering That Moves Vertically = 一辺が5秒の深さ　横に並ぶ水玉模様　上下に移動する点滅</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181608','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Gallivant</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181609','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Live Hubris</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181610','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">MMXX-16</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181689','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Ostgut Ton | Fünfzehn + 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181688','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">The Thousand Buddha Caves</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181611','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">&quot;Caught In The Dilemma Of Being Made To Choose&quot;  This Makes The Modesty Which Should Never Been Closed Off Itself  Continue To Ask Itself: &quot;Ready Or Not?&quot; = 「選ばされてしまう　はめになる」  このことが　もう閉じることが無か</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181692','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">A Piece Of Work</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181691','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">CODA</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181614','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Ghosted</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181690','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Sacrum Et Profanum</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181613','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Shebang</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181612','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">ਚੈਨਲKAANALचैनलRÁÐעָרוּץ</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181615','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Double Consciousness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181616','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Placelessness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181693','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Resolve</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181617','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Ghosted II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181618','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Dragon&#x27;s Return</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_181619','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Ghosted III</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>5</span></div><div class="feed-item"><div class="feed-meta"><span>2026-03-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/20278-behold/" target="_blank" rel="noopener">Pitchfork Review (Score: 76)</a></div><div class=feed-snippet>Pitchfork Review:  Oren Ambarchi is usually described as a guitarist but before 1998&#x27;s Stacte, his solo debut, he was a drummer. And if early records like Suspension or Reconnaissance, with Martin Ng, tended to fixate on liquid oscillations and eyedropper drones, recent releases </div></div><div class="feed-item"><div class="feed-meta"><span>2026-03-04</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/oren-ambarchi-jim-orourke-behold-review/" target="_blank" rel="noopener">The Quietus Review (Score: 80)</a></div><div class=feed-snippet>Behold                          Published 2:12pm 3 March 2015           The metaphor of vision suggested by the title   Behold   serves as a useful way with which to consider this album’s exploitation of the spaces between obscurity and accessibility. Over the course of two lengt</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/13195-monoliths-dimensions/" target="_blank" rel="noopener">Sunn O))): Monoliths &amp; Dimensions Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  If your interest in Sunn O))) stems primarily from the band&#x27;s patient employment of tone and time as channeled through electric bass, electric guitar, and stacks of amplifiers, you might hate &quot;Alice&quot;, the brilliant closing track of its seventh and arguably best</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>ra.co</span></div><div class="feed-title"><a href="https://ra.co/reviews/23054" target="_blank" rel="noopener">Tim Hecker - Konoyo · Album Review ⟋ RA</a></div><div class=feed-snippet>Events  London  Festivals  Music  RA Podcast  Reviews  Mix of the day  Playlists  Magazine  Features  Films  RA Exchange  News  The sounds of a traditional Japanese gagaku ensemble mutated into rich drones.   When he   began releasing music in the early 2000s  , it was hard to ge</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/29064-oren-ambarchi-jim-orourke-behold.php" target="_blank" rel="noopener">AOTY Summary - Oren Ambarchi - Behold (User: 66/Critic: 69)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 66/100 (based on 0 ratings) Critic Score: 69/100 (based on 3 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Australia</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1969</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">The Jerker, Dick Wolf</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">Sun, Menstruation Sisters, Phlegm (2), 4g, Burial Chamber Trio, Gravetemple, Pen</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Oren Ambarchi</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 185 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">5</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://twitter.com/orenambarchi" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://orenambarchi.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="http://www.last.fm/music/Oren+Ambarchi" target="_blank" rel="noopener">Last.fm</a><a class="net-link" href="https://www.discogs.com/artist/549" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/Oren_Ambarchi" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">The Jerker</div><div class="similar-item">Dick Wolf</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Oren Ambarchi</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

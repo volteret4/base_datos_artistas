@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The xx — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / The xx</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">T</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">The xx</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United Kingdom</strong></span><span class="meta-chip">est. <strong>1960</strong></span><span class="meta-chip"><strong>3</strong> álbumes en colección</span><span class="meta-chip"><strong>32</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">indie</span><span class="tag">electronic</span><span class="tag">british</span><span class="tag">post-punk</span><span class="tag">seen live</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/3iOvXCl6edW5Um0fXEBRXy" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://thexx.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/The_Beatles" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/c5c2ea1c-4bde-4f4d-bd0b-47b200bf99d6" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/1416238" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>The xx es un trío de Londres formado por Romy Madley Croft (voz y guitarra), Oliver Sim (voz, bajo), y Jamie Smith (batería, MPC sampler) (En su formación original también lo integraba Baria Qureshi que se encargaba de los teclados y guitarra, sin embargo dejó la banda por motivos personales)</p><p>Unidos por un amor común a la oscuridad, a los sonidos de las guitarras ochenteras y al R&amp;B Americano, el sonido único de The xx se corresponde con el de una banda cuyas influencias musicales incluyen desde Aaliyah hasta Cocorosie, Rihanna a The Cure, Missy Elliott a The Chromatics o desde Mariah Carey a Pixies.</p><p>Estas influencias se combinan con bellos y profundos duetos vocales y con un uso ingenioso de samples y frecuencias low-end para producir el pop austero, dulce y melancólico de su single debut. Disponible solamente en vinilo de 7’’ y limitado a 500 copias, “Crystalised” también incluye una versión de la canción “Hot Like Fire” de Aaliya, con la que desarrollan aún más su evocador y sentimental sonido.</p><p>Su álbum debut, “xx”, salió a la venta el 17 de Agosto de 2009</p><p>. User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>3/108 en Discogs · 3 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_243060','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Basic Space</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243056','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Crystalised</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243098','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Future Balearica</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243094','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Hooked On Colette</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243058','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Islands</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243095','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Meet &amp; Beat</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243083','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">One Foot Out The Door</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243096','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Razzmatazz &#x27;09</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243054','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Remixes Sampler</div><div class="disco-sub">CD, Ltd, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243055','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Teardrops</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243097','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Royal Fly</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243057','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">VCR</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243076','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Warrior (The xx Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243077','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">You&#x27;ve Got The Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_243059','1',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">xx</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_243059"><div class="tl-header"><span class="tl-header-name">xx</span><span class="tl-header-info">Pop · Young Turks</span></div><div class="tl-song has-lyrics" data-song-id="84478"><span class="tl-num">1</span><span class="tl-title">Intro</span><span class="tl-dur">2:07</span></div><div class="tl-song has-lyrics" data-song-id="84475"><span class="tl-num">2</span><span class="tl-title">VCR</span><span class="tl-dur">2:57</span></div><div class="tl-song has-lyrics" data-song-id="84479"><span class="tl-num">3</span><span class="tl-title">Crystalised</span><span class="tl-dur">3:21</span></div><div class="tl-song has-lyrics" data-song-id="84474"><span class="tl-num">4</span><span class="tl-title">Islands</span><span class="tl-dur">2:40</span></div><div class="tl-song has-lyrics" data-song-id="84472"><span class="tl-num">5</span><span class="tl-title">Heart Skipped a Beat</span><span class="tl-dur">4:02</span></div><div class="tl-song has-lyrics" data-song-id="84482"><span class="tl-num">6</span><span class="tl-title">Fantasy</span><span class="tl-dur">2:38</span></div><div class="tl-song has-lyrics" data-song-id="84481"><span class="tl-num">7</span><span class="tl-title">Shelter</span><span class="tl-dur">4:30</span></div><div class="tl-song has-lyrics" data-song-id="84480"><span class="tl-num">8</span><span class="tl-title">Basic Space</span><span class="tl-dur">3:08</span></div><div class="tl-song has-lyrics" data-song-id="84473"><span class="tl-num">9</span><span class="tl-title">Infinity</span><span class="tl-dur">5:13</span></div><div class="tl-song has-lyrics" data-song-id="84477"><span class="tl-num">10</span><span class="tl-title">Night Time</span><span class="tl-dur">3:36</span></div><div class="tl-song has-lyrics" data-song-id="84476"><span class="tl-num">11</span><span class="tl-title">Stars</span><span class="tl-dur">4:22</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_243107','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Barclaycard Mercury Prize 2010 Albums Of The Year</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243099','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Best Of 2009</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243103','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Colette N°10</div><div class="disco-sub">CD, Comp + CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243110','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Current And Upcoming Singles 3 - May/June 2010</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243081','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">DFA Records - 2010 Compilation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243106','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">England: The Nü Sounds Of British Music</div><div class="disco-sub">CD, Comp, Tri</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243105','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Essential Club Hits 52</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243079','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">How To Make It In America - The Mixtape</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243158','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Intro</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243100','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Le Grand Journal Canal + - La Grande B.O Volume 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243104','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Live At KEXP - Volume Six</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243078','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Luvstep, Vol. I</div><div class="disco-sub">CD, Mixed + File, MP3, 192</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243101','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Melt! Compilation 6</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243111','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio: December 2010</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243112','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Rough Trade Shops (Counter Culture 09)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243114','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Tapes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243080','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Afterlife</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243109','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Return Of The Mash</div><div class="disco-sub">CD, Mixtape</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243115','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Triple J&#x27;s Hottest 100 Volume 17</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243113','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">W Hotels Presents Symmetry (A Selection Of Sounds Selected By Michael Angelo L&#x27;Acqua)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243102','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">You Got&#x27;s To Chill Vol. 4</div><div class="disco-sub">CD, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243108','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">告白</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243085','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">(Together)</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243086','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">(Together)</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243119','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Emporio Armani Caffè 6</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243116','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">I Got You Babe</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243118','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">King Kong Kicks Volume 03 - Guitar Pop &amp; Electro Sensations</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243121','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Live From Queen West</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243159','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Night Time (Well Done Productions Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243122','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Primary Structures</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243117','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Save It For  A Rainy Day</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243087','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Talk That Talk</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243120','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">inDISKOtabel</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243063','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Angels</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243124','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Carhartt - Work In Progress Presents Foggy Notions</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243062','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Chained</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_243061','1',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Coexist</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_243061"><div class="tl-header"><span class="tl-header-name">Coexist</span><span class="tl-header-info">Electronic · Young Turks</span></div><div class="tl-song has-lyrics" data-song-id="84488"><span class="tl-num">1</span><span class="tl-title">Angels</span><span class="tl-dur">2:52</span></div><div class="tl-song has-lyrics" data-song-id="84492"><span class="tl-num">2</span><span class="tl-title">Chained</span><span class="tl-dur">2:47</span></div><div class="tl-song has-lyrics" data-song-id="84486"><span class="tl-num">3</span><span class="tl-title">Fiction</span><span class="tl-dur">2:56</span></div><div class="tl-song has-lyrics" data-song-id="84493"><span class="tl-num">4</span><span class="tl-title">Try</span><span class="tl-dur">3:15</span></div><div class="tl-song has-lyrics" data-song-id="84484"><span class="tl-num">5</span><span class="tl-title">Reunion</span><span class="tl-dur">3:57</span></div><div class="tl-song has-lyrics" data-song-id="84489"><span class="tl-num">6</span><span class="tl-title">Sunset</span><span class="tl-dur">3:38</span></div><div class="tl-song has-lyrics" data-song-id="84490"><span class="tl-num">7</span><span class="tl-title">Missing</span><span class="tl-dur">3:33</span></div><div class="tl-song has-lyrics" data-song-id="84487"><span class="tl-num">8</span><span class="tl-title">Tides</span><span class="tl-dur">3:01</span></div><div class="tl-song has-lyrics" data-song-id="84491"><span class="tl-num">9</span><span class="tl-title">Unfold</span><span class="tl-dur">3:02</span></div><div class="tl-song has-lyrics" data-song-id="84483"><span class="tl-num">10</span><span class="tl-title">Swept Away</span><span class="tl-dur">4:59</span></div><div class="tl-song has-lyrics" data-song-id="84485"><span class="tl-num">11</span><span class="tl-title">Our Song</span><span class="tl-dur">3:13</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_243123','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Monitor This!</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243088','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">No Gods</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243125','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio: October 2012</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243089','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Toussaint Morrison Is Not My Boyfriend</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243126','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">XX Volume 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243132','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Café Del Mar - Volumen Diecinueve</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243065','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Fiction</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243068','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Hivern Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243067','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Innervisions Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243131','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Invol&lt;3r</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243069','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Jamie xx Edits</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243128','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Live At The World Café Volume 36</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243134','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Music From Baz Luhrmann&#x27;s Film The Great Gatsby</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243129','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio March 2013</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243130','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio: March 2013</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243090','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Songs</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243064','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Sunset</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243066','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Sunset</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243091','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">The Orchestral Score From Baz Luhrmann&#x27;s Film The Great Gatsby</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243133','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Triple J&#x27;s Hottest 100 Volume 20</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243135','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Young Folks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243127','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Young Turks 2013</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243140','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">89.3 The Current | Live Current Volume 10</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243138','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Indie Anthems</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243139','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Majestic Casual - Chapter 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243136','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Między Nami Cafe 6</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243160','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Remix Collection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243137','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">XL Recordings: Pay Close Attention</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243092','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Ядовитосжиженный</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243142','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Alpine Grooves Volume VII</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243141','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Clip.News</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243161','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Coachella</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243082','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Occult Box</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243143','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">30 Ans Des InRocKuptibles</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_243071','1',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">I See You</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_243071"><div class="tl-header"><span class="tl-header-name">I See You</span><span class="tl-header-info">Indie Pop · Young Turks</span></div><div class="tl-song has-lyrics" data-song-id="84463"><span class="tl-num">1</span><span class="tl-title">Dangerous</span><span class="tl-dur">4:11</span></div><div class="tl-song has-lyrics" data-song-id="84468"><span class="tl-num">2</span><span class="tl-title">Say Something Loving</span><span class="tl-dur">3:58</span></div><div class="tl-song has-lyrics" data-song-id="84470"><span class="tl-num">3</span><span class="tl-title">Lips</span><span class="tl-dur">3:20</span></div><div class="tl-song has-lyrics" data-song-id="84465"><span class="tl-num">4</span><span class="tl-title">A Violent Noise</span><span class="tl-dur">3:47</span></div><div class="tl-song has-lyrics" data-song-id="84469"><span class="tl-num">5</span><span class="tl-title">Performance</span><span class="tl-dur">4:06</span></div><div class="tl-song has-lyrics" data-song-id="84464"><span class="tl-num">6</span><span class="tl-title">Replica</span><span class="tl-dur">4:09</span></div><div class="tl-song has-lyrics" data-song-id="84466"><span class="tl-num">7</span><span class="tl-title">Brave for You</span><span class="tl-dur">4:13</span></div><div class="tl-song has-lyrics" data-song-id="84467"><span class="tl-num">8</span><span class="tl-title">On Hold</span><span class="tl-dur">3:44</span></div><div class="tl-song has-lyrics" data-song-id="84462"><span class="tl-num">9</span><span class="tl-title">I Dare You</span><span class="tl-dur">3:53</span></div><div class="tl-song has-lyrics" data-song-id="84471"><span class="tl-num">10</span><span class="tl-title">Test Me</span><span class="tl-dur">3:55</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_243070','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">On Hold</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243084','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Steal This Mixtape</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243148','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">20 Jahre Radioeins</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243145','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">89.3 The Current | Live Current Volume 13</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243147','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Chilled House Session 8</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243144','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Hit Music 2017 Vol 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243146','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">O Outro Lado Do Paraíso Vol. 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243072','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">On Hold (Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243149','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Triple J&#x27;s Hottest 100 Volume 24</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243073','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243150','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">KCRW Morning Becomes Eclectic: Live From The Basement</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243151','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Les Inrockuptibles Rock UK Vol. 3 - Années 2000</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243152','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Electronic Music Anthology - The Box Set</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243093','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Best Of The Lo Fi Lounge</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243153','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">De Tijdloze 2022</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243154','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Het Beste Van De Jaren Nul</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243074','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Waited All Night</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243155','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">In Waves</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243075','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Chained</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243157','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Next Of All</div><div class="disco-sub">CD, Mixed, Mixtape</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_243156','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">None</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>faroutmagazine.co.uk</span></div><div class="feed-title"><a href="https://faroutmagazine.co.uk/jamie-xx-in-waves-album-review-a-mix-of-bops-and-blunders/" target="_blank" rel="noopener">Jamie XX - ‘In Waves’ album review</a></div><div class=feed-snippet>(Credits: Far Out / Laura Jane Coulson)        Jamie XX – ‘In Waves’ album review: a mix of bops and blunders        Thu 19 September 2024 15:55, UK     THE SKINNY:   Just under a decade ago,   Jamie XX   delivered his debut album and a modern electronic classic all in one go.   </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/jamie-xx-in-waves-review" target="_blank" rel="noopener">Jamie xx Arrives Fashionably Late with &#x27;In Waves&#x27; » PopMatters</a></div><div class=feed-snippet>“Fuck Art, Let’s Dance!” was a slogan found on t-shirts during the 1980s, serving as a credo that sought to liberate music from intellectual pretensions that had grown in certain quarters during the 1970s. Referencing punk, though less bellicose in manner, it called for a back-to</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/jamie-xx-in-waves/" target="_blank" rel="noopener">Jamie xx: In Waves Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  It’s been almost 10 years since we last heard at length from Jamie xx. 2015’s In Colour took the moody brand of minimalism his band the xx had perfected for a spin on the dancefloor. Since then, he’s scattered a few under-the-radar bits of production work for h</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2024/09/25/jamie-xx-in-waves-review/" target="_blank" rel="noopener">Jamie xx: In Waves - Spectrum Culture</a></div><div class=feed-snippet>“  All we gotta do is treat each other right  .” This is such a simple message, but this repeated sample on the second track of Jamie xx’s first album in almost a decade,   In Waves  , represents a through line that connects everything that makes the record great. Abstractly, tha</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/jamie-xx-in-waves-album-review-b1182749.html" target="_blank" rel="noopener">Jamie xx – In Waves album review: moments of intense joy and wonder... this record has been well worth the wait | The Standard</a></div><div class=feed-snippet>It’s been a long time since   Jamie xx   last released a solo album. In Colour, his last full EP, came in 2015 and was a dopamine rush of sample-heavy dancefloor bangers, combining euphoric beats with a sense of melancholy sadness that came through best in tracks like Stranger in</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/albums/jamie-xx-in-waves-enigmatic-next-step" target="_blank" rel="noopener">Jamie xx: In Waves Review - maximalist reward | Dance | The Line of Best Fit</a></div><div class=feed-snippet>At the age of 18, his bare-bones, atmospheric production style helped make the xx’s debut a generation-defining album, giving 00s morose teens their own   Unknown Pleasures   updated for the digital age.   In Colour   – his first and until now only solo outing – played a similar </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2024/sep/19/jamie-xx-in-waves-review-bright-blissful-bangers-for-3am-on-big-speakers" target="_blank" rel="noopener">Jamie xx: In Waves review – bright, blissful bangers for 3am on big speakers | Music | The Guardian</a></div><div class=feed-snippet>I  f your exposure to   Jamie xx   was largely via the band who gave him his pseudonym, his debut solo album might have come as a shock. You doubtless knew he had a parallel career as a DJ and dance producer, but even so, the mood of 2015’s   In Colour   was at odds with that rel</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/album/jamie-xx-in-waves-review-3794408" target="_blank" rel="noopener">Jamie xx – ‘In Waves’ review: star-studded meditations</a></div><div class=feed-snippet>NME Review:  Nine years on and in a very different world, the producer rises to the challenge of following up his masterful debut, ‘In Colour’  Arriving mid-way through the turbulent 2010s, Jamie xx’s debut album ‘In Colour’ was one of the greatest of the decade. The work of an a</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theartsdesk.com</span></div><div class="feed-title"><a href="https://www.theartsdesk.com/new-music/album-jamie-xx-waves" target="_blank" rel="noopener">Album: Jamie xx - In Waves | The Arts Desk</a></div><div class=feed-snippet>There’s been a lot of early 90s rave aesthetics in popular culture lately, but an awful lot of it has been at the level of signifiers. Fila, Stüssy, Air Max 90s, smiley faces, sirens, rewinds, crowd noises, hop in a Ford Cortina, tribes coming together, dancing at dawn, baggy hoo</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-jamie-xx-in-waves/" target="_blank" rel="noopener">Album Review: Jamie xx – In Waves – Beats Per Minute</a></div><div class=feed-snippet>[Young; 2024]     More time has passed since pandemic lockdown than actually elapsed during it, so another piece of quarantine-induced art feels – at best – late. Fortunately, a better word is “overdue” in reference to   In Waves  .   Jamie xx  ’s first album in nearly a decade c</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/jamie-xx-in-waves/" target="_blank" rel="noopener">Jamie xx - In Waves | Reviews | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>‘In Waves’,   Jamie xx’s   long-awaited sophomore album not only lives up to the near-decade-long anticipation but surpasses it, delivering a sublime auditory experience that transcends genres. Whilst a step forward for Jamie, there’s one enduring quality simultaneously present o</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>irishtimes.com</span></div><div class="feed-title"><a href="https://www.irishtimes.com/culture/music/review/2024/09/19/jamie-xx-in-waves-blistering-return-from-dances-master-craftsman/" target="_blank" rel="noopener">Jamie xx: In Waves – Blistering return from dance’s master craftsman – The Irish Times</a></div><div class=feed-snippet>In Waves              Artist:     Jamie xx  Genre:     Dance and electronica   Label:     Young  In the 2000s a shy teenager named Jamie Smith frequented a tiny basement club night called Plastic People, in Shoreditch in east London, that specialised in dubstep and progressi</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/album/just-mustard-heart-under-album-review-radar-3230370" target="_blank" rel="noopener">Just Mustard – &#x27;Heart Under&#x27; review: thrillingly untraditional noise rock</a></div><div class=feed-snippet>NME Review:  After being dubbed a shoegaze band on their 2018 debut album, its industrial yet dreamy follow-up ensures the Dundalk five-piece won’t be put in any boxes at all  Since the release of their debut album ‘Wednesday’ in 2018, Dundalk five-piece Just Mustard have been gr</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>independent.co.uk</span></div><div class="feed-title"><a href="https://www.independent.co.uk/arts-entertainment/music/reviews/album-reviews-mogwai-warpaint-damien-jurado-sophie-ellisbextor-thee-silver-mount-zion-east-india-youth-9066944.html" target="_blank" rel="noopener">Album reviews: Mogwai, Warpaint, Damien Jurado, Sophie Ellis-Bextor, Thee Silver Mount Zion, East India Youth | The Independent | The Independent</a></div><div class=feed-snippet>Mogwai &quot;Rave Tapes&quot; (Rock Action)   Mogwai’s career offers a testament to stubborn determination and single-minded ignorance of passing trends. They’ve outlived every temporary genre pigeonhole used to define and confine them, from post-rock to neo-prog, and have reached, with la</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-chromatics-kill-for-love/" target="_blank" rel="noopener">Album Review: Chromatics – Kill for Love – Beats Per Minute</a></div><div class=feed-snippet>[Italians Do It Better; 2012]     With each passing year, almost like clockwork, an album arrives on the scene that reaffirms how important atmosphere can be in elevating a collection of songs from merely good to unforgettable. Records such as The xx’s self-titled debut, Interpol</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>hhv-mag.com</span></div><div class="feed-title"><a href="https://www.hhv-mag.com/review/chromatics-kill-for-love/" target="_blank" rel="noopener">Chromatics – Kill For Love – HHV Mag</a></div><div class=feed-snippet>Chromatics - Kill For Love                                Update Required   					To play the media you will need to update your browser to a recent version.. 				        Eigentlich war Johnny Jewel für die musikalische Architektur zu Jedermanns Lieblingsfilm »Drive« angeheuert wo</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/16954/reviews/4144796" target="_blank" rel="noopener">Album Review: Chromatics - Kill for Love / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>Fast forward.   Pause.   Rewind for five minutes.   Stop.   Fast forward some more... And so here we are, in a time defined as post-  Drive  , where the terms   Drive  -esque and Drivian are already driving me crazy; so I can’t imagine how maddening it must be for   Italian’s Do </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/reviews-jungle-15417-307929" target="_blank" rel="noopener">Jungle - &#x27;Jungle&#x27;</a></div><div class=feed-snippet>NME Review:  The elusive London duo&#x27;s debut is a surefire summer party-starter but comes with a subtle dark side  Jungle strutted from the internet shrouded in a very modern mystery, two enigmas called J and T hidden among crowds of retro-futurist fashionistas in their publicity </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>ra.co</span></div><div class="feed-title"><a href="https://ra.co/reviews/22738" target="_blank" rel="noopener">Leon Vynehall - Nothing Is Still · Album Review ⟋ RA</a></div><div class=feed-snippet>Events  London  Festivals  Music  RA Podcast  Reviews  Mix of the day  Playlists  Magazine  Features  Films  RA Exchange  News  Inspired by his grandparents&#x27; emigration to the States,   Nothing Is Still   shows Leon Vynehall elevating his music to new heights.  Since the beginnin</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/parquet_courts_sympathy_for_life_album_review" target="_blank" rel="noopener">Parquet Courts Lose Themselves to Dance on &#x27;Sympathy for Life&#x27; │ Exclaim!</a></div><div class=feed-snippet>For the majority of their career,   Parquet Courts   have found themselves settling into their imperial phase. Since blowing up upon the 2013 reissue of   Light Up Gold  , the Brooklyn band have released numerous highly celebrated albums, culminating in regular appearances on yea</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/nick-cave-and-bad-seeds/push-sky-away" target="_blank" rel="noopener">Nick Cave and the Bad Seeds: Push The Sky Away - Music Review - No Ripcord</a></div><div class=feed-snippet>(Bad Seed Ltd)     Nick Cave was born to make music. That goes without saying; any artist with a great album to their name was born to make music, but Nick Cave is such a great artist that it’s almost unfair to not remind people, lest we find ourselves overstretching our ambition</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>irishtimes.com</span></div><div class="feed-title"><a href="https://www.irishtimes.com/culture/music/nilufer-yanya-painless-trip-hop-infiltrated-with-something-darker-1.4814280" target="_blank" rel="noopener">Nilüfer Yanya: Painless – Trip-hop infiltrated with something darker – The Irish Times</a></div><div class=feed-snippet>Painless              Artist:     Nilüfer Yanya  Genre:     R&amp;B / Soul  Label:     ATO Records  Some form of creativity was always going to be part and parcel of Nilüfer Yanya&#x27;s life: the work of her Turkish father is exhibited in the British Museum, her Irish-Barbadian moth</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/nilufer-yanya-painless/" target="_blank" rel="noopener">Nilüfer Yanya - Painless - Album Review - Loud And Quiet</a></div><div class=feed-snippet>From the opening track of   PAINLESS  ,   Nilüfer Yanya   leaves us in no doubt as to her trajectory from hereon in. This year, already, the west London singer and musician has been hitting list after list of artists to watch out for in 2022, climbing her way up the much-eulogise</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/nil%C3%BCfer-yanya/painless" target="_blank" rel="noopener">Nilüfer Yanya: PAINLESS - Music Review - No Ripcord</a></div><div class=feed-snippet>Nilüfer Yanya   PAINLESS     (ATO Records, LLC)     Nilüfer Yanya draws strength from her emotional resilience on   PAINLESS  . If the title to the West London singer-songwriter&#x27;s second LP states otherwise, it&#x27;s the sort of defense mechanism she&#x27;s developed since 2019&#x27;s breakthr</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2019/mar/14/nilufer-yanya-miss-universe-album-review" target="_blank" rel="noopener">Nilüfer Yanya: Miss Universe review – anxiety dreams from a true original | Indie | The Guardian</a></div><div class=feed-snippet>I  n 2014,   Nilüfer Yanya  , then 18, uploaded a couple of tracks to SoundCloud. The generic tags attached to   Waves   and Cheap Flights suggested they were #indie and #alternative, but there seemed to be a number of directions the embryonic artist behind them might conceivably</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/nilufer-yanya-miss-universe/" target="_blank" rel="noopener">Nilüfer Yanya - Miss Universe - Album review - Loud And Quiet</a></div><div class=feed-snippet>Every so often there’s a buzz around an artist and you don’t know quite how it’s got there. For   Nilüfer Yanya   it comes in the form of a bouncer laughing you down as you turn up for her Great Escape set ten minutes early expecting there’ll be space for you in the venue; in the</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/albums-of-the-week-jenny-lewis-lucy-rose-and-these-new-puritans-a4098071.html" target="_blank" rel="noopener">Albums of the week: Jenny Lewis, Lucy Rose and These New Puritans | London Evening Standard | The Standard</a></div><div class=feed-snippet>Jenny Lewis - On The Line  It has has been five years since Jenny Lewis’s last album, The Voyager, earned praise for its soul-baring realism. A tumultuous time for the former Rilo Kiley frontwoman, it dealt with everything from the break-up of her band to struggles with depressio</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/18443-nine-inch-nails-hesitation-marks/" target="_blank" rel="noopener">Nine Inch Nails: Hesitation Marks Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  In the past decade, Nine Inch Nails have earned more notice for how they release their records than the songs that are actually on them. In his attempts to reach audiences beyond his faithful base of goths and gamers, Trent Reznor has embraced both high concept</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/17610/reviews/4146346" target="_blank" rel="noopener">Album Review: No Joy - Wait to Pleasure / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>Deferred gratification is a truism of creativity, ingrained in almost every artist’s DNA; traditionally there are no shortcuts to success. As a band you’re meant to meet and bond, cobble a set together, buy gear (musical and, um, often the other sort), play fleapits, learn to act</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/everything-but-the-girl-fuse/" target="_blank" rel="noopener">Everything But The Girl – Fuse | Reviews | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>An extraordinary return that ranks amongst their very best...                                                     20 · 04 · 2023                                                      It’s not really a comeback. Not really. For one thing,   Tracey Thorn   and   Ben Watt   – the com</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United Kingdom</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1960</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Oliver Sim,alt-J,London Grammar,Daughter,M83</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">indie,electronic,british,post-punk,seen live</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">3 tengo / 108 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">32</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://www.facebook.com/thexx" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="http://twitter.com/The_xx" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="http://instagram.com/thexx" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://soundcloud.com/thexxofficial" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/1416238" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/The_xx" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Oliver Sim</div><div class="similar-item">alt-J</div><div class="similar-item">London Grammar</div><div class="similar-item">Foals</div><div class="similar-item">Daughter</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">The xx</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"84463": {"lyrics": "They say we're in danger\r\nBut I disagree\r\nIf proven wrong, shame on me\r\nBut you've had faith in me\r\nSo I won't shy away\r\nShould it all fall down\n\nYou'll have been my favorite mistake\n\n\n\nThey say\n\nYou are dangerous, but I don't care\n\nI'm gon' to pretend that I'm not scared\n\nIf this only ends in tears\n\nThen I won't say goodbye\n\n'Cause I couldn't care less\n\nIf they call us reckless\n\nUntil they are breathless\n\nThey must be blind\n\n\n\nThere are voices ringing over\n\nThey keep saying, \"Danger, danger\"\n\nI can't make them take you under\n\nMakes no difference\n\nNo one can take this away\n\nShould it all fall down, I'll treasure each day\n\n\n\nThey say\n\nYou are dangerous, but I don't care\n\nI'm gon' to pretend that I'm not scared\n\nIf this only ends in tears\n\nThen I won't say goodbye\n\n'Cause I couldn't...\n\n'Cause I couldn't care less\n\nIf they call us reckless\n\nUntil they are breathless\n\nThey must be blind\n\n\n\nLet them say there are warning signs\n\nThey must be blind\n\nThey must be blind\n\nThey say\n\n\n\nIf this only ends in tears\n\nThen I won't say goodbye", "source": "lyrics.ovh", "title": "Dangerous", "album": "I See You"}, "84471": {"lyrics": "I don't know where I went wrong\r\nTell me, should I see someone?\r\nCeiling's falling down on me\r\nYou look but you never see\r\nJust take it out on me\n\nIt's easier than saying what you mean\n\nTest me, see if I break\n\nTell me this time you've changed\n\nI'll take it out on you\n\nIt's easier than talking it through\n\nTest me, see if I stay\n\nHow could I walk the other way?", "source": "lyrics.ovh", "title": "Test Me", "album": "I See You"}, "84466": {"lyrics": "In all I know\r\nAnd what I've done\r\nI take you along\r\nThough you're not here\r\nI can feel you there\r\nI take you along\n\n\n\nAnd when I'm scared\n\nI imagine you're there\n\nTelling me to be brave\n\n\n\nSo I will be brave for you\n\nStand on a stage for you\n\nDo the things that I'm afraid to do\n\nI know you want me to\n\nI will be brave\n\nI know you want me to\n\n\n\nI see things change\n\nAnd now watch them grow\n\nAnd I know you do too\n\nWhen the things don't make sense\n\nI have courage\n\nBecause of you\n\n\n\nAnd when I'm scared\n\nI imagine you're there\n\nTelling me to be brave\n\n\n\nSo I will be brave for you\n\nStand on a stage for you\n\nDo the things that I'm afraid to do\n\nI know you want me to\n\nI will be brave\n\nI will be brave\n\nDo the things that I'm afraid to do\n\nI know you want me to\n\n\n\nThere are things I wish I didn't know\n\nI try my best to let them go", "source": "lyrics.ovh", "title": "Brave for You", "album": "I See You"}, "84468": {"lyrics": "Before it slips away\r\nSay something loving\r\nI just don't remember the thrill of affection\r\nI just don't remember\r\nSay something loving\n\nI need a reminder, the feeling's escaped me\n\n\n\nI went looking for it\n\nCould have been anyone's kiss\n\nThrowing my arms at no one\n\nWhen I gave up, I found love\n\n\n\nThe thought flows through my mind\n\nAnd it's growing all the time\n\nI do myself a disservice\n\nTo feel this weak, to be this nervous\n\n\n\nYou say something loving\n\nIt's so overwhelming, the thrill of affection\n\nFeels so unfamiliar\n\nYou say something loving\n\nWithout hesitation it hits me, hits me\n\nIt feels so unfamiliar\n\n\n\nBefore it slips away\n\n\n\nYour touch stays on my skin\n\nI feel it start sinking in\n\nHere come my insecurities\n\nI almost expect you to leave\n\n\n\nWere you really looking for me?\n\nTry your best to reassure me\n\nI wasn't patient to meet you\n\nAm I too needy, am I too eager?\n\n\n\nI don't know, I don't know, I don't know\n\nI don't know what this is, but it doesn't feel wrong\n\nI don't know, I don't know, I don't know\n\nI don't know what this is, but it doesn't feel wrong\n\n\n\nDid you hear me say it?\n\nSay it...\n\nDid you hear me say?\n\n\n\nI say something loving\n\nI can't hold it inside, the thrill of affection\n\nIs only getting stronger\n\nI say something loving\n\nAll my hesitations are fading, fading\n\nI feel it taking over\n\n\n\nBefore it slips away\n\nDon't let it slip away\n\nBefore it slips away\n\nDon't let it slip away", "source": "lyrics.ovh", "title": "Say Something Loving", "album": "I See You"}, "84467": {"lyrics": "I don't blame you\r\nWe got carried away\r\nI can't hold on\r\nTo an empty space\r\nNow you've found a new star to orbit\n\nIt could be love, I think you're too soon to call us old\n\nWhen and where did we go cold?\n\nI thought I had you on hold\n\n\n\nAnd every time I let you leave\n\nI always saw you coming back to me\n\nWhen and where did we go cold?\n\nI thought I had you on hold\n\n\n\nWhere does it stop, where does it stop\n\nWhere do you dare me to (draw the line)?\n\nYou've got my body, you've got my body\n\nDare me to, dare me to\n\nWhere does it stop, where does it stop\n\nWhere do you dare me to (draw the line)?\n\nYou've got my body, you've got my body\n\n\n\nI thought I had you on hold\n\n\n\nWhere does it stop, where does it stop\n\nWhere do you dare me to (draw the line)?\n\nYou've got my body, you've got my body\n\nDare me to, dare me to\n\nWhere does it stop, where does it stop\n\nWhere do you dare me to (draw the line)?\n\nYou've got my body, you've got my body\n\nDare me to, dare me to\n\n\n\nMy young heart chose to believe\n\nWe were destined\n\nYoung hearts all need love\n\nCall it a lesson\n\nThe stars and the charts\n\nAnd the cards make sense\n\nOnly when we want them to\n\nWhen I lie awake staring into space\n\nI see a different view\n\n\n\nNow you've found a new star to orbit\n\nIt could be love, I think you're too soon to call us old\n\nWhen and where did we go cold?\n\nI thought I had you on hold\n\n\n\nAnd every time I let you leave\n\nI always saw you coming back to me\n\nWhen and where did we go cold?\n\nI thought I had you on hold\n\nI thought I had you on hold\n\nI thought I had you on hold\n\n\n\nWhere does it stop, where does it stop\n\nWhere do you dare me to (draw the line)?\n\nYou've got my body, you've got my body\n\nDare me to, dare me to\n\nWhere does it stop, where does it stop\n\nWhere do you dare me to (draw the line)?\n\nYou've got my body, you've got my body\n\nYou've got my body, you've got my body\n\nWhere does it stop, where does it stop\n\nWhere do you dare me to (draw the line)?\n\nYou've got my body, you've got my body\n\nDare me to, dare me to\n\nWhere does it stop, where does it stop\n\nWhere do you dare me to (draw the line)?\n\nYou've got my body, you've got my body\n\nDare me to, dare me to\n\n\n\nAnd every time I let you leave\n\nI always saw you coming back to me\n\nWhen and where did we go cold?\n\nI thought I had you on hold\n\nI thought I had you on hold\n\nI thought I had you on hold", "source": "lyrics.ovh", "title": "On Hold", "album": "I See You"}, "84469": {"lyrics": "If I scream at the top of my lungs\r\nWill you hear what I don't say?\r\nIf I dance like I'm on a stage\r\nWill you see I seem out of place?\r\nIf I put on a disguise\r\nWill you think everything's alright?\n\nIf I leave before the end\n\nWill you forget that I was there?\n\n\n\nWhen you saw me leaving\n\nDid you think I had a place to go?\n\nSince you stopped believing\n\nI've had to put on my own show\n\n\n\nI'll put on a performance\n\nI'll put on a show\n\nIt is a performance\n\nI do it all so\n\nYou won't see my hurting\n\nWhen my heart it breaks\n\nI'll put on a performance\n\nI'll put on a brave face\n\n\n\nEven when I was hurting\n\nYou could always find me\n\nNow you've stopped looking for me\n\nBut I'm still playing hide and seek\n\nI want you to notice\n\nBut you just don't see\n\nThe show is wasted on you\n\nSo I perform for me\n\n\n\nWhen you saw me leaving\n\nDid you think I had a place to go?\n\nSince you stopped believing\n\nI've had to put on my own show\n\n\n\nI'll put on a performance\n\nI'll put on a show\n\nIt is a performance\n\nI do it all so\n\nYou won't see my hurting\n\nWhen my heart it breaks\n\nI'll put on a performance\n\nI'll put on a brave face", "source": "lyrics.ovh", "title": "Performance", "album": "I See You"}, "84470": {"lyrics": "Just your love\r\nJust your shadow\r\nJust your voice\r\nAnd my soul\r\nJust your love\r\nJust your shadow\n\nJust your voice\n\nAnd my soul\n\nJust your lips\n\n\n\nMy name on your lips\n\nYou're wearing my lungs\n\nDrowned in oxygen\n\nNow you've set the scene\n\nHigh on intimacy\n\nDrawing me a bath\n\n\n\nOoh\n\nI don't wanna know the way down\n\nOoh\n\nI don't wanna know the way down\n\n\n\nJust your love\n\nI just want it all\n\nJust your shadow\n\nJust your voice\n\nI just want it all\n\nAnd my soul\n\nIn my head, in my veins\n\nIn the way you give and take\n\nIn the way that you weigh\n\nOn my body, on my brain\n\n\n\nChemistry is wrecking a two, three time affair\n\nThere's no guarantees\n\nWorking through the seasons, pressed up against the ceiling\n\nPushing down on me\n\n\n\nOoh\n\nI don't wanna know the way down\n\nOoh\n\nI don't wanna know the way down\n\n\n\nJust your love\n\nI just want it all\n\nJust your shadow\n\nJust your voice\n\nI just want it all\n\nAnd my soul\n\nIn my head, in my veins\n\nIn the way you give and take\n\nIn the way that you weigh\n\nOn my body, on my brain\n\n\n\nJust your neck\n\nJust your eyes\n\nJust your desire\n\nJust your love and my soul\n\nJust your love\n\nJust your shadow\n\nJust your voice\n\nAnd my soul\n\nJust your love\n\nJust your shadow\n\nJust your voice\n\nAnd my soul\n\nI don't wanna know the way down", "source": "lyrics.ovh", "title": "Lips", "album": "I See You"}, "84462": {"lyrics": "I'm in love with it\r\nIntoxicated\r\nI'm enraptured\r\nFrom the inside I can feel that you want to\r\nWake up high on it\r\nFeel it suspending\n\nI'm enamored\n\nWay up in the sky I could see that you want to\n\n\n\nI've been a romantic for so long\n\nAll I've ever had are love songs\n\n\n\nSinging oh-oh-oh\n\nGo on, I dare you\n\nOh-oh-oh\n\nI dare you\n\n\n\nI got chills\n\nHeartbreak multiplies\n\nI'm on a different kind of high\n\nA rush of blood is not enough\n\nI need my feelings set on fire\n\nNow I'm deep in it, infatuated\n\nStrong attraction\n\nSide by side, and I know that you want to\n\n\n\nI've been a romantic for so long\n\nAll I've ever had are love songs\n\n\n\nSinging oh-oh-oh\n\nGo on, I dare you\n\nOh-oh-oh\n\nI dare you\n\n\n\nI can hear it now like I heard it then\n\nI can hear it now like I heard it then\n\nI can hear it now like I heard it then\n\nI can hear it now like I heard it then\n\n\n\nSinging oh-oh-oh\n\nGo on, I dare you\n\nOh-oh-oh\n\nI dare you\n\nOh-oh-oh\n\nGo on, I dare you\n\nOh-oh-oh\n\nI dare you", "source": "lyrics.ovh", "title": "I Dare You", "album": "I See You"}, "84464": {"lyrics": "Seem right, seem wrong\r\nOnly difference is that I'm that one\r\nSecond time a wrap\r\nFeels like this song's already been sung\r\nMirroring situations like you're an imitation\n\nDo I watch and repeat?\n\nAnd as if I tried to, I turned out just like you\n\nDo we watch and repeat?\n\n\n\nThey all say I will become a replica\n\nYour mistakes were only chemical\n\n\n\n25 and you're just like me\n\nIs it in my nature to be stuck on repeat?\n\nAnother encore to an aftershow\n\nDo I chase the night or does the night chase me?\n\n\n\nMirroring situations like you're an imitation\n\nDo I watch and repeat?\n\nAnd as if I tried to, I turned out just like you\n\nDo we watch and repeat?\n\n\n\nThey all say I will become a replica\n\nYour mistakes were only chemical\n\n\n\nDo I chase the night or does the night chase me?\n\nDo I chase the night or does the night chase me?\n\n\n\nThey all say I will become a replica\n\nYour mistakes were only chemical", "source": "lyrics.ovh", "title": "Replica", "album": "I See You"}, "84465": {"lyrics": "If I'm beating every hand away\r\nNo one stays\r\nI've got so cautious\r\nAnd now I trip on every move I make\r\nLet one play\r\nTo be that careless\n\n\n\nWith every kiss from a friend\n\nWith everything I pretend not to feel\n\nAm I too high? Am I too proud?\n\nIs the music too loud... for me to hear?\n\n\n\nNow I go out\n\nBut every beat is a violent noise\n\nDries my eye\n\nWith every beat comes a violent noise\n\nThe melody sung\n\nAnd I don't know the voice\n\nNow I go out\n\nBut every beat is a violent noise\n\n\n\nYou've been staying out late\n\nTrying your best to escape\n\nI hope you find what you're looking for\n\nLet a moment take place\n\nWithout running away\n\nI hope you silence the noise\n\n\n\nHow could eyes this wide\n\nLose sight of a world outside?\n\nI've looked away, cowardice\n\nWith every kiss from a friend\n\nWith everything I pretend not to feel\n\nAm I too high? Am I too proud?\n\nIs the music too loud... for me to hear?\n\n\n\nNow I go out\n\nBut every beat is a violent noise\n\nDries my eye\n\nWith every beat comes a violent noise\n\nThe melody sung\n\nAnd I don't know the voice\n\nNow I go out\n\nBut every beat is a violent noise", "source": "lyrics.ovh", "title": "A Violent Noise", "album": "I See You"}, "84491": {"lyrics": "Am I blind?\r\nYou move your hand away from mine\r\nI'll take it as a sign\r\nThat you're any less than mine\r\nOh, it doesn't move me to be cold\r\nIt doesn't lessen my hope\n\nYou know our time and all\n\n\n\nOh, let it unfold\n\nI won't leave it untold\n\nThe feeling goes on and on and on\n\n\n\nIn my head\n\nYou tell me things you've never said\n\nAnd I choose to forget\n\nAnd take the good and leave the rest\n\nOh, the illusion's getting old\n\nAnd you don't answer when I call\n\nI would have given you it all\n\n\n\nOh, out of sight, out of mind\n\nIt doesn't mean you're not mine\n\nThe feeling goes on and on and on", "source": "lyrics.ovh", "title": "Unfold", "album": "Coexist"}, "84493": {"lyrics": "We bide our time\r\nThough the time is fine\r\nOh to be there, I could be there\r\nSay you'll be there\r\nYou know the way, I\n\nCan't resist you, I\n\nSaid to myself I'll try\n\n\n\nWhy do we waste time\n\nHiding it inside?\n\nI want you to be mine\n\n\n\nNow it's dead and gone\n\nYou say what you would've done\n\nYou would've been there,\n\nI wish you'd been there,\n\nI needed you there\n\n\n\nAnd if we try once more\n\nWould you give me it all?\n\nI won't believe it,\n\n'Til I can feel it\n\nCan you feel it?\n\n\n\nYou know the way, I\n\nCan't resist you, I\n\nSaid to myself I'll try", "source": "lyrics.ovh", "title": "Try", "album": "Coexist"}, "84483": {"lyrics": "I get swept away\r\nWhen I think of you\r\nTake me to that place\r\nWhere it's control I lose\r\nI'm soothed by you, you take it all away\n\nI lose to you, surrendered at the start of the game\n\n\n\nI'll never deceive\n\nI'm right here, I always been\n\n\n\nHide away, I'll hide away with you\n\nI'll let the world just slip away\n\nAnd I'm left with you\n\n\n\nYour little masquerade, I'm sure of the mood\n\nThe moments we share\n\nAlways end too soon\n\n\n\nPart of you stays a while\n\nEven when you're far away\n\nHow so far away, yet you feel so near", "source": "lyrics.ovh", "title": "Swept Away", "album": "Coexist"}, "84490": {"lyrics": "My heart is beating in a different way\r\nBeen gone such a long time and I feel the same\r\nMy heart is beating in a different way\r\nBeen gone such a long time\r\nWill you miss me? (I, I, I, oh)\n\nWhen there's nothing to see? (I, I, I, oh)\n\nTell me, how did this come to be? (I, I, I, oh)\n\nAnd now there's no hope for you and me\n\n\n\nMy heart is beating in a different way\n\nBeen gone such a long time and I feel the same\n\nMy heart is beating in a different way\n\nBeen gone such a long time\n\n\n\nDo you still believe? (I, I, I, oh)\n\nIn you and me? (I, I, I, oh)\n\nAre we all we could be? (I, I, I, oh)\n\nIs it meant to be?\n\n\n\nMy heart is beating in a different way\n\nBeen gone such a long time and I feel the same\n\nMy heart is beating in a different way\n\nBeen gone such a long time\n\n\n\nMy heart is beating in a different way\n\nBeen gone such a long time", "source": "lyrics.ovh", "title": "Missing", "album": "Coexist"}, "84488": {"lyrics": "Love lights from you\nshadow it is \nmore than I thought could exist\nyou move through the moon\nlike breathing was easy\n\n\nIf someone believed me\n\nthey would be as in love with you as i am\n\nthey would be as in love with you as i am\n\nthey would be as in love with you as i am\n\nthey would be in love, love, love\n\n\n\nAnd every day \n\nI'm learning about you\n\nthe things that no one else sees\n\nand the end comes so soon\n\nI'm dreaming of angels\n\n\n\nAnd living without them\n\nAnd living without them\n\nbeing as in love with you as i am\n\nbeing as in love with you as i am\n\nbeing as in love with you as i am\n\nbeing as in love, love, love,\n\nlove, love, love\n\nlove, love, love\n\n\n\nAnd with words unspoken\n\na silent devotion\n\nI know you know what I mean\n\nany end is an ode\n\nbut I think I'am ready\n\n\n\nAs long as you're with me\n\nbeing as in love with you as I am \n\nbeing as in love with you as I am\n\nbeing as in love with you as I am\n\nbeing as in love\n\nlove\n\nlove", "source": "lyrics.ovh", "title": "Angels", "album": "Coexist"}, "84487": {"lyrics": "You leave with the tide\nAnd I can't stop you leaving\nI can see it in your eyes\nSome things have lost their meaning\n\nDevote to me\n\nAlone with me\n\nSay with me\n\n\"Why would you ever want to leave?\"\n\n\n\nYou leave with the tide\n\nAnd I can't stop you leaving\n\nI can see it in your eyes\n\nSome things have lost their meaning\n\n\n\nFade out of view\n\nI wouldn't do that to you\n\nI wouldn't just leave us alone\n\nWhen we can be close, close, close\n\n\n\nHold me close when you could leave us alone\n\nWhy would you just leave us alone\n\nWhen we have been close, close\n\n\n\nYou leave with the tide\n\nAnd I can't stop you leaving\n\nI can see it in your eyes\n\nSome things have lost their meaning\n\n\n\nYou leave with the tide\n\nAnd I can't stop you leaving\n\nI can see it in your eyes\n\nSome things have lost their meaning", "source": "lyrics.ovh", "title": "Tides", "album": "Coexist"}, "84485": {"lyrics": "All I have, I will give to you\r\nAnd at times when no one wants to\r\nI will give you me\r\nAnd we'll be\r\nUs\n\nAll I have, I will give to you\n\nAnd at times when no one wants to\n\nI will give you me\n\nAnd we'll be\n\nUs\n\nAnd there's no one else\n\n\n\nThat knows me\n\nLike you do\n\nWhat I've done\n\nYou've done too\n\nThe walls I\n\nHide behind\n\nYou walk through\n\nYou just walk through\n\n\n\nWell I know all the words\n\nDidn't take you apart\n\nYou know I know you're hurt\n\nI want to mend your heart\n\nIf you're broke down\n\nWhy don't you tell me from the start\n\nYou know I know you're hurt\n\nI want to meant your heart\n\nAnd there's no one else\n\n\n\nThat knows me\n\nLike you do\n\nWhat I've done\n\nYou've done too\n\nThe walls I\n\nHide behind\n\nYou walk through\n\nYou just walk through", "source": "lyrics.ovh", "title": "Our Song", "album": "Coexist"}, "84492": {"lyrics": "I watched you breathe in\r\nAnd I wished you'd stop\r\nOnly for long enough\r\nLong enough\r\nIt's hard to say\n\n\n\nSeparate or combine\n\nI ask you one last time\n\nDid I hold you too tight?\n\nDid I not let enough light in?\n\n\n\nOoh, ooh, ooh, ooh\n\n\n\nIf a feeling appears\n\nIf your mind should sway\n\nIt's not a secret you should keep\n\nI won't let you slip away\n\n\n\nWe used to be closer than this\n\nWe used to be closer than this\n\nWe used to get closer than this\n\nIs it something you missed?\n\n\n\nWe used to be closer than this\n\nWe used to be closer than this\n\nWe used to get closer than this\n\nIs it something you missed?\n\n\n\nWinged or chained\n\nI ask you would you have stayed\n\nDid I hold you too tight?\n\nDid I not let enough light in?\n\n\n\nOoh, ooh, ooh, ooh", "source": "lyrics.ovh", "title": "Chained", "album": "Coexist"}, "84489": {"lyrics": "I saw you again, it felt like we had never met\r\nIt's like the sun set in your eyes and never wanted to rise\r\nAnd what have you done with the one I love?\r\nWhen I look into your eyes, I see no surprise\r\nI always thought it was sad\n\nThe way we act like strangers\n\nAfter all that we had\n\nWe act like we had never met\n\n\n\nWe make believe, I've never seen your face, you neither mine\n\nAnd catch my eye, don't register a smile\n\nYou were more than just a friend, oh but the feeling\n\nIt never came to an end, I can't bear to see you\n\n\n\nI always thought it was a shame\n\nThat we have to play these games\n\nIt felt like you really knew me\n\nNow it feels like you see through me\n\n\n\nWhen I see you again\n\nI'll know not to expect\n\nStay one step away\n\nWe will have to wait\n\n\n\nWhen I see you again\n\nAnd I'm greeted as a friend\n\nIt is understood\n\nThat we did all we could\n\n\n\nI always thought it was sad\n\nThe way we act like strangers\n\nAfter all that we had\n\nWe act like we had never met\n\n\n\nI always thought it was a shame\n\nThat we have to play these games\n\nIt felt like you really knew me\n\nNow it feels like you see through me", "source": "lyrics.ovh", "title": "Sunset", "album": "Coexist"}, "84484": {"lyrics": "We visit a life we both left behind\r\nIgnore the heart\r\nMove to the ever-moving\r\nOr, blazin', we go over\r\nAnd over and over and over again\n\nIf I wait too long,\n\nI'll lose you from my sight\n\nMaybe tonight\n\nI could stop dreaming\n\nAnd start believing in forever\n\nAnd ever and ever and ever again\n\n\n\nReunion, reunion\n\nReunion, reunion\n\nNever not ever, never not ever again\n\n\n\nAnd it's burning inside 'til you give it up\n\nHow long should I wait?\n\nThere's no need to hide, from this\n\nOnly you in here\n\n\n\nThere's an end to us with someone else inside\n\nYou shine your light\n\nThere goes that feeling, won't let me see them\n\nNever not ever, never not ever again\n\n\n\nDid I see you, see me, in a new light?\n\nDid I see you, see me, in a new light?\n\nDid I see you, see me, in a new light?\n\nNever not ever again\n\nDid I (Never not ever) see you (Never again)\n\nSee me (Never not ever) in a new light? (Never not ever again)\n\nDid I see you, see me?\n\nNever not ever, never not ever again", "source": "lyrics.ovh", "title": "Reunion", "album": "Coexist"}, "84486": {"lyrics": "Fiction, when we're not together\r\nMistaken for a vision, something of my own creation\r\nI wake up alone, with only daylight between us\r\nLast night the world was beneath us, tonight comes, dear love\r\nWere we torn apart by the break of day?\r\nYou're more than I can believe, whatever come my way\n\n\n\nFiction, when we're not together\n\nMistaken for a vision, something of my own creation\n\nCome real love, why do I refuse you?\n\nCause if my fear's right, I risk to lose you\n\nAnd if I just might wake up alone\n\nBring on the night\n\n\n\nFiction, when we're not together\n\nMistaken for a vision, something of my own creation\n\nAny certainties, how am I to tell?\n\nI know your face all too well, still I wake up alone\n\n\n\nFiction, when we're not together", "source": "lyrics.ovh", "title": "Fiction", "album": "Coexist"}, "84472": {"lyrics": "Please don't say we're done\nWhen I'm not finished\nI could give so much more\nMake you feel, like never before\nWelcome, they said welcome to the floor\n\n\nIt's been a while\n\nAnd you've found someone better\n\nBut I've been waiting too long to give this up\n\nThe more I see, I understand\n\nBut sometimes, I still need you\n\n\n\nSometimes, I still need you\n\nSometimes, I still need you\n\nSometimes, I still need you\n\nSometimes, I still need you\n\nSometimes, I still need you\n\nSometimes, I still need you\n\nSometimes, I still need you\n\n\n\nAnd I was struggling to get in\n\nLeft waiting outside your door\n\nI was sure\n\nYou'd give me more\n\n\n\nNo need to come to me\n\nWhen I can make it all the way to you\n\nYou made it clear\n\nYou weren't near\n\nNear enough for me\n\n\n\nHeart skipped a beat\n\nAnd when I caught it you were out of reach\n\nBut I'm sure, I'm sure\n\nYou've heard it before\n\n\n\nHeart skipped a beat\n\nAnd when I caught it you were out of reach\n\nBut I'm sure, I'm sure\n\nYou've heard it before\n\n\n\nHeart skipped a beat\n\nAnd when I caught it you were out of reach\n\nBut I'm sure, I'm sure\n\nYou've heard it before\n\n\n\nHeart skipped a beat\n\nAnd when I caught it you were out of reach\n\nBut I'm sure, I'm sure\n\nYou've heard it before", "source": "lyrics.ovh", "title": "Heart Skipped a Beat", "album": "xx"}, "84480": {"lyrics": "Neck, chest, waist to floor\r\nEasy to take \nYou could take me in fours\r\nMake me a deal, a day a piece \nTake it off, just stay a week \n\n\nI'll take you in pieces \n\nWe can take it all apart \n\nI've softened shipwrecks \n\nRight from the start \n\nI've been underwater \n\nBreathin' out and in \n\nI think I'm losin' \n\nWhere you end and I begin \n\n\n\nBasic space, open air\n\nDon't look away, when there's nothing there \n\n\n\nI'm setting us in stone \n\nPiece by piece before I'm alone \n\nAir tight, before we break\n\nKeep it in, keep us safe \n\n\n\nIt's a pool of boiling wax\n\nI'm getting in, let it set\n\nGot to seal this in, can't adjust \n\nCan't relearn got to keep what I have\n\nPreserve \n\n\n\nBasic space, open air\n\nDon't look away, when there's nothing there \n\n\n\nHot wax has left me with a shine\n\nWouldn't know if I've been left behind \n\nSecond skin, second skin \n\n\n\nI can let it out, I still let you in \n\nI can let it out, I still let you in", "source": "lyrics.ovh", "title": "Basic Space", "album": "xx"}, "84478": {"lyrics": "(Instrumental)", "source": "lyrics.ovh", "title": "Intro", "album": "xx"}, "84474": {"lyrics": "I don't have to leave anymore\nWhat I have is right here\nSpend my nights and days before\nSearching the world for what's right here\n\nUnderneath and unexplored\n\nIslands and cities I have looked\n\nHere I saw\n\nSomething I couldn't over look\n\n\n\nI am yours now\n\nSo now I don't ever have to leave\n\nI've been found out\n\nSo now I'll never explore\n\n\n\nSee what I've done\n\nThat bridge is on fire\n\nGoing back to where I've been\n\nI'm froze by desire\n\nNo need to leave\n\n\n\nWhere would I be\n\nIf this were to go under\n\nThat's a risk I'd take\n\nI'm froze by desire\n\nAs if a choice I'd make\n\n\n\nI am yours now\n\nSo now I don't ever have to leave\n\nI've been found out\n\nSo now I'll never explore\n\n\n\nI am yours now\n\nSo now I don't ever have to leave\n\nI've been found out\n\nSo now I'll never explore\n\n\n\nSo now I'll never explore", "source": "lyrics.ovh", "title": "Islands", "album": "xx"}, "84477": {"lyrics": "You mean that much to me\r\nAnd it's hard to show\r\nGets hectic inside of me\r\nWhen you go\r\nCan I confess these things\r\nTo you\n\nWell I don't know\n\nEmbedded in my chest\n\nAnd it\n\nHurts to hold\n\n\n\nI couldn't spill my heart\n\nMy eyes gleam looking in from the dark\n\nI walk out in stormy weather\n\nHold my words, keep us together\n\nSteady walking but bound to trip\n\nShould release but just tighten my grip\n\n\n\nNight time\n\nSympathize\n\nI've been working on\n\nWhite lies\n\nSo I'll tell the truth\n\nI'll give it up to you\n\nAnd when the day come\n\nIt will have all been fun\n\nWe'll talk about it soon\n\n\n\nAnd I couldn't spill my heart\n\nMy eyes gleam\n\nLooking in from the dark\n\nI walk out in stormy weather\n\nHope my words keep us together\n\nSteady walking but bound to trip\n\nShould release but just tighten my grip\n\n\n\nNight time\n\nSympathize\n\nI've been working on\n\nWhite lies\n\nSo I'll tell the truth\n\nI'll give it up to you\n\nAnd when the day come\n\nIt will have all been fun\n\nWe'll talk about it soon", "source": "lyrics.ovh", "title": "Night Time", "album": "xx"}, "84473": {"lyrics": "After all the time\r\nAfter you\r\nHad you seen me with someone new\r\nHanging so high for your return\r\nBut the stillness is a burn\n\nHad I seen it in your eyes\n\nThere'd have been no try after try\n\nYour leaving had no goodbye\n\nHad I just seen one in your eyes\n\n\n\nI can't give it up\n\nTo someone else's touch\n\nBecause I care too much\n\n\n\nI can't give it up\n\nTo someone else's touch\n\nBecause I care too much, care too much, care too much\n\n\n\nCould you tell\n\nI was left lost and lonely\n\nCould you tell\n\nThings ain't worked out my way\n\n\n\nWish the best for you\n\nWish the best for me\n\nWished for infinity\n\nIf that ain't me\n\n\n\nGive it up\n\nI can't give it up\n\nGive it up\n\nI can't give it up\n\n\n\nI can't give it up\n\nTo someone else's touch\n\nBecause I care too much\n\n\n\nI can't give it up\n\nTo someone else's touch\n\nBecause I care too much\n\n\n\n\n\nGive it up\n\nI can't give it up\n\nGive it up I can't give it up\n\nGive it up I can't give it up\n\nGive it up I can't give it up\n\nGive it up I can't give it up\n\nGive it up I can't give it up\n\nGive it up I can't give it up\n\nGive it up I can't give it up", "source": "lyrics.ovh", "title": "Infinity", "album": "xx"}, "84475": {"lyrics": "You, you used to have all the answers\r\nand you, you still have them too\r\nand we, we live half in the day time\r\nand we, we live half at night\r\nWatch things on VCRs, with me and talk about big love\n\nI think we're superstars, you say you think we are the best thing\n\n\n\nBut you, you just know, you just do\n\n\n\nWhen i find myself by the sea, in anothers company by the sea\n\nWhen I go out the pier, gonna dive and have no fear\n\nBecause you, you just know, you just do\n\n\n\nWatch things on VCRs, with me and talk about big love\n\nI think we're superstars, you say you think we are the best thing\n\n\n\nBut you, you just know, you just do", "source": "lyrics.ovh", "title": "VCR", "album": "xx"}, "84482": {"lyrics": "For the desired effect\r\nWould you come back August or June, June\r\nAnd I hate that tomorrow's too soon\r\nBut this collision, came mid bloom\r\nBetter built to resume\n\nI'll see you August, see you June\n\nI'm building higher than I can see\n\nI want fantasy\n\n\n\nDon't rest with the less\n\nI'm burning to impress\n\nIt's deep in the middle of me\n\nI can be fantasy", "source": "lyrics.ovh", "title": "Fantasy", "album": "xx"}, "84481": {"lyrics": "I find shelter, in this way\r\nUnder cover, hide away\r\nCan you hear, when I say?\r\nI have never felt this way\r\nMaybe I had said, something that was wrong\n\nCan I make it better, with the lights turned on\n\nMaybe I had said, something that was wrong\n\nCan I make it better, with the lights turned on\n\n\n\nCould I be, was I there?\n\nIt felt so crystal in the air\n\nI still want to drown, whenever you leave\n\nPlease teach me gently, how to breathe\n\n\n\nAnd I'll cross oceans, like never before\n\nSo you can feel the way I feel it too\n\nAnd I'll mirror images back at you\n\nSo you can see the way I feel it too\n\n\n\nMaybe I had said, something that was wrong\n\nCan I make it better, with the lights turned on\n\nMaybe I had said, something that was wrong\n\nCan I make it better, with the lights turned on\n\n\n\nMaybe I had said, something that was wrong\n\nCan I make it better, with the lights turned on", "source": "lyrics.ovh", "title": "Shelter", "album": "xx"}, "84476": {"lyrics": "I can give it all on the first date\nI don't have to exist outside this place\nAnd dear know that I can change\n\nBut if stars, shouldn't shine\nBy the very first time\n\nThen dear it's fine, so fine by me\n\n'Cos we can give it time\n\nSo much time\n\nWith me\n\n\n\nAnd I can draw the line on the first date\n\nI'll let you cross it\n\nLet you take every line I've got\n\nWhen the time gets late\n\n\n\nBut if stars, shouldn't shine\n\nBy the very first time\n\nThen dear it's fine, so fine by me\n\n'Cos we can give it time\n\nSo much time\n\nWith me\n\n\n\nIf you want me\n\nLet me know\n\nWhere do you wanna go\n\nNo need for talking\n\nI already know\n\nIf you want me\n\nWhy go\n\n\n\nIf you want me\n\nLet me know\n\nWhere do you wanna go\n\nNo need for talking\n\nI already know\n\nIf you want me\n\nWhy go\n\n\n\n\n\nI can give it all on the first date\n\nI don't have to exist outside this place\n\nAnd dear know that I can change\n\n\n\nBut if stars, shouldn't shine\n\nBy the very first time\n\nThen dear it's fine, so fine by me\n\n'Cos we can give it time\n\nSo much time\n\nWith me\n\n\n\nBut if stars, shouldn't shine\n\nBy the very first time\n\nThen dear it's fine, so fine by me\n\n'Cos we can give it time\n\nSo much time\n\nWith me", "source": "lyrics.ovh", "title": "Stars", "album": "xx"}, "84479": {"lyrics": "You've applied the pressure\nTo have me crystalised\nAnd you've got the faith\nThat I could bring paradise\n\nI'll forgive and forget\n\nBefore I'm paralysed\n\nDo I have to keep up the pace \n\nTo keep you satisfied\n\n\n\nThings have gotten closer to the sun\n\nAnd I've done things in small doses\n\nSo don't think that I'm pushing you away\n\nWhen you're the one that I've kept closest\n\n\n\n[ahh ahh ahh]\n\n[ahh ahh ahh]\n\n[ahh ahh ahh]\n\n[ahh ahh ahh]\n\n\n\nYou don't move slow\n\nTaking steps in my directions\n\nThe sound resounds, echo\n\nDoes it lesson your affection\n\nNo\n\n\n\nYou say I'm foolish\n\nFor pushing this aside\n\nBut burn down our home\n\nI won't leave alive\n\n\n\nGlacies have melted to the sea\n\nI wish the tide would take me over\n\nI've been down on my knees\n\nAnd you just keep on getting closer\n\n\n\n[ahh ahh ahh]\n\n[ahh ahh ahh]\n\n[ahh ahh ahh]\n\n[ahh ahh ahh]\n\n\n\nGlacies have melted to the sea (Things have gotten closer to the sun)\n\nI wish the tide would take me over (And I've done things in small doses)\n\nI've been down onto my knees (So don't think that I'm pushing you away)\n\nAnd you just keep on getting closer (When you're the one that I've kept closest)\n\n\n\nGo slow, go slow, go slow, go slow, go slow", "source": "lyrics.ovh", "title": "Crystalised", "album": "xx"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

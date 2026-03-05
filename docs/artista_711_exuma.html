@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exuma — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Exuma</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">E</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Exuma</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Bahamas</strong></span><span class="meta-chip">est. <strong>1942</strong></span><span class="meta-chip"><strong>2</strong> álbumes en colección</span><span class="meta-chip"><strong>15</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">folk</span><span class="tag">freak folk</span><span class="tag">Caribbean folk</span><span class="tag">voodoo</span><span class="tag">caribbean</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/2COXVh65MNQNEqhQ93Bd5T" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.last.fm/music/Exuma" target="_blank" rel="noopener">Last.fm</a><a class="ext-link" href="https://exum.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://en.wikipedia.org/wiki/Exuma_(musician)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/a4b03ed4-14bf-4493-acff-743fa14ad9ec" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/231606" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Macfarlane Gregory Anthony Mackey, quien grabó como Exuma (18 de febrero de 1942 - 25 de enero de 1997) fue un músico de las Bahamas, conocido por su música casi inclasificable; una fuerte mezcla de carnaval, junkanoo, calipso y balada. En sus primeros días en el Greenwich Village de Nueva York, Tony McKay (su nombre propio) actuó en pequeños clubes y bares. Más tarde, junto con su entonces pareja y amiga de toda la vida, Sally O&#x27;Brien, y varios amigos músicos, Tony lanzó EXUMA, un grupo de 7 personas que realizó giras y grabó álbumes, comenzando con Exuma: The Obeah Man en 1970 y terminando con Rude. Boy en 1986. Sus canciones invocan influencias de calipso, junkanoo, reggae, música africana y folclórica con letras que tratan en gran medida de Obeah. Su banda de acompañamiento, conocida solo como Junk Band, ha incluido nombres como Sally O&#x27;Brien, Bogie, Lord Wellington, Villy, Mildred Vaney, Frankie Gearing, Diana Claudia Bunea y su buena amiga Peppy Castro. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>2/67 en Discogs · 2 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_295934','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Damn Fool / We Got To Go</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295931','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Do Wah Nanny</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_295932','1',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Exuma</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_295932"><div class="tl-header"><span class="tl-header-name">Exuma</span><span class="tl-header-info">Junkanoo · Repertoire Records</span></div><div class="tl-song has-lyrics" data-song-id="93044"><span class="tl-num">1</span><span class="tl-title">Exuma, the Obeah Man</span><span class="tl-dur">6:18</span></div><div class="tl-song has-lyrics" data-song-id="93038"><span class="tl-num">2</span><span class="tl-title">Dambala</span><span class="tl-dur">5:35</span></div><div class="tl-song has-lyrics" data-song-id="93043"><span class="tl-num">3</span><span class="tl-title">Mama Loi, Papa Loi</span><span class="tl-dur">4:31</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Junkanoo</span><span class="tl-dur">3:25</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Seance in the Sixth Fret</span><span class="tl-dur">7:16</span></div><div class="tl-song has-lyrics" data-song-id="93039"><span class="tl-num">6</span><span class="tl-title">You Don&#x27;t Know What&#x27;s Going On</span><span class="tl-dur">3:29</span></div><div class="tl-song has-lyrics" data-song-id="93041"><span class="tl-num">7</span><span class="tl-title">The Vision</span><span class="tl-dur">8:11</span></div></div><div class="disco-item owned " onclick="toggleTL('tl_295933','1',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Exuma II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_295933"><div class="tl-header"><span class="tl-header-name">Exuma II</span><span class="tl-header-info">Rock · Repertoire Records (UK) Ltd.</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Damn Fool</span><span class="tl-dur">4:21</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Baal</span><span class="tl-dur">6:40</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Paul Simon Nontooth</span><span class="tl-dur">5:35</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Fire in the Hole</span><span class="tl-dur">7:06</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">A Place Called Earth</span><span class="tl-dur">6:36</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">We Got to Go</span><span class="tl-dur">3:00</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">African Rhythm</span><span class="tl-dur">4:50</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Zandoo</span><span class="tl-dur">4:48</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_295929','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Exuma, The Obeah Man</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295930','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Joe Original Soundtrack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295948','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Dimension Of Miracles</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295935','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Do Wah Nanny</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295946','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">The Obeah Man</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295947','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">You Don&#x27;t Know What&#x27;s Going On / Hummingbird</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295937','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Brown Girl</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295949','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Brown Girl / Half-Way-Tree-Rock ‎</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295986','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Doppel Pop Tops</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295939','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Monkberry Moon Delight</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295950','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Parrilla Caliente</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295936','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Reincarnation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295938','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Snake</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295985','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Super Groups In Rock</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295951','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Vaut Mieux Ne Rien Faire Du Tout (Do Wah Nanny)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295941','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">If It Feels Good, Do It</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295953','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">Letter From Miami</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295940','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">Life</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295952','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">Ruidos Vol. II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295959','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">14 Brandnieuwe Van André Van Duin (Met Kinderkoor)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295958','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">A Letter From Miami</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295942','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Bom Bom</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295987','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Buddah Records &quot;Solamente Exitos&quot;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295957','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Letter From Miami</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295955','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Letter From Miami / I Believe In You</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295956','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Merry Moods</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295954','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Peace Pipe</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295943','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Afrika / Shake It Up (1-2-3)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295962','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Bom Bom</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295960','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Caribbean Souvenirs</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295961','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Supersound</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295964','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Hit Explosion (20 Original Hits - 20 Original Artists)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295963','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Slik</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295944','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">Hold On Joshua</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295965','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">Letter From Miami / Jah Jah Star</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295966','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">Do Wah Nanny / Tan Tan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295967','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">Rivers Of Babylon / Brown Girl In The Ring</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295945','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Street Music</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295968','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Back In Bimini</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295969','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Kingston Town: 18 Reggae Hits</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295988','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Star-Funk Volume 26</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295970','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">The Everything Man - The Best Of The Jimmy Castor Bunch</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295994','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The Chase Scene III</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295971','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Doong Spank</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295989','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Free Soul Walk</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295972','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Forever And Ever</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295990','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Clancy Eccles&#x27; Reggae Revue At The Carib Theatre</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295995','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Exuma II / Reincarnation</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295973','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Lachen En Zingen</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295974','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Trojan Carnival Box Set</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295975','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Nicky Siano&#x27;s Legendary The Gallery (The Original New York Disco 1973-77)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295991','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Creative Outlaws - US Underground 1962-1970</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295976','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Electric Asylum Volume 5 (Rare British Freakrock)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295977','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Dendrophile</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295978','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Nothing Passes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295979','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Sparromania! (Wit, Wisdom And Soul From The King Of Calypso 1960-1976)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295992','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">III</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295980','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">The Shapeless Mass</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295981','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Nope (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295982','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Matango!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295983','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Letter From Miami / Toco Mambo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295984','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Live Aboard The Freelance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_295993','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">The Best Of Bahamian And Caribbean Calypsos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>2</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/5592-exuma-exuma.php" target="_blank" rel="noopener">AOTY Summary - Exuma - Exuma (User: 84/Critic: 90)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 84/100 (based on 0 ratings) Critic Score: 90/100 (based on 1 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/85779-exuma-exuma-ii.php" target="_blank" rel="noopener">AOTY Summary - Exuma - Exuma II (User: 75/Critic: 80)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 75/100 (based on 0 ratings) Critic Score: 80/100 (based on 1 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Bahamas</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1942</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Comus,Animal Collective,Tim Buckley,Simon Finn,The Angels of Light</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">folk,Caribbean folk,freak folk,voodoo,caribbean</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Macfarlane Gregory Anthony Mackey</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">2 tengo / 67 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">2</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">5</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.discogs.com/artist/231606" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/Exuma_(musician)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Comus</div><div class="similar-item">Tim Buckley</div><div class="similar-item">Animal Collective</div><div class="similar-item">The Angels of Light</div><div class="similar-item">Big Blood</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Exuma</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"93039": {"lyrics": "You don't know what's going on\nCan't make the world go 'round\nHere today, tomorrow your gone\nYou don't know what's going on\n\nWhen the holy cow's milking\n\nAnd the greenbacks are rolling\n\nYou are the king and queen pin\n\nBut when the greenbacks turn brown\n\nAnd you fall down\n\nWhatcha gonna do, watcha gonna do\n\n\n\nCome go with me\n\nCome take my hand\n\nI'm going home\n\nCome go with me\n\n\n\nYou can't change the night into day\n\nYou can't take the milk from the milky way\n\nYou can't take the sun from the sky\n\nAnd you can't put the light in Ray Charles eye", "source": "lyrics.ovh", "title": "You Don't Know What's Going On", "album": "Exuma"}, "93043": {"lyrics": "The sun is shining in the night\nZombies walking in the broad day light\nZombie he done lost his soul\nZombie he don't ever get old\n\nLord of darkness king of light\n\nCome, come here on this stormy night\n\nThere is no star in the sky\n\nI see fire in the dead man's eye\n\n\n\nTouch me, touch me, fix my hand\n\nLet me see what's in the sand\n\nMan is boy, and boy is man\n\nThere ain't no boss there ain't no man\n\n\n\nI'll spit my spit in your spit\n\nThen let seven snakes come up from the pit\n\nI'll stand under this mango tree\n\ntill you come, come to me\n\n\n\nA spider crawled across my face\n\nSpreading its web on the human race\n\nJingo, Jingo he ain't dead\n\nHe can see from the back of his head\n\n\n\nThey tied ten onions 'round my naval string\n\nThen they cut it and they baked it and made it into a ring\n\nCome on Shango, Satan come to me\n\nLet me speak what I can't see\n\n\n\nChorus\n\nMama Loi, Papa Loi\n\nI see fire in the dead man's eye", "source": "lyrics.ovh", "title": "Mama Loi, Papa Loi", "album": "Exuma"}, "93044": {"lyrics": "I came down on a lightning bolt,\nnine months in my Mama's belly\nWhen I was born the midwife\nscreamed and shout\nI had fire and brimstone\ncoming out of my mouth\n\n\n\nI'm Exuma, I'm The Obeah Man\n\n\n\nExuma was my name when I lived in the stars\n\nExuma was a planet that once lit Mars,\n\nI've got the voice of many in my throat\n\nThe teeth of a frog and the tail of a goat\n\n\n\nI'm Exuma, I'm The Obeah Man\n\n\n\nWhen I've got my big hat on my head\n\nYou know that I can raise the dead\n\nWhen I got my stick in my hand\n\nYou know that I am The Obeah Man\n\nIf you got a woman and she ain't happy\n\nCome see me for camalame\n\nTake that camalame and you make her some tea\n\nand she will love you all the time\n\nAnd when she got you running\n\nlike a train on a track\n\ntake some flour and you make some pap\n\nthat will give you strength in your back\n\n\n\nI'm Exuma, I'm The Obeah Man\n\n\n\nI've sailed with Charon, day and night\n\nI've walked with Hougaman, Hector Hippolite\n\nObeah, Obeah, Obeah, Obeah's in me\n\nI drank the water from the firery sea\n\n\n\nI'm Exuma, I'm The Obeah Man\n\n\n\nTony McKay was my given name\n\ngiven on Cat island when my mother felt the pain.\n\nCreatures of the Earth, Space, Sea, and Land,\n\n\n\nI'm Exuma, I'm The Obeah Man\n\nI'm Exuma, I'm The Obeah Man", "source": "lyrics.ovh", "title": "Exuma, the Obeah Man", "album": "Exuma"}, "93041": {"lyrics": "Last night I had a vision\nI saw fire in the sky\nAnd last night. O I had a vision\nI saw men, that once had died\n\nThere were seven angels\n\nYou know what they said, that my time had come\n\nYes, those seven angels\n\nYou know they said, that the good people had won\n\n\n\nThe first angel, he looked at me and he said to me\n\nYes, he said, that he put the fire in the sky\n\n\n\nThe second angel, he started to cry,\n\nAnd he said that all the evil men must die\n\n\n\nThe third angel, said that he bought a plague\n\nThat for three months would torment man\n\nAnd he said that man would pray to die\n\nBut that death would be\n\nJust out of the reach of his hand\n\n\n\nAnd the fourth angel, he had a great big urn\n\nAnd when he poured all the waters of the earth turned to blood\n\nAnd he said, that man didn't learn,\n\nman didn't learn from the great big flood\n\n\n\nThe fifth and six angel\n\nsaid they'd come to help man\n\nBut man being the fool he is\n\nturned his back and he ran\n\n\n\nThe seventh angel he raised his hand\n\nAnd not a word, not a word did he say\n\n\n\nAnd all the dead walking throughout the land\n\nWhispering, Whispering, it was judgment day", "source": "lyrics.ovh", "title": "The Vision", "album": "Exuma"}, "93038": {"lyrics": "Sing of the wings of a three toad frog\nEat weeds from the deepest part of the sea\nbring the trumpet from heaven\nAnd the fire from hell\nThen nobody can break the spell\n\n\nChorus\n\nOh Dambala, come Dambala\n\nOh Dambala, come Dambala\n\n\n\nOn the seventh day God will appear\n\nOn the seventh night Satan will be there\n\nOn the seventh day God will appear\n\nOn the seventh night Satan will be there\n\n\n\nOh Dambala, come Dambala\n\nOh Dambala, come Dambala\n\n\n\nYou slavers will know what it's like to be a slave\n\nA slave to your hearts, a slave to your head\n\nA slave to your souls, a slave to your graves\n\n\n\nYou won't go to heaven\n\nYou won't go to hell\n\nYou'll remain in your graves\n\nwith the stench and the smell\n\n\n\nOh Dambala, come Dambala\n\nOh Dambala, come Dambala\n\n\n\nI'll melt down your walls\n\nI'll melt down your steel guns\n\nI'll make you dumb\n\nI'll make you blind\n\n\n\nDambala send demons\n\nDambala send angels\n\nDambala send fire\n\nDambala send water\n\n\n\nOh Dambala, come Dambala\n\nOh Dambala, come Dambala", "source": "lyrics.ovh", "title": "Dambala", "album": "Exuma"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

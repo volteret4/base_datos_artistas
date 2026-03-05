@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZHU — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / ZHU</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">Z</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">ZHU</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>1989</strong></span><span class="meta-chip"><strong>5</strong> álbumes en colección</span><span class="meta-chip"><strong>58</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">House</span><span class="tag">electronic</span><span class="tag">deep house</span><span class="tag">trance</span><span class="tag">seen live</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/28j8lBWDdDSHSSt5oPlsX2" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/channel/UCuolJRKmlevmTqz-tUV0LCQ" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://cicizone.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Zhu_(músico)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/eca0569c-877e-4d72-a280-90581c2adfd5" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/2692526" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Steven Zhu, known mononymously as Zhu, is an American electronic music producer and singer who has been active since the beginning of 2014, signed to Mind of a Genius Records. Until mid-2014, Zhu remained anonymous, asking to be judged by his music alone. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>1/98 en Discogs · 5 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_254436','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Dance Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254452','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Ultimix 210</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254456','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">538 Dance Smash 2014 Vol.3</div><div class="disco-sub">CD, Comp, P/Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254460','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Anual Mix 2015 Mixed By Massivedrum</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254469','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Best Year End Hits</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254483','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Bravo Hits 87</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254481','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Bringing The World The Madness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254466','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">CD Club Promo Only October 2014 Part 5</div><div class="disco-sub">CD, Comp, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254484','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Chart Video (Aug.14)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254447','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">ChartBoxx 1/2015</div><div class="disco-sub">CD, Comp, Club</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254465','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">DH Radio Clubbin&#x27; Party 2014 Vol. 2</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254455','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">DJ Selection 412: The House Jam Part 123</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254471','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Ego In Amsterdam - Special ADE 2014 Edition</div><div class="disco-sub">CD, Comp, S/Edition</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254468','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Ego In Mykonos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254476','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Endless Summer Compilation</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254482','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Energy Mix Vol. 47</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254462','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Euro Dance Special</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254423','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Faded</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254467','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Flaix FM Winter 2015</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254477','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Hit Connection 2014.3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254470','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Hit Parade Dance Special</div><div class="disco-sub">CD, Comp, S/Edition</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254475','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Hit&#x27;s In Town 2014</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254473','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Hitormentoni Winter  2014</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254463','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">House Club Selection 68</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254461','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Jim Dance Hitlist 2014.3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254478','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Kontor - Top Of The Clubs Volume 65</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254458','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Laundry Day 2014</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254457','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">MNM Big Hits 2014 Vol.3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254472','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Magic After Midnight Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254453','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Maximum Hit Music 2014 Volume 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254421','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Moves Like Miss Jackson</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254464','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Now Fitness 2014</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254479','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Now That&#x27;s What I Call Music! 89</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254454','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Odesza Remixes</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254474','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Promo Only Mainstream Radio: November 2014</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254459','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">RFM Dance Floor Live At Beach</div><div class="disco-sub">CD, Comp, Mixed + DVD-V</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254480','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">So Fresh: The Hits Of Winter 2014</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254422','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Nightday EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254516','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Ultraviolence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254437','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">West Coast</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254492','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">About:Berlin Vol:9</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254427','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Automatic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254488','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Dance To The Music 2015 Vol. 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254487','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Deep Flaix</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_254425','1',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Genesis Series</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_254425"><div class="tl-header"><span class="tl-header-name">Genesis Series</span><span class="tl-header-info">Dance · Columbia</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Automatic</span><span class="tl-dur">3:50</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">As Crazy as It Is</span><span class="tl-dur">3:36</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Testarossa Music</span><span class="tl-dur">4:27</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Hold Up, Wait a Minute</span><span class="tl-dur">4:08</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Modern Conversation</span><span class="tl-dur">5:05</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Working for It</span><span class="tl-dur">3:51</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_254496','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Grandmix 2014</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254485','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Groove Station 2015</div><div class="disco-sub">CD, Comp, Mixed, Exp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254497','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Hed Kandi: Tropical House</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254517','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Honeymoon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254495','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">NRJ Hits 2015</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254424','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Paradise Awaits EP</div><div class="disco-sub">CD, EP, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254486','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Promo Only Rhythm Club: February 15</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254494','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Running Trax Winter 2015</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254491','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Spring Break 2015</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254490','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Spring Music 2015</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254498','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Triple J&#x27;s Hottest 100 (Volume 22)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254493','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Welcome To My House = 浩室潮樂極精選</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254489','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Winter Session 2015</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254426','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Working For It</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254501','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">538 Dance Smash 2016 Vol.2</div><div class="disco-sub">CD, Comp, P/Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254502','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Alternative Sampler Vol. 35</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254507','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Chillout Sessions XIX</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254500','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Dance Hits Apr/May 2016</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254429','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Generationwhy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254499','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Groove Station 2016</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254448','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">I Remember</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254428','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">In The Morning</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254508','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Keep Calm And Move To The Dancefloor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254505','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Now That&#x27;s What I Call Mykonos 2016</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254445','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Ology</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254503','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Power Party 16</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254504','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Promo Only Mainstream Radio: June 2016</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254506','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Remix January 2016</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254438','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Andromeda (ZHU Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254510','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">NRJ Hits DJ Awards 2017</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254511','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Pacha Ibiza Classics (Best Of 20 Years)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254509','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Power Fm Hits 2017</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254430','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Stardustexhalemarrakechdreams</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254440','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Cola (Zhu Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254439','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">One Kiss (Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254431','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Ringos Desert</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254518','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Thriller (Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254449','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Carte Blanche</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254432','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Die A Little Bit (ZHU Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254512','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Q Beach House</div><div class="disco-sub">CD, Comp + CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254451','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Dancing On The People</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254433','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Desire</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254446','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Desire</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254441','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Never Give Up (ZHU Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254450','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Year Zero</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254434','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Dreamland 2021</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254442','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Higher Power (ZHU Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254443','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Pokémon 25: The Album</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254513','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Serious Beats 100 (Anniversary Edition) (The Ultimate Saga Of House)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254514','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Shine On</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254444','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Get Inspired (ZHU Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254435','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Grace</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_254515','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Galaxy</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>6</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/57369-zhu-generationwhy.php" target="_blank" rel="noopener">AOTY Summary - ZHU - GENERATIONWHY (User: 67/Critic: 64)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 67/100 (based on 2016 ratings) Critic Score: 64/100 (based on 7 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/348297-zhu-dreamland-2021.php" target="_blank" rel="noopener">AOTY Summary - ZHU - DREAMLAND 2021 (User: 65)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 65/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/44853-zhu-genesis-series.php" target="_blank" rel="noopener">AOTY Summary - ZHU - Genesis Series (User: 75)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 75/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/15233-zhu-the-nightday-ep.php" target="_blank" rel="noopener">AOTY Summary - ZHU - Nightday (User: 75)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 75/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/109067-zhu-ringos-desert-pt-1.php" target="_blank" rel="noopener">AOTY Summary - ZHU - RINGOS DESERT (User: 64)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 64/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>uncut.co.uk</span></div><div class="feed-title"><a href="https://www.uncut.co.uk/reviews/album/tame-impala-the-slow-rush-123276/" target="_blank" rel="noopener">Tame Impala – The Slow Rush - UNCUT</a></div><div class=feed-snippet>The importance of making transient moments count was already a recurring theme in Tame Impala’s music before Kevin Parker experienced a rather dramatic reminder two years ago. At the beginning of a week-long recording session in a rented apartment in Malibu in November 2018, he w</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1989</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Claptone,Bob Moses,Elderbrook,Gorgon City,Duke Dumont</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">House,electronic,deep house,trance,seen live</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Steven Zhu</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">1 tengo / 98 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">6</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">36</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://www.facebook.com/zhu" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/zhumusic" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://www.instagram.com/zhu" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://www.youtube.com/channel/UCuolJRKmlevmTqz-tUV0LCQ" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="http://soundcloud.com/zhu" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/2692526" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/Zhu_(musician)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Bob Moses</div><div class="similar-item">Claptone</div><div class="similar-item">Elderbrook</div><div class="similar-item">Duke Dumont</div><div class="similar-item">Avoure</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">ZHU</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"76129": {"lyrics": "You're my secret weapon\r\nMy sexy piece of heaven\r\nGirl, you make me better\r\nI swear we'll be together\r\nYou're my secret weapon\r\nMy sexy piece of heaven\n\nGirl, you make me better\n\nI swear we'll be together\n\n\n\nI'm getting impatient\n\nAlmost every other conversation's just a waste of time\n\nDid I give into temptation?\n\nA master of manipulation but you'll never mind\n\n\n\nIt's true, you're dead to me when the night is done\n\nIt's a love casualty, look what we've become\n\n\n\nYou're my secret weapon\n\nMy sexy piece of heaven\n\nGirl, you make me better\n\nI swear we'll be together\n\nYou're my secret weapon\n\nMy sexy piece of heaven\n\nGirl, you make me better\n\nI swear we'll be together\n\n\n\nTwo can keep a secret\n\nBut you know that's only true when one of them is dead\n\nAnd I won't, won't be a victim\n\nIt's a crime, we've dug a grave that we are sleeping in\n\n\n\nAnd I know it's dangerous to mix love and lust\n\nIt's cold inside your arms when the morning comes\n\n\n\nYou're my secret weapon\n\nMy sexy piece of heaven\n\nGirl, you make me better\n\nI swear we'll be together\n\nYou're my secret weapon\n\nMy sexy piece of heaven\n\nGirl, you make me better\n\nI swear we'll be together\n\n\n\nYou're my secret\n\nDon't you make this difficult\n\nYou're my secret\n\nCause you know that I want more\n\nYou're my secret\n\nWe'll just keep it on the low\n\nYou're my secret, you're my secret, you're my secret\n\nYou're my secret\n\nJust keep it on the low\n\nYou're my secret\n\nWe can do no wrong\n\nYou're my secret\n\nI'm a love you all night long\n\n\n\nTouch it, touch it, touch it, touch it\n\nTouch it, touch it, touch it, touch it", "source": "lyrics.ovh", "title": "Secret Weapon", "album": "GENERATIONWHY"}, "76131": {"lyrics": "Love me 'til I'm numb, baby\r\nWe gon' sip on this wine\r\nLet me touch you\r\nI can feel your heart racing\r\nIn the morning light, let's go one more time\r\nOne more time\n\nLove me 'til I'm numb, baby\n\nWe gon' sip on this wine\n\nLet me touch you\n\nI can feel your heart racing\n\nIn the morning light, let's go one more time\n\nOne more time\n\n\n\nI'm addicted to the life that I choose\n\nBut I'm into you, I'll connect to you\n\nHelp me numb the pain of feeling reclused\n\nGirl, you know what to do, I'll connect to you\n\n\n\nI'm addicted to the\n\nI'm addicted to the\n\n\n\nI'm a love you 'til you're numb\n\n[?]\n\nI'm a touch you 'til you cum\n\n[?]\n\nI'm a love you 'til you're numb\n\n[?]\n\nI'm a touch you 'til you cum\n\n[?]\n\n\n\nI'm addicted to the life that I choose\n\nBut I'm into you, I'll connect to you\n\nHelp me numb the pain of feeling reclused\n\nGirl, you know what to do, I'll connect to you\n\n\n\nLove me 'til I'm numb, baby\n\nLove me 'til I'm numb, baby\n\n\n\nI'm a love you 'til you're numb\n\n[?]\n\nI'm a touch you 'til you cum\n\n[?]\n\nI'm a love you 'til you're numb\n\n[?]\n\nI'm a touch you 'til you cum\n\n[?]\n\n\n\nLove me 'til I'm numb, baby\n\nWe gon' sip on this wine\n\nLet me touch you\n\nI can feel your heart racing\n\nIn the morning light, let's go one more time\n\nOne more time", "source": "lyrics.ovh", "title": "Numb", "album": "GENERATIONWHY"}, "76126": {"lyrics": "Sipping our love\r\nAll you need to know, baby girl, I'm drunk\r\nTell me how you mixing, what you pouring in my cup?\r\nTell me if you came to party\r\nTell me or you got somebody\r\nSipping our love\n\nAll you need to know, baby girl, I'm drunk\n\nTell me how you mixing, what you pouring in my cup?\n\nTell me if you came to party\n\nTell me or you got somebody\n\n\n\nThe city don't forgive, no\n\nThe city don't forget nobody\n\nThe city don't forgive, no\n\nThe city don't forget nobody\n\n\n\nOnly one minute to midnight\n\n60 ticks 'til the clock strikes 12\n\nEvery time you get to do right\n\nSay what you wanna do, what you wanna do\n\nOnly one minute to midnight\n\n60 ticks 'til the clock strikes 12\n\nEvery time you get to do right\n\nSay what you wanna do, what you wanna do\n\n\n\nSipping our love\n\nAll you need to know, baby girl, I'm drunk\n\nTell me how you mixing, what you pouring in my cup?\n\nTell me if you came to party\n\nTell me or you got somebody\n\n\n\nOnly one minute to midnight\n\n60 ticks 'til the clock strikes 12\n\nEvery time you get to do right\n\nSay what you wanna do, what you wanna do\n\n\n\nThe city don't forgive, no\n\nThe city don't forget nobody\n\nThe city don't forgive, no\n\nThe city don't forget, no", "source": "lyrics.ovh", "title": "One Minute to Midnight", "album": "GENERATIONWHY"}, "76132": {"lyrics": "Something in the night is callin' me, yeah\r\nSayin', \"Get up, get up\r\nGet up, get up\"\r\nSomethin' in the distance is creepin'\r\nCloser, closer\n\nWe feel the love and we are not ashamed\n\nWe feel the love and we are not ashamed\n\n\n\nI'ma wake up to my nakedness\n\nCause I'm walkin' on the beat, yeah\n\nWalkin' on the beat, yeah\n\nWalkin' on the beat, yeah\n\nI'ma wake up to my nakedness\n\nCause I'm walkin' on the beat, yeah\n\nWalkin' on the beat, yeah\n\nWalkin' on the beat, yeah\n\n\n\nHey, h-h-hey, hey\n\nWe are the people, we are the people\n\nHey, h-h-hey, hey\n\nWe are the people of this generation\n\n\n\nWe feel the love and we are not ashamed\n\nWe feel the love and we are not ashamed\n\nWe feel the love and we are not ashamed\n\nWe feel the love and we are not ashamed\n\n\n\nI'ma wake up to my nakedness\n\nCause I'm walkin' on the beat, yeah\n\nWalkin' on the beat, yeah\n\nWalkin' on the beat, yeah\n\nI'ma wake up to my nakedness\n\nCause I'm walkin' on the beat, yeah\n\nWalkin' on the beat, yeah\n\nWalkin' on the beat, yeah\n\n\n\nHey, h-h-hey, hey\n\nWe are the people, we are the people\n\nHey, h-h-hey, hey\n\nWe are the people of this generation\n\n\n\nAll the kids are wakin' up\n\nAnd they're naked when the beat drops\n\nNaked when the beat drops\n\nNaked when the beat drops\n\nAll the kids are wakin' up\n\nAnd they're naked when the beat drops\n\nNaked when the beat drops\n\nNaked when the beat drops", "source": "lyrics.ovh", "title": "Generationwhy", "album": "GENERATIONWHY"}, "76121": {"lyrics": "Two should combine, be true to your heart\r\nYou can believe in me\r\nSo take out your gun, the things that could do\r\nWe can build from the start, will you trust in me?\n\nMoney, no, I don't need no money, no\n\nI mean, it's just money\n\nIt don't mean a thing without you\n\n\n\nIn the middle of the night, when the mood is right\n\nAnd the moon is bright, we can give ourselves to the wild\n\nGive it up to the wild\n\nWhen we're working from this high and you're by my side\n\nLook in my eyes, we can start a whole new life\n\nA whole new life\n\n\n\nSo take out your gun, the things that could do\n\nWe can build from the start, will you trust in me?\n\n\n\nMoney, no, I don't need no money, no\n\nI mean, it's just money\n\nIt don't mean no thing without you\n\nMoney, no, I don't need no money, no\n\nI mean, it's just money\n\nIt don't mean a thing without you\n\n\n\nTell me how you do it, do it\n\nWould you, would you want some right now?\n\nTell me how you do it, do it\n\nWould you, would you want some right now?\n\nTell me how you do it, do it\n\nWould you, would you want some right now?\n\nTell me how you do it, do it\n\nTell me how you do it, do it\n\n\n\nMoney, no, I don't need no money, no\n\nI mean, it's just money\n\nIt don't mean no thing without you\n\nMoney, no, I don't need no money, no\n\nI mean, it's just money\n\nIt don't mean a thing without you", "source": "lyrics.ovh", "title": "Money", "album": "GENERATIONWHY"}, "76125": {"lyrics": "Yes, oh, I can't wait 'til I see you, too\r\nUh huh, yeah, I think I want you\r\nI'm a put your hands up, touch your body\r\nLove it when I electrify ya\r\nI'm a put your hands up, touch your body\n\nLove it when I electrify ya\n\n\n\nElectrify me, electrify me\n\nElectrify me, electrify me\n\nElectrify me, electrify me\n\nElectrify me, electrify me\n\n\n\nElectrify me, I just can't get over you, baby\n\nElectrify me, I just can't get over you, baby\n\n\n\n[?]\n\n\n\nElectrify me, I just can't get over you, baby\n\nElectrify me, I just can't get over you, baby\n\n\n\nElectrify me, I just can't get over you, baby\n\nElectrify me, I just can't get over you, baby\n\n\n\n[?]", "source": "lyrics.ovh", "title": "Electrify Me", "album": "GENERATIONWHY"}, "76130": {"lyrics": "And I had you in the palm of my hand\r\nAnd I had you in the palm of my hand\r\nAnd I had you in the palm of my hand\r\nAnd I had you in the palm of my hand\r\nAnd I had you in the palm of my hand\n\nAnd I had you in the palm of my hand\n\n\n\nJ'crois que je poursuis un rêve impossible\n\nJ'pense que ça marchera pas mais j'y ai cru quand même\n\nJe me revois, je revois tes yeux, je revois ta bouche, je revois tes cheveux, ton visage\n\nJe me demande si toi aussi t'y penses\n\nJe me demande si toi aussi tu... tu me revois quand tu fermes les yeux et quand tu rêves\n\nC'est un rêve impossible, tu m'avais dans la peaume de ta main\n\nTout ce que tu avais à faire c'était de me dire de rester\n\nMais tu es reparti, puis tu es revenu et puis tu es reparti et puis tu es revenu\n\nEncore et encore et à chaque fois c'est la même chose\n\nTout ce que tu avais à faire c'était de me dire de rester et je serai rester\n\nJe serai rester pour toujours, toujours avec toi\n\nAlors pourquoi tu es parti, pourquoi tu m'as laissé?\n\nÇa va nous échapper entre les doigts, et un jour ou l'autre de toute façon, tout ça va s'arrêter", "source": "lyrics.ovh", "title": "Palm of My Hand", "album": "GENERATIONWHY"}, "76124": {"lyrics": "Life is all about you and not at all about you\r\nNow, that's two opposing thoughts and yet both of them are true\r\nHow can you experience everything you choose to do\r\nWhile observing the experience you're having from a higher view\r\nSee, it's the question, not the answer, that's the [?]\r\nOtherwise, you couldn't differentiate between the two\n\nAwareness? But of who?\n\nYou think you hurt me, but I promise I was letting you\n\nThey say we're all one, but where have we been headed to\n\nI'd rather die free than have to live inside a petting zoo\n\nI am the journey that I'm getting to\n\n\n\nI could be it all, I'll make a good life\n\nLet me lose my mind, it's the only way to love\n\nOnly way to, only way to love\n\nI could be it all, I'll make a good life\n\nLet me lose my mind, it's the only way to love\n\nOnly way to, only way to love\n\n\n\nGratitude is my destination\n\nMy destiny is perfectly aligned with this location\n\nI am the map, so I travel back in time\n\nI have everything I want cause my imagination is mine\n\nBut mind is not enough for me cause I am not my mind\n\nI could see it all, but never get to see I'm truly blind\n\nI could be it all, but all identities intertwine\n\nThe moon is only bright cause it reflects the sun's shine\n\n\n\nI could be it all, I'll make a good life\n\nLet me lose my mind, it's the only way to love\n\nOnly way to, only way to love\n\n\n\nIt's not the human race, it's just the human race\n\nThere's nothing left to chase, we do not run this place\n\nBut both medicine and poison's an acquired taste\n\nSo I started taking selfies of somebody else's face\n\n\n\nTell me something\n\nWhat is more genius than a child's laughter\n\nAre we not simply the children of this world?", "source": "lyrics.ovh", "title": "Good Life", "album": "GENERATIONWHY"}, "76127": {"lyrics": "Such a cold blooded love\r\nI'm afraid of your touch\r\nSuch a cold blooded love\r\nBut I love it too much\r\nYou had me on your list\n\nThe target of your mission\n\nAll these times you would be missing me\n\nIs really guilt admission, baby\n\nThe game we're playing is addictive\n\nAnd you know I'll risk it all to win it\n\nCause I know you better than you think I do\n\n\n\nLately, I get this feeling that you're watching me\n\nEven when I'm fast asleep, or am I crazy?\n\nThe paranoia's sitting in so deep\n\nI don't know what to believe\n\nTell me what you found\n\nA lunatic in my head spying\n\nI hope you know that psychedelic love\n\nCan [?] excitement, I've tried it\n\n\n\nSuch a cold blooded love\n\nI'm afraid of your touch\n\nSuch a cold blooded love\n\nBut I love it so much\n\nSuch a cold blooded love\n\nI'm afraid of your touch\n\nSuch a cold blooded love\n\nBut I love it too much\n\n\n\nYou had me on your list\n\nThe target of your mission\n\nAll these times you would be missing me\n\nIs really guilt admission, baby\n\nThe game we're playing is addictive\n\nAnd you know I'll risk it all to win it\n\nCause I know you better than you think I do\n\n\n\nNo one knows you're cold blooded, psycho\n\nWaiting for your next move\n\nNo one knows you're cold blooded, psycho\n\nWaiting for your next move, baby\n\n\n\nNo one knows, no one knows\n\nNo one knows, no one knows", "source": "lyrics.ovh", "title": "Cold Blooded", "album": "GENERATIONWHY"}, "76120": {"lyrics": "You'll never be my hometown girl\r\nThere's nothing like her in this world\r\nI'm tired of the get around girls\r\nAin't nothing like my hometown girl\r\nYou told me you were cool with kickin' it\n\nIn my crib, in my pool, we be dippin' in\n\nBut some days you would look at me so different\n\n(Ooh, why?)\n\nIs it because I'm in the music biz?\n\nOr you don't wanna love me when I'm just strugglin'?\n\nBut you still tell me that you're my hometown chick, why?\n\n\n\nI'm missing someone else\n\nThis will never be the same\n\nBut I blame it on myself\n\nBecause I can't make you change\n\n\n\nYou'll never be my hometown girl\n\nThere's nothing like her in this world\n\nI'm tired of the get around girls\n\nAin't nothing like my hometown girl\n\n\n\nI can't remember when we last expressed\n\nAll the feelings in our hearts that we possess\n\nEven though we're making love, it's not passionate\n\n(Ooh, why?)\n\nYou keep on running back into the past\n\nTying to hold on to my love, but you can't make it last forever\n\nSo I must confess\n\n\n\nI'm missing someone else\n\nThis will never be the same\n\nBut I blame it on myself\n\nBecause I can't make you change\n\n\n\nYou'll never be my hometown girl\n\nThere's nothing like her in this world\n\nI'm tired of the get around girls\n\nAin't nothing like my hometown girl", "source": "lyrics.ovh", "title": "Hometown Girl", "album": "GENERATIONWHY"}, "76122": {"lyrics": "Everyone in the world has gone to bed one night or another with fear or pain or loss or disappointment, and yet each of us has awakened arisen It's amazing, wherever that abides in the human being, there is the nobleness of the human spirit\r\nSing to him, new soul\r\n[?] and shout for joy", "source": "lyrics.ovh", "title": "Intro (Neon City)", "album": "GENERATIONWHY"}, "76133": {"lyrics": "I only call when I'm alone\r\nI only call when I'm alone\r\nI only call when I'm alone\r\nI only call when I'm alone\r\nTouch me in the morning\n\nI'll tell you while you're moaning, baby\n\nThere's something in this water\n\nSo drink it 'til you're falling for me\n\nTouch me in the morning\n\nI'll tell you while you're moaning, baby\n\nThere's something in this water\n\nSo drink it 'til you're falling for me\n\n\n\nTouch me in the morning\n\nTouch me in the morning\n\n\n\nI only call when I'm alone\n\nI only call when I'm alone\n\nI only call when I'm alone\n\nI only call when I'm alone\n\n\n\nTouch me in the morning\n\n\n\nTouch me in the morning\n\nI'll call you while you're moaning, baby\n\nThere's something in this water\n\nSo drink it 'til you're falling for me\n\nTouch me in the morning\n\nI'll call you while you're moaning, baby\n\nThere's something in this water\n\nSo drink it 'til you're falling for me\n\n\n\nTouch me in the\n\nTouch me in the\n\nTouch me in the\n\nTouch me in the\n\nTouch me in the morning", "source": "lyrics.ovh", "title": "In the Morning", "album": "GENERATIONWHY"}, "76128": {"lyrics": "We're on our own\r\nSomehow we found a way to speak it\r\nI got some time\r\nAnd I can't believe we're even breathing\r\nYou're right, you're gonna tell them I'm gonna take you back, I'll make you good, it's not my game\r\nYou're right, you know I'm gonna take you back and make you mine\n\n\n\nSo when you reach for me, I'm glad I'm by your side\n\nAnd you're holding me, I'm alright, I'm alright\n\nI wanna hold you, I wanna touch you\n\nI wanna feel good and make you mine\n\nWhen you're reaching out, reaching out for me, yeah\n\nWhen you're reaching out, reaching out for me, yeah\n\nWhen you're reaching out, reaching out for me, yeah\n\nYeah, yeah\n\n\n\nIt's never too late to leave yourself behind now\n\nIt's never too late if we know what we're looking for\n\nYou need a little conversation and some good vibrations\n\nHeaded into consummation, baby, thank you for your patience\n\nYou always keep me waiting, tryna build up the sensation\n\nI know what you're doing\n\n\n\nSo when you reach for me, I'm glad I'm by your side\n\nAnd you're holding me, I'm alright, I'm alright\n\nI wanna hold you, I wanna touch you\n\nI wanna feel good and make you mine\n\nWhen you're reaching out, reaching out for me, yeah\n\nWhen you're reaching out, reaching out for me, yeah\n\nWhen you're reaching out, reaching out for me, yeah\n\nYeah, yeah", "source": "lyrics.ovh", "title": "Reaching", "album": "GENERATIONWHY"}, "76106": {"lyrics": "Remember when we used to be like\r\nWe could our speed right\r\nDown the coast each night\r\nRemember how you used to divide\r\nHolding things just real tight\r\nMake a love song each time (Each time)\n\nRemember when we went to concerts\n\nTalkin' 'bout who's on first\n\nWaiting for the encore\n\nWe know this year don't really feel like\n\nWanna leave it behind\n\nWe don't want no rewind (Rewind)\n\n\n\nAll, all my life\n\nI've, I've been down\n\nAll I want to be is free\n\nAll I want is here\n\n\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\n\n\nYou taught me how to keep my lean right\n\nWalk about the sealights\n\nHow to surf and be right (Be right)\n\nYou keep your confidence in me right\n\nI was on the decline\n\nBut you're not the least right (The least right)\n\nMy mama told me I got insight\n\nMicrophones, and speakers\n\nI got what they need right (Need right)\n\nI cut the patience with my free time (Free time)\n\nWaiting for the key time (Key time)\n\nTryna find the three line (Three line)\n\n\n\nAll, all my life\n\nI've, I've been down\n\nAll I want to be is free\n\nAll I want is here\n\n\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\nFollow the distant lights (Lights)\n\n\n\nKinda hard to imagine that, the kids see us as stars. I don't believe that music, dancing, the freedom of expression would be suppressed for much longer. They can't. That's against human nature. I believe that the future is near", "source": "lyrics.ovh", "title": "Distant Lights", "album": "DREAMLAND 2021"}, "76112": {"lyrics": "Too fast\r\nToo strong\r\nToo quick\r\nI told her\r\nToo sweet\n\nToo ripe\n\nToo nice\n\nThe moments with you\n\n\n\nToo soft\n\nToo thick\n\nToo slick\n\nLike butter\n\n\n\nToo cool\n\nToo harsh\n\nToo bitter\n\nToo easy to lose\n\n\n\nAnd when we fall apart\n\nAt least we fall together\n\n\n\nAnd when we fall apart\n\nAt least we love at all\n\nToo wild\n\nToo true\n\nToo sweet\n\n\n\nSweet like honey\n\nSweet like honey\n\nSweet like honey\n\nSweet like honey\n\n\n\nSweet like honey\n\n\n\nSweet like honey\n\n\n\nToo fast\n\nToo strong\n\nToo quick\n\nI told her\n\n\n\nToo sweet\n\nToo ripe\n\nToo nice\n\nThe moments with you\n\n\n\nToo soft\n\nToo thick\n\nToo slick\n\nLike butter\n\nBaby, just one last love cause its sweet as honey\n\nSweet as honey\n\n\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey\n\nSweet as honey", "source": "lyrics.ovh", "title": "Sweet Like Honey", "album": "DREAMLAND 2021"}, "76107": {"lyrics": "I feel it drippin' tonight\r\nI feel it all in my body\r\nMy hands can feel all the rhythm and all\r\nYou should know\r\nSurely, baby\n\nI need that, I need that\n\nI need that, I need that\n\nI need that, I need that\n\nI need that, I need that\n\n\n\nYeah\n\n\n\nYea what you what you doing now\n\nAye, you ain't gotta feel bad\n\nYep, Take her take her to the room\n\nAye, I just gotta play it cool\n\nLook, I ain't really wanna go\n\nYea, It's just for the low\n\nYup Hit it when its ice cold\n\nIce, Ice dripping down your throat\n\n\n\nI need that, I need that, I need that\n\nI need that, I need that\n\nI need that, I need that\n\nI need that, I need that\n\nI need that, I need that\n\nI need that, I need that\n\nI need that, I need that\n\nI need that, I need that", "source": "lyrics.ovh", "title": "I Need That", "album": "DREAMLAND 2021"}, "76111": {"lyrics": "I once knew this girl she was broken, broken\r\nHer daddy's never satisfied\r\nNobody ever got her open, open\r\nShe'd close the door and start to cry\r\nBut one day she met someone older, older\r\nSomeone who promised her new lives\n\nBut he just fucked with her emotions, motions'\n\nLeave her trapped in webs of lives\n\n\n\nShe goes to bеd and she can't sleep\n\nPoppin' pills for her self еsteem\n\nRandom fucks, but she's lonely\n\n\n\nShe never felt free\n\nShe was\n\n\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\n\n\nCouple' years have past now\n\nShe been living fast now\n\nPussy is the cash cow\n\nShe thought she could\n\nBut she don't fall asleep still\n\nShe still needs the pink pills\n\nShe don't want no cheap thrills\n\nHow can she live on\n\n\n\nShe was\n\n\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\n\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco\n\nSoco, soco, soco, soco", "source": "lyrics.ovh", "title": "SOCO", "album": "DREAMLAND 2021"}, "76113": {"lyrics": "If you wanna burn a late night one\r\nGet that eight by one\r\nYou gon' pay by one\r\nIf you rollin' with that eastside one\r\nPut that B side on\n\nThrow that three slide on\n\n\n\nIt gon' make you wanna lean\n\nIt gon' drop you to your knees\n\nEnough of this will kill your enemies\n\nMake them hit the floor and wipe it clean\n\n\n\nBlue dream\n\nBlue dream\n\nBlue dream\n\n\n\nBlue dream\n\nBlue dream\n\nBlue dream", "source": "lyrics.ovh", "title": "Blue Dream", "album": "DREAMLAND 2021"}, "76102": {"lyrics": "Lost it\r\nI've been up all night\r\nI'm still tryna find my mind\r\nI've lost it\r\nI'm feeling so blind\r\nI hate when you're not mine\n\nI've lost it\n\nIn the ocean\n\nIn your potions\n\nMy emotions\n\nI've lost it\n\nThe explosion\n\nThe corrosion\n\nOh, oh\n\n\n\nI lost it\n\nHow can I get it all back?\n\nI lost it\n\nAnd I need it, I need it, I need it\n\nI lost it\n\nOh, get the magical back\n\nI lost it\n\nIn the moment", "source": "lyrics.ovh", "title": "Lost It", "album": "DREAMLAND 2021"}, "76101": {"lyrics": "I through with this mighty city\r\nWalking around, just stuck in my shit\r\nConversation brings around just sex,\r\nWords at the tip of my tongue (oh damn, baby!)\r\nI through with this mighty city\r\nTell me one thing I must forget,\n\nThinking about the naked women in my bed\n\nLost at the tip of my mind (oh damn, baby!)\n\nI need to be your lover\n\nI need to be your king\n\nI need to be your lover\n\nI need to be your king\n\nEverything in between!\n\nI need to be your lover\n\nYou need to be my queen\n\nKiss me in my dreams\n\nAnd tell me merry places what we see!\n\nI cant see your face (see your face like that)\n\nKiss me in my dreams (why dont you kiss me?)\n\nDont be heart blowing (I wont wake you)\n\nParadise awaits (yeah, its waiting!)\n\nBaby, you wanna love me,\n\nBaby, you wanna touch me,\n\nBaby, you wanna kiss me,\n\nIts alright!\n\nBaby, you wanna love me,\n\nBaby, you wanna touch me,\n\nBaby, you wanna kiss me,\n\nIts alright!\n\nI through with this mighty city\n\n\n\nWalking around, just stuck in my shit\n\nConversation brings around just sex,\n\nWords at the tip of my tongue (oh damn, baby!)\n\nI through with this mighty city\n\nTell me one thing I must forget,\n\nThinking about the naked women in my bed\n\nLost at the tip of my mind (oh damn, baby!)\n\nBaby, you wanna love me\n\nBaby, you wanna love me\n\nBaby, you wanna love me\n\nI need to be your lover\n\nI need to be your king\n\nI need to be your lover\n\nI need to be your king\n\nEverything in between!\n\nI need to be your lover\n\nYou need to be my queen\n\nKiss me in my dreams\n\nAnd tell me merry places what we see!\n\nI cant see your face (see your face like that)\n\nKiss me in my dreams (why dont you kiss me?)\n\nDont be heart blowing (I wont wake you)\n\nParadise awaits (yeah, its waiting!)\n\nBaby, you wanna love me\n\nYeah, oh, oh, yeah\n\nBaby, you wanna love me\n\nYeah, oh, oh, yeah\n\nHey, baby!", "source": "lyrics.ovh", "title": "Paradise Awaits", "album": "Nightday"}, "76099": {"lyrics": "Baby you say that I'm the one...\r\nBaby you say that I'm the one...\r\nBaby you say that I'm the one...\r\nBaby you say that I'm the one...\r\nBaby you say that I'm the one...\r\nYou say that I'm the one that loves you more...\n\nBaby you say that I'm the one...\n\nThat's why I'm always holding you so close...\n\nBaby you say that I'm the one...\n\nYou say that I'm the one that loves you more...\n\nBaby you say that I'm the one...\n\nThat's why I'm always holding you so close...\n\nBaby you say that I'm the one...\n\nYou say that I'm the one that loves you more...\n\nBaby you say that I'm the one...\n\nThat's why I'm always holding you so close...\n\nBaby you say that I'm the one...\n\nBaby you say that I'm the one...\n\nBaby you say that I'm the one...\n\nBaby you say that I'm the one...\n\nBaby you say that I'm the one...\n\nYou say that I'm the one that loves you more...\n\nBaby you say that I'm the one...\n\nThat's why I'm always holding you so close...\n\nBaby you say that I'm the one...\n\nYou say that I'm the one that loves you more...\n\nBaby you say that I'm the one...\n\nThat's why I'm always holding you so close", "source": "lyrics.ovh", "title": "The One", "album": "Nightday"}, "76095": {"lyrics": "Baby I'm wasted\r\nAll I wanna do is drive home to you\r\nBaby I'm faded\r\nAll I wanna do is take you downtown\r\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown", "source": "lyrics.ovh", "title": "Faded (Amtrac remix)", "album": "Nightday"}, "76092": {"lyrics": "I asked her can I have your number\r\nLooks like blue must be your color\r\nLove the way you wear that dress\r\nEven though your hair's a mess\r\nShe said its Isabel marant\r\nAnd I got everything you want\n\nOnly questions can you hang\n\nWill you come and entertain?\n\n\n\nI will, I will, I will\n\nNever forget the thrill\n\nWe know, we know, we know\n\nWhat we came for\n\nWhat we came for\n\n\n\nWill they get where you're from\n\nWill they get where you're from\n\nIf you give me what I want I'll give it to you right back\n\nIf you give me what I want I'll give it to you right back\n\n\n\nShe told me was from Morocco\n\nBy the way of south Chicago\n\nGraduated in the bay\n\nHad her birthday in LA\n\nSaid I had to go to Paris\n\nPrivate jets on her parents\n\nAsked me if I wanna roll\n\nI said if you take me home\n\n\n\nI will, I will, I will\n\nNever forget the thrill\n\nWe know, we know, we know\n\nWhat we came for\n\nWhat we came for\n\nWill they get where you're from\n\nWill they get where you're from\n\n\n\nIf you give me what I want I'll give it to you right back\n\nIf you give me what I want I'll give it to you right back\n\nIf you give me what I want I'll give it to you right back\n\nIf you give me what I want I'll give it to you right back", "source": "lyrics.ovh", "title": "Cocaine Model", "album": "Nightday"}, "76093": {"lyrics": "Stay... stay... stay... stay... stay...\r\nI'm in a water coaster...\r\nStay... stay... with me...\r\nI'm in a water coaster...\r\nStay... I'm in a water coaster...\n\n\n\nStay with me, I'm in a water coaster...\n\nStay... I'm in a water coaster...\n\nstay with me... I'm in a water coaster...\n\n\n\nStay... stay... stay...\n\n\n\nI'm in a water coaster... stay... with me....\n\nI'm in a water coaster...\n\n\n\nStay... I'm in a water coaster... stay\n\nStay with me... I'm in a water coaster...", "source": "lyrics.ovh", "title": "Stay Closer", "album": "Nightday"}, "76100": {"lyrics": "Baby I'm wasted\r\nAll I wanna do is drive home to you\r\nBaby I'm faded\r\nAll I wanna do is take you downtown\r\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown", "source": "lyrics.ovh", "title": "Faded (Lido remix)", "album": "Nightday"}, "76094": {"lyrics": "Baby I'm wasted\r\nAll I wanna do is drive home to you\r\nBaby I'm faded\r\nAll I wanna do is take you downtown\r\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown", "source": "lyrics.ovh", "title": "Faded (Tâches remix)", "album": "Nightday"}, "76098": {"lyrics": "I through with this mighty city\r\nWalking around, just stuck in my shit\r\nConversation brings around just sex,\r\nWords at the tip of my tongue (oh damn, baby!)\r\nI through with this mighty city\r\nTell me one thing I must forget,\n\nThinking about the naked women in my bed\n\nLost at the tip of my mind (oh damn, baby!)\n\nI need to be your lover\n\nI need to be your king\n\nI need to be your lover\n\nI need to be your king\n\nEverything in between!\n\nI need to be your lover\n\nYou need to be my queen\n\nKiss me in my dreams\n\nAnd tell me merry places what we see!\n\nI cant see your face (see your face like that)\n\nKiss me in my dreams (why dont you kiss me?)\n\nDont be heart blowing (I wont wake you)\n\nParadise awaits (yeah, its waiting!)\n\nBaby, you wanna love me,\n\nBaby, you wanna touch me,\n\nBaby, you wanna kiss me,\n\nIts alright!\n\nBaby, you wanna love me,\n\nBaby, you wanna touch me,\n\nBaby, you wanna kiss me,\n\nIts alright!\n\nI through with this mighty city\n\n\n\nWalking around, just stuck in my shit\n\nConversation brings around just sex,\n\nWords at the tip of my tongue (oh damn, baby!)\n\nI through with this mighty city\n\nTell me one thing I must forget,\n\nThinking about the naked women in my bed\n\nLost at the tip of my mind (oh damn, baby!)\n\nBaby, you wanna love me\n\nBaby, you wanna love me\n\nBaby, you wanna love me\n\nI need to be your lover\n\nI need to be your king\n\nI need to be your lover\n\nI need to be your king\n\nEverything in between!\n\nI need to be your lover\n\nYou need to be my queen\n\nKiss me in my dreams\n\nAnd tell me merry places what we see!\n\nI cant see your face (see your face like that)\n\nKiss me in my dreams (why dont you kiss me?)\n\nDont be heart blowing (I wont wake you)\n\nParadise awaits (yeah, its waiting!)\n\nBaby, you wanna love me\n\nYeah, oh, oh, yeah\n\nBaby, you wanna love me\n\nYeah, oh, oh, yeah\n\nHey, baby!", "source": "lyrics.ovh", "title": "Paradise Awaits (LCAW remix)", "album": "Nightday"}, "76096": {"lyrics": "I through with this mighty city\r\nWalking around, just stuck in my shit\r\nConversation brings around just sex,\r\nWords at the tip of my tongue (oh damn, baby!)\r\nI through with this mighty city\r\nTell me one thing I must forget,\n\nThinking about the naked women in my bed\n\nLost at the tip of my mind (oh damn, baby!)\n\nI need to be your lover\n\nI need to be your king\n\nI need to be your lover\n\nI need to be your king\n\nEverything in between!\n\nI need to be your lover\n\nYou need to be my queen\n\nKiss me in my dreams\n\nAnd tell me merry places what we see!\n\nI cant see your face (see your face like that)\n\nKiss me in my dreams (why dont you kiss me?)\n\nDont be heart blowing (I wont wake you)\n\nParadise awaits (yeah, its waiting!)\n\nBaby, you wanna love me,\n\nBaby, you wanna touch me,\n\nBaby, you wanna kiss me,\n\nIts alright!\n\nBaby, you wanna love me,\n\nBaby, you wanna touch me,\n\nBaby, you wanna kiss me,\n\nIts alright!\n\nI through with this mighty city\n\n\n\nWalking around, just stuck in my shit\n\nConversation brings around just sex,\n\nWords at the tip of my tongue (oh damn, baby!)\n\nI through with this mighty city\n\nTell me one thing I must forget,\n\nThinking about the naked women in my bed\n\nLost at the tip of my mind (oh damn, baby!)\n\nBaby, you wanna love me\n\nBaby, you wanna love me\n\nBaby, you wanna love me\n\nI need to be your lover\n\nI need to be your king\n\nI need to be your lover\n\nI need to be your king\n\nEverything in between!\n\nI need to be your lover\n\nYou need to be my queen\n\nKiss me in my dreams\n\nAnd tell me merry places what we see!\n\nI cant see your face (see your face like that)\n\nKiss me in my dreams (why dont you kiss me?)\n\nDont be heart blowing (I wont wake you)\n\nParadise awaits (yeah, its waiting!)\n\nBaby, you wanna love me\n\nYeah, oh, oh, yeah\n\nBaby, you wanna love me\n\nYeah, oh, oh, yeah\n\nHey, baby!", "source": "lyrics.ovh", "title": "Paradise Awaits (FKJ remix)", "album": "Nightday"}, "76090": {"lyrics": "Baby I'm wasted\r\nAll I wanna do is drive home to you\r\nBaby I'm faded\r\nAll I wanna do is take you downtown\r\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown\n\n\n\nBaby I'm wasted\n\nAll I wanna do is drive home to you\n\nBaby I'm faded\n\nAll I wanna do is take you downtown", "source": "lyrics.ovh", "title": "Faded", "album": "Nightday"}, "76091": {"lyrics": "Now ain't no one perfect that we on earth with\r\nBut why buy if it ain't worth it?\r\nGirls that's worthless I can't purchase\r\nI'll be single 'til Supergirl surfaces\r\nWith a bottom rounder than the earth is\r\nPerky on top, soft as a nerf is\n\n[?] and get a group of 10's\n\nGirl we could be superfriends, ha\n\nGirl we could be superfriends, ha\n\n\n\nOoh baby baby baby\n\nWe can be superfriends\n\nOoh baby baby baby\n\nWe can be superfriends\n\nOoh baby baby baby\n\nWe can be superfriends\n\nOoh baby baby baby\n\nWe can be superfriends\n\n\n\nYou get wiped out instead of getting wifed up\n\nBut we could cut if you're trying to get knifed up\n\nYou get wiped out instead of getting wifed up\n\nBut we could cut if you're trying to get knifed up\n\n\n\nOoh baby baby baby\n\nWe can be superfriends\n\n\n\n\n\nLet me scoop ya\n\nI'll make you super\n\nBentley Coupe ya\n\nOr Mini-Cooper\n\nHigh rise duplex\n\nNo more stoop ups\n\nI could suit ya to be hooper\n\nYou want [?]\n\nHit both balls\n\nIf one slips don't need to let both fall\n\nLike a good dunk I get a group of 10's\n\nGirl we could be superfriends, ha\n\nGirl we could be superfriends, ha\n\n\n\nOoh baby baby baby\n\nWe can be superfriends", "source": "lyrics.ovh", "title": "Superfriends", "album": "Nightday"}, "76144": {"lyrics": "Desert woman\r\nDesert woman\r\nDesert woman\r\nDesert woman\r\nDesert woman\r\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\n\n\n\n\nDesert woman\n\nDesert woman\n\nDesert woman\n\nDesert woman", "source": "lyrics.ovh", "title": "Desert Woman", "album": "RINGOS DESERT"}, "76140": {"lyrics": "Take me where you're going\r\nHit me when you're on your way home\r\nFeel me when I'm wrong\r\nDon't just be another word in my song (my song)\r\nI know that I need you\n\nYou ain't gon' believe it\n\nNo hiding my feelings\n\nI'm just tryna see you\n\nWork over the weekend\n\nLearn all of my secrets\n\nSurf over the deep ends, yeah\n\n\n\nI'm drowning on your body\n\nI'm drunk on your vibe tonight\n\nI'm drowning on your body\n\nI'm drunk on your vibe tonight\n\n\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nGirl you playing\n\n\n\nThere's more than just emotions\n\nI wanna hear you sing, you belong to me\n\nIt's darker than the ocean\n\nYour love is sinking deeper underneath\n\n\n\nI know that I need you\n\nYou ain't gon' believe it\n\nNo hiding my feelings\n\nI'm just tryna see you\n\nWork over the weekend\n\nLearn all of my secrets\n\nSurf over the deep ends, yeah\n\n\n\nI'm drowning on your\n\nI'm drowning on your\n\nI'm drowning on your body\n\nI'm drunk on your vibe tonight\n\nI'm drowning on your body\n\nI'm drunk on your vibe tonight\n\n\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nI'm buzzing hard for you\n\nGirl you playing", "source": "lyrics.ovh", "title": "Drowning", "album": "RINGOS DESERT"}, "76139": {"lyrics": "Hello? (Hello)\r\nHow are you? (Yeah)\r\nCan you talk for a minute? (Yes)\r\nEhm, I don't really know where to begin but...you know I came home last night to talk to my husband. And I told him about us, and, ehm, talked for a long time. And I guess long story short, we're gonna try to work things out. You and I can't talk anymore.\r\nGuilty love\n\nThey kills us off the guilty love\n\nGuilty love\n\nThey kills us off the guilty love\n\nGuilty love\n\nThey kills us off the guilty love\n\nGuilty love\n\nThey kills us off the guilty love\n\n\n\n\n\nGuilty love (woah)\n\nThey kills us off the guilty love\n\nGuilty love (woah)\n\nThey kills us off the guilty love\n\nGuilty love (ooh)\n\nThey kills us off the guilty love\n\nWoah, ooh, ooh, ooh, woah\n\n\n\n\n\n[?]", "source": "lyrics.ovh", "title": "Guilty Love", "album": "RINGOS DESERT"}, "76134": {"lyrics": "Can't hide it, can't just stand there\r\nCan't hide it, come get high\r\nBaby girl, just be patient\r\nI can make you believe\r\nKeep the miles in rotation\n\nSmoke it till you feel free\n\nYour body feels a sensation\n\nKeep your eyes on me\n\nDo you need simulation\n\nI can help you achieve\n\n\n\nCan't hide it, can't just stand there\n\nCan't hide it, come get high\n\n\n\n\n\nCan't hide it, can't just stand there\n\nCan't hide it, come get high\n\nCan't hide it, can't just stand there\n\nCan't hide it, come get high\n\nCan't hide it, can't just stand there\n\nCan't hide it, come get high", "source": "lyrics.ovh", "title": "Provocateur", "album": "RINGOS DESERT"}, "76142": {"lyrics": "Baby, baby, baby\r\nWhat you gonna do? What you gonna do? (Pure)\r\nBaby, baby, (so pure) baby\r\nOoh, yeah\r\nWhat you gonna do when my love is gone?\r\nBaby, baby, baby\n\nOoh, yeah\n\nWhat you gonna do when my love is gone?\n\n(So pure)\n\n\n\n\n\n(Pure)\n\nBaby, baby, baby\n\nWhat you gonna do? What you gonna do?\n\nBaby, baby, baby\n\nOoh, yeah\n\nWhat you gonna do when my love is gone?\n\nBaby, baby, baby\n\nWhat you gonna do?\n\nWhat you gonna do when my love is gone?\n\nGone, gone, gone, gone\n\n\n\nWhat you gonna do? (Pure)\n\n(So pure)\n\n(Pure)\n\n\n\nWhat you gonna do? What you gonna do?\n\nWhat you gonna do? What you gonna do?\n\nWhat you gonna do? What you gonna do?\n\nWhat you gonna do? What you gonna do?\n\nWhat you gonna do? What you gonna do?\n\nWhat you gonna do? My, my\n\nBaby, what'd you do?\n\nBaby, what'd you do?\n\nBaby, what'd you do?\n\nBaby, what'd you do?\n\nBaby, what'd you do?\n\nWhat you gonna do? What you gonna do?\n\nWhat you gonna do? My, my\n\nBaby, what'd you do?\n\nBaby, what'd you do?\n\nBaby, what'd you do?\n\nBaby, what'd you do?\n\nBaby, what'd you do?\n\n(Pure)", "source": "lyrics.ovh", "title": "Waters of Monaco", "album": "RINGOS DESERT"}, "76138": {"lyrics": "There's a\r\nThere's a\r\nThere is a ghost lying in my sheets\r\nI'm not alone when I sleep\r\nI hear the walls trying to speak\n\nThere's something haunting me\n\nShe said\n\n\n\nThere's a ghost in my bed\n\nAnd I don't know if he's alive or dead\n\nThere's a ghost in my bed\n\n\"Every night I toss and turn,\" she said\n\nThere's a ghost in my head\n\nShe don't know if I come back like you said\n\nThere's a ghost in my head\n\nMy bed, my bed, my bed\n\n\n\nShe said, \"Baby, when you're gone I'm scared\"\n\nShe said, \"Baby, when you're gone I'm scared\"\n\nShe said, \"Baby, when you're gone I'm scared\"\n\nAnd I'll never ever see her again\n\n\n\nThere is a ghost lying in my sheets\n\nI'm not alone when I sleep\n\nI hear the walls trying to speak\n\nThere's something haunting me\n\nShe said\n\n\n\nThere's a ghost in my bed\n\nAnd I don't know if he's alive or dead\n\nThere's a ghost in my bed\n\n\"Every night I toss and turn,\" she said\n\nThere's a ghost in my head\n\nShe don't know if I come back like you said\n\nThere's a ghost in my head\n\nMy bed, my bed, my bed\n\n\n\nThere's a ghost in my bed\n\nThere's a ghost in my bed\n\n\n\nShe said, \"Baby, when you're gone I'm scared\"\n\nShe said, \"Baby, when you're gone I'm scared\"\n\nShe said, \"Baby, when you're gone I'm scared\"\n\nAnd I'll never ever see her again", "source": "lyrics.ovh", "title": "Ghost in My Bed", "album": "RINGOS DESERT"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

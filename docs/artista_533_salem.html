@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SALEM — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / SALEM</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">S</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">SALEM</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Israel</strong></span><span class="meta-chip">est. <strong>1985</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>11</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">witch house</span><span class="tag">electronic</span><span class="tag">dubstep</span><span class="tag">shoegaze</span><span class="tag">death metal</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/3QJUFtGBGL05vo0kCJZsmT" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://salemspot.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://en.wikipedia.org/wiki/Salem_(Israeli_band)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/987fc4c9-2c99-4f6c-949b-8da8019769a8" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/1300441" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Hay varios artistas con este nombre.</p><p>1,  Grupo oriundo de Traverse City (Michigan) formada por John Holland, Heather Marlatt y Jack Donoghue. Durante el verano de 2008 lanzaron el EP &#x27;Yes I Smoke Crack&#x27; publicado por el sello Acéphale  y sólo se pusieron en venta 500 unidades, las cuales fueron vendidas en su totalidad durante la preventa.</p><p>El debut en formato LP del trío, King Night (2010), es la culminación de un proceso que les ha llevado a ser los abanderados de una nueva etiqueta, llamada Witch House.</p><p>2, Grupo  de Israel fundado en 1985 y que practica un Death-Metal progresivo y muy técnico.</p><p>https://www.facebook.com/pages/SALEM-DEATH-METAL/325542152463</p><p>http://www.discogs.com/artist/461981-Salem-3</p><p>http://www.youtube.com/salemband</p><p>https://myspace.com/salemband</p><p>http://www.salemband.com/</p><p>3-Salem is a two-man beast hailing from Denmark. The sound is unique and the lyrics are a vast landscape of passion, pleasure and pain. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/46 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_256877','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">FabricLive.43 - Switch &amp; Sinden Present Get Familiar</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256896','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">FuCKT</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256852','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Water</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256851','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Yes I Smoke Crack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256863','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">ATL RMX</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256853','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Babydaddy / S.A.W.</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256855','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Frost &amp; Legend</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256886','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">It&#x27;s Great Not To Care</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256887','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Rough Trade Shops (Counter Culture 08)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256854','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">We Make It Good Mix Series Volume 11</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256864','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">::DISCO2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256866','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">::Disco2++</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256857','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Asia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256879','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Biglove</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256890','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Blood Rose - Nightcruisin Mixtape Of The Witches</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256878','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Groove 128 / CD 37</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256865','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Hidden: Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256858','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">King Night</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256889','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Mondo Inferno 2012</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256880','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">SWRMXS</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256856','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Sleep Now My One Little Eye</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256888','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Sonically Speaking Vol 55: December 2010</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256891','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Tapes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256893','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Abrak48dabra No. 8</div><div class="disco-sub">CD, Comp, Ltd, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256867','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Die Besten Bands Der Festivalsaison 2011</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256874','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Fantasy Beds</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256859','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Gurn Baby Gurn</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256860','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Mother Always</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256869','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Stay Away</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256892','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Szansa Na Łupież Vol.1</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256868','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Try It On</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256881','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">ФℭҜvŁ† †ЯiŁŁ II: †Ҥ€ §v₦ Я€Щi₦Ð§</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256875','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Crack Cloud$ Over Arts Kitchen</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256876','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Everything&#x27;s Nothing</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256882','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Respect The Core</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256870','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">True Romance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256871','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Device Control</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256883','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Hate &amp; Darkness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256872','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Spring Equinox</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256894','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">218</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256861','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Fires In Heaven</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256862','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Starfall</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256873','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Good Luck</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256884','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">▲Ouija▲</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256895','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">XIX</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_256885','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Repulsor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>18</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/black-country-new-road-forever-howlong/" target="_blank" rel="noopener">Black Country, New Road: Forever Howlong Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Midway through their ambitious 2021 debut, For the First Time, Black Country, New Road jokingly called themselves “the world&#x27;s second-best Slint tribute act.” Between frontman Isaac Wood’s agitated sprechgesang and the group’s queasy, off-center grooves, the se</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2025/apr/03/black-country-new-road-forever-howlong-review" target="_blank" rel="noopener">Black Country, New Road: Forever Howlong review – revamped alt-rockers take a newer, weirder road | Black Country, New Road | The Guardian</a></div><div class=feed-snippet>T  he last time   Black Country, New Road   released a studio album, in 2022, it was accompanied by a strange feeling. Their debut the previous year had reached No 4 in the UK charts, and Ants from Up There was an even greater breakthrough, the sound of the UK septet pulling conf</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theskinny.co.uk</span></div><div class="feed-title"><a href="https://www.theskinny.co.uk/music/reviews/albums/black-country-new-road-forever-howlong" target="_blank" rel="noopener">Black Country, New Road - Forever Howlong album review: The Skinny</a></div><div class=feed-snippet>Forever Howlong proves that the possibilities for Black Country, New Road remain endless     ★  ★  ★  ★        | 01 Apr 2025              Album title:              Forever Howlong               Artist:              Black Country, New Road               Label:              Ninja T</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>rollingstone.co.uk</span></div><div class="feed-title"><a href="https://www.rollingstone.co.uk/music/black-country-new-road-forever-howlong-album-review-49192/" target="_blank" rel="noopener">Black Country, New Road – &#x27;Forever Howlong&#x27; review</a></div><div class=feed-snippet>A period of prolonged calm, unexpected in this particular camp, has allowed Black Country, New Road, to craft a gem.      By                                                                                                                                      Will Richards         </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pastemagazine.com</span></div><div class="feed-title"><a href="https://www.pastemagazine.com/music/black-country-new-road/black-country-new-road-watch-their-past-detonate-on-the-stunning-gentle-forever-howlong" target="_blank" rel="noopener">Black Country, New Road, &#x27;Forever Howlong&#x27; Album Review</a></div><div class=feed-snippet>Listen to this article      Your browser does not support the audio element.   By the time Black Country, New Road released   Ants From Up There   in early 2022, they had built a mythology around themselves: art-school multi-instrumentalist wunderkinds, with songs as long and win</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>faroutmagazine.co.uk</span></div><div class="feed-title"><a href="https://faroutmagazine.co.uk/black-country-new-road-forever-howlong-album-review/" target="_blank" rel="noopener">Black Country, New Road - &#x27;Forever Howlong&#x27; album review</a></div><div class=feed-snippet>(Credits: Far Out / Eddie Whelan)        Black Country, New Road – ‘Forever Howlong’ album review: Mark II kicks off with a bang        Thu 3 April 2025 11:53, UK     Black Country, New Road - &#x27;Forever Howlong&#x27;  THE SKINNY:   When fans of   Black Country, New Road   were informed</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/black-country-new-road-forever-howlong" target="_blank" rel="noopener">Black Country, New Road - Forever Howlong review • DIY Magazine</a></div><div class=feed-snippet>‘Forever Howlong’ is so distinct from   Black Country, New Road  ’s past albums that you’d be forgiven for thinking it was made by a different band altogether. If   ‘Live at Bush Hall’   (2023) was their tentative first step towards finding their footing after vocalist Isaac Wood</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/291616-salem-fires-in-heaven.php" target="_blank" rel="noopener">AOTY Summary - SALEM - Fires in Heaven (User: 72/Critic: 74)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 72/100 (based on 2020 ratings) Critic Score: 74/100 (based on 5 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/fires-in-heaven/salem" target="_blank" rel="noopener">Metacritic Summary - SALEM - Fires in Heaven (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 0 critic reviews Distribution: +3 ±4 -4</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/the-haxan-cloak-excavation-122766" target="_blank" rel="noopener">The Haxan Cloak – Excavation | The Line of Best Fit</a></div><div class=feed-snippet>Bobby Krlic – a.k.a. The Haxan Cloak – has talked of how   Excavation   is, if not a concept record, certainly one with a unifying theme. It’s supposedly the sonic manifestation of a tale in which a man explores his own post-death existence, and though there’s no story to follow </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2013/04/the-haxan-cloak-excavation-tri-angle-bobby-krlic/" target="_blank" rel="noopener">The Haxan Cloak, &#x27;Excavation&#x27; (Tri Angle) - SPIN</a></div><div class=feed-snippet>9     SPIN Rating:   9 of 10  Release Date:   April 16, 2013  Label:   Tri Angle        Even if you’ve never heard a lick of the Haxan Cloak’s music, you can guess that he makes some pretty sinister stuff. It’s right there in the name, after all: The first part comes from   Häxan</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/tyler-the-creator-goblin-review/" target="_blank" rel="noopener">Tyler The Creator — Goblin | The Quietus</a></div><div class=feed-snippet>Our friend and writer for   The Stool Pigeon   and this organ Kev Kharas recently went to interview Tyler The Creator. The mewling twit (Mr Creator not the Boy Kharas) threw such a passive-aggressive fit at having to do what his English label XL had flown him in from America to d</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/15413-goblin/" target="_blank" rel="noopener">Tyler, the Creator: Goblin Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  A year ago, very few people knew Odd Future Wolf Gang Kill Them All. The nihilistic, mostly teenaged L.A. rap collective has been releasing free mixtapes since 2008, but until recently, they were ignored by most of the rap blogosphere. Full of pathos, humor, an</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2013/04/tyler-the-creator-wolf-odd-future-red/" target="_blank" rel="noopener">Tyler, the Creator, &#x27;Wolf&#x27; (Odd Future/RED) - SPIN</a></div><div class=feed-snippet>5     SPIN Rating:   5 of 10  Release Date:   April 02, 2013  Label:   Odd Future/RED        It’s easy to understand why the Internet swooned so hard when Tyler, the Creator first floated along and pricked our bubble. Back in 2010, hip-hop was largely a bunch of old rich dudes re</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2013/04/album-review-tyler-the-creator-wolf/" target="_blank" rel="noopener">Album Review: Tyler, the Creator - Wolf</a></div><div class=feed-snippet>A reoccurring image on   Wolf   is a house, one whose deed belongs to Tyler Gregory Okonma. He doesn’t talk about waking up in a new Bugatti, he talks about waking up in his new home, where he’s got to climb “eight sets of stairs just to see where [his] fucking roof be.” The fame</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/tyler-the-creator-wolf-review/" target="_blank" rel="noopener">Tyler The Creator — Wolf | The Quietus</a></div><div class=feed-snippet>Perhaps the most startling part of   Wolf   is the silence. Sure, the unmistakable clamour from Odd Future fans all but guaranteed a robust first week sales figure for this third full-length from Tyler, The Creator. Missing, though, in the lead-up to its auspicious arrival is the</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/opeth-heritage-review/" target="_blank" rel="noopener">Opeth — Heritage | The Quietus</a></div><div class=feed-snippet>It has finally happened. The writing was on the wall all along, of course – Opeth titled their third album after a Comus lyric, their fifth after German hard-proggers Blackwater Park, and even stole a song title, ‘For Absent Friends,’ from Genesis. But it’s taken until   Heritage</div></div><div class="feed-item"><div class="feed-meta"><span>2025-05-26</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2016/08/07/russian-circles-guidance/" target="_blank" rel="noopener">Russian Circles: Guidance - Spectrum Culture</a></div><div class=feed-snippet>When listing favorite music genres, few people will think to include instrumental dirges. Outside of the jazz or jam band scenes (or ambient music albums), instrumental music struggles to get a foothold in general, much less when it’s doom-inflected post-metal without growl or wa</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Israel</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1985</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">White Ring,oOoOO,Crim3s,elusin,Ghost Mountain</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">witch house,electronic,dubstep,shoegaze,death metal</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 46 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">18</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/SALEMGROUP/" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://s4lem.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://www.discogs.com/artist/1300441" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/Salem_(Michigan_band)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">White Ring</div><div class="similar-item">oOoOO</div><div class="similar-item">Crim3s</div><div class="similar-item">elusin</div><div class="similar-item">Ghost Mountain</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">SALEM</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raphael — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Raphael</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><img src="/home/huan/gits/pollo/music-fuzzy/.content/artistas_img/Raphael/image_1_unknown.jpg" alt="Raphael" loading="lazy"></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Raphael</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Spain</strong></span><span class="meta-chip">est. <strong>1943</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>7</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">visual kei</span><span class="tag">french</span><span class="tag">japanese</span><span class="tag">spanish</span><span class="tag">J-rock</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/796OSRuB0E9Hq55uTFL9U8" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.last.fm/music/Raphael" target="_blank" rel="noopener">Last.fm</a><a class="ext-link" href="https://raphaelweinroth-browne.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://musicbrainz.org/artist/b34cfe02-994d-40dc-854f-bf54a23dd405" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/133327" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Existen al menos cuatro artistas llamados Raphael:</p><p>1 - Raphael, el gran cantante español.</p><p>2 - Raphael, Banda Japonesa Visual kei (separados).</p><p>3 - Raphaël, cantante francés (se escribe con diéresis, por tanto la página correcta es Raphaël; allí está su biografía).</p><p>4 - Raphael, sintetista norteamericano de los 90.</p><p>5 - Raphael, canta reggae italiano.</p><p>1 - Rafael Martos Sánchez, conocido internacionalmente por Raphael, es uno de los cantantes insignia de España. Su calidad vocal, unida a una gran capacidad histriónica y expresiva, han conquistado al público de todo el mundo por más de cuatro décadas.</p><p>Nacido en Linares (Jaén) (de ahí su sobrenombre de &quot;Ruiseñor de Linares&quot;) el 5 de mayo de 1945, desde donde su familia emigró a Madrid cuando era muy pequeño. Destacó como cantante desde muy corta edad; a los nueve años recibió un premio en Austria como la mejor voz infantil de toda Europa.</p><p>A los dieciséis años inició como cantante profesional con la casa Philips (se dice que de allí tomó la &quot;ph&quot; que agregó a su nombre). Sus primeros éxitos fueron &quot;Te voy a contar mi vida&quot; y &quot;A pesar de todo&quot;, entre otros. Raphael consigue tener rápidamente un estilo propio, brillante y llamativo, que hizo de él un artista no sólo para ser escuchado sino para ser visto en el escenario.</p><p>Tras acaparar los premios en el famoso Festival de Benidorm y pasar a la casa grabadora Hispavox, inicia el camino de su gran carrera como cantante al asociarse con el compositor Manuel Alejandro.</p><p>En 1966 filma su primera película como protagonista: &quot;Cuando tú no estás&quot;, a la que seguirían después &quot;Al ponerse el Sol&quot;, &quot;Digan lo que digan&quot; (realizada en Argentina), &quot;El golfo&quot; (filmada en México), &quot;El ángel&quot;, &quot;Sin un adiós&quot; (filmada en Inglaterra), &quot;Volveré a nacer&quot; y &quot;Rafael en Raphael&quot;.</p><p>Entre sus canciones más famosas de este período están &quot;Yo soy aquel&quot;, &quot;Cuando tú no estás&quot;, &quot;Mi gran noche&quot;, &quot;Digan lo que digan&quot;, &quot;Tema de amor&quot;, &quot;Estuve enamorado&quot;, &quot;Desde aquel día&quot;, &quot;Huapango torero&quot;, &quot;Sandunga&quot; y &quot;Llorona&quot;, estos tres últimos temas de origen mexicano. En 1966 y 1967 representó a España en el Festival de Eurovisión con sus éxitos &quot;Yo soy aquel&quot; y &quot;Hablemos del amor&quot; quedando en 7º y 6º posición, lo que le convirtió en un artista conocido internacionalmente, comenzando una interminable serie de giras, cantando en los teatros más importantes del mundo.</p><p>En 1972 deja la casa Hispavox y firma con Parnaso Records.</p><p>El 14 de julio de ese mismo año, contrae enlace con la periodista y escritora Natalia Figueroa. La boda se realiza en la ciudad de Venecia (Italia), para evitar el acoso periodístico. Tuvieron tres hijos: Jacobo, Alejandra y Manuel, de los cuales Raphael acota: &quot;Han sido mis mejores conciertos&quot;.</p><p>También incursiona en la telenovela, con la producción mexicana &quot;Donde termina el camino&quot;, transmitida en la primavera de 1978 en México y posteriormente en países sudamericanos como Perú y Chile.</p><p>Ante el empuje de los nuevos baladistas como Camilo Sesto, Miguel Bosé, a principios de los ochenta retoma su nivel con canciones como &quot;¿Qué tal te va sin mí?&quot;, &quot;Como yo te amo&quot;, &quot;En carne viva&quot; y &quot;Estar enamorado&quot;. En 1984 graba su primera producción con composiciones de José Luis Perales como &quot;Ámame&quot;, &quot;Yo sigo siendo aquel&quot;, y &quot;Estoy llorando hoy por ti&quot;.</p><p>Posteriormente ingresa a Columbia (hoy Sony Music), donde continuó su carrera con composiciones de Roberto Livi como &quot;Toco madera&quot;, &quot;Maravilloso corazón&quot; o &quot;Escándalo&quot;. A finales de los años 90, tras pasar por PolyGram, regresa a EMI. En 1998 publicó la primera parte de sus memorias, &quot;¿Y mañana qué?&quot;, que abarca desde su niñez hasta la época de su casamiento.</p><p>En el año 2000 Raphael interviene en teatro, asignatura pendiente para el artista, con la puesta en escena del musical Dr. Jekyll y Mr. Hyde, el cual estuvo siete meses en cartel con gran éxito.</p><p>La salud de Raphael se ve afectada por un problema hepático que es resuelto por un trasplante en el año 2003, lo que convierte al cantante en un activo impulsor de l…</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/506 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_567973','0',event)">
+  <div class="disco-year">1962</div>
+  <div><div class="disco-title">Raphaël En Benidorm</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567974','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">Cuando Calienta El Sol</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567977','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">Raphaël En Benidorm</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567975','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">Tu Conciencia / Precisamente Tú / Me Dirás / Alta Costura</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567976','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">¡ Raphaël !</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567978','0',event)">
+  <div class="disco-year">1964</div>
+  <div><div class="disco-title">Ma Vie = Mi Vida</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568281','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">Lo Mejor... Del Año Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567979','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">Los Jovenes Enamorados</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567981','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567982','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">Raphael Canta La Navidad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567980','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">Todas Las Chicas Me Gustan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567988','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Canta... Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567985','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Cuando Tú No Estás</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567991','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Cuando Tú No Estás / Piensalo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567983','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Estuve Enamorado</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567987','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">La Cancion Del Trabajo / Amo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567986','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">La Canción Del Trabajo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567984','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Yo Soy Aquel</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567990','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Yo Soy Aquel</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567989','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Yo Soy Aquel / Es Verdad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567998','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Banda Sonora De La Pelicula &quot;Al Ponerse El Sol&quot;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568006','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Cuando Tu No Estas / Hablemos Del Amor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567993','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Digan Lo Que Digan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568000','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Digan Lo Que Digan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568004','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Digan Lo Que Digan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568002','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Estuve Enamorado / No Vuelvas</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568005','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Eurovision &#x27;67 - Hablemos Del Amor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568001','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Hablemos Del Amor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567996','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Hablemos Del Amor / No Tiene Importancia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567994','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Hablemos Del Amor / Si Un Amor Se Va</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567992','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Hacia El Exito</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568282','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Hits &#x27;67  Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567997','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Noche De Ronda / Perdoname Mi Vida</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568003','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Please Speak To Me Of Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567999','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_567995','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Tema De Amor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568007','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">Yo Solo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568012','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">Ave Maria</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568010','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">Campaña Mundial Contra El Hambre</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568009','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">El Disco De Oro De Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568013','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">El Golfo (Banda Sonora Original De La Película)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568011','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">Listen To Me (Ave María)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568254','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">Melodii Din Toată Lumea VII</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568008','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">Saludamos: Raphael En Puerto Rico</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568284','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">36 Great Motion Picture Themes &amp; Original Soundtracks - Vol. II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568015','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Aquí!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568020','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Balada De La Trompeta</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568014','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Corazón Corazón</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568016','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Corazón, Corazón / Madre</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568019','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Dos Palomitas / Ella</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568017','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">El Golfo - Banda Sonora Original De La Película</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568021','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">El Ángel (Banda Sonora De La Pelicula)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568022','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Eres Tu</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568018','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Eres Tu / Jinetes En El Cielo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568283','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Lo Mejor Del Año Vol.6</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568025','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Aleluya Del Silencio / Los Pelegrinitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568024','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Aleluya...</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568286','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Die Grosse Und Aktuelle Starparade 71/1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568027','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Exitos A Gran Orquesta Y Coros De Las Peliculas De Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568029','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Halleluja / Natascha</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568028','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Live At The Talk Of The Town, London</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568285','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Lo Mejor Del Año Vol. 7</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568026','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Show Us The Way / Maybe (Somos)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568031','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Sin Un Adios</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568032','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Somos / Payaso</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568287','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Всем, Кто Любит Песню (№ 14)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568023','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Песни Из К/ф «Пусть Говорят»</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568030','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Поет Рафаэль. Песни Из Кинофильма «Пусть Говорят»</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568037','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Algo Mas...</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568290','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Lo Mejor Del Año Vol. 8</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568033','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Los Amantes / Calla</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568288','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Recordando Exitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568034','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Te Voy A Dar Lo Que Tú Quieres / A Mi Manera</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568289','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Top Hits - Top Stars</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568291','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Top Star Festival</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568035','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Две Голубки</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568036','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Маржолен / Неверный Друг</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568043','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">A Veces Llegan Cartas / Volveré A Nacer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568039','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Costumbres / Te Estoy Queriendo Tanto</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568042','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">La Primera Piedra / Me Enamoré Como Nunca</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568040','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Le Llaman Jesus</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568292','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Lo Mejor Del Año / 9</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568038','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Volveré A Nacer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568041','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Звезды Эстрады</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568045','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">El Disco De Oro De Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568046','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">El Fenomeno de la Canción</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568047','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">Le Llaman Jesus!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568293','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">Lo Mejor Del Año Vol. 10</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568048','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">Mi Amante Niña, Mi Compañera / Y Volveré</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568044','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">Raphaël</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568294','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">28 Exitos - Hispavox - 1954-1974 - 20 Aniversario</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568055','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Amor Mio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568050','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Amor Mio / Para No Pensar En Ti</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568053','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Amor Mío</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568051','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Dejame Conocerte / El Indio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568054','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">El Día Que Me Quieras / El Niño Que No Pudo Nacer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568049','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Que Diran De Mi</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568052','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Raphael 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568295','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Unicef. Juntos Para Ayudarte</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568056','0',event)">
+  <div class="disco-year">1974</div>
+  <div><div class="disco-title">Поет Рафаэль (II)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568297','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Album 15</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568057','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Con El Sol De La Mañana</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568058','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">El Gondolero</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568296','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Lo Mejor Del Año\Vol.12</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568059','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Recital Hispanoamericano</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568060','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Cabaretera / Amor, No Me Quieras Tanto</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568298','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Can I Get There By Candlelight</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568062','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Canta...</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568061','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Espera Mi Amor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568063','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">La Canción Del Tamborilero</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568064','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Van A Nacer Dos Niños</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568067','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">De Que Te Quiero, Te Quiero</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568065','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">El Cantor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568299','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">Exitometro Vol. 14</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568300','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">Los Super 30</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568068','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">Quiero Un Amante</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568066','0',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">Raphael Con Mariachi</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568301','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">The World&#x27;s Worst Record Show</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568069','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">Una Forma Muy Mía De Amar</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568070','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Album De Oro</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568074','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Como Yo Te Amo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568072','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Como Yo Te Amo / Sencillamente Nunca</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568302','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Super Exitos Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568073','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Vivo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568071','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Y... Sigo Mi Camino</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568307','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Casi Todo Lo Mejor De Hispavox</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568305','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">El Disco De Oro CBS</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568306','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">El Disco Del Año 1981</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568076','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">En Carne Viva</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568075','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Estar Enamorado</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568303','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Exitometro Vol 19</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568304','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Juntos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568077','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Que Tal Te Va Sin Mi</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568079','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">16 Exitos Eternos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568078','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Ayer Hoy Siempre</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568081','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Ayer, Hoy Y Siempre</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568309','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">El Disco De Oro CBS Vol. II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568308','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Juntos Otra Vez - Los Nuevos Exitos De Hispavox</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568080','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Que Tal Te Va Sin Mi</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568082','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Sus 15 Eternos Exitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568085','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">El Gavilan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568084','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Enamorado De La Vida</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568312','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Juntos &#x27;83</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568310','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Lo Mejor Del Año</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568086','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Para Volver A Volver</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568083','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Provocacion</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568311','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Romantiquísimo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568313','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">¡Bravo!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568087','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Estoy Llorando Hoy Por Ti</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568088','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Eternamente Tuyo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568089','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568314','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Viva &#x27;85</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568090','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Y Fuimos Dos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568092','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Hay Momentos De Amor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568091','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Me Estoy Quedando Solo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568316','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Viva</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568315','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Viva 86</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568093','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Yo Sigo Siendo Aquel - 25 Aniversario</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568096','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">A Esa</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568320','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Cantantes Y Canciones Inmortales Los Exitos Sobresalientes De Los Grandes Artistas De La Música Popular Disco 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568094','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Eternamente. 16 Grandes Exitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568318','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Jose Luis Perales Por...</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568319','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Juntos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568317','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Llora Corazón</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568095','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Toda Una Vida</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568097','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">14 Éxitos Eternos Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568099','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Ayer, Hoy, Siempre. Vol.2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568098','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Grandes Exitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568322','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Lo Mejor Del Año</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568321','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Un Canto A La Vida!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568102','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">16 Éxitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568100','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">20 Grandes Éxitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568325','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Don Francisco Presenta Los 12 Exitos Del Año</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568101','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Las Apariencias Engañan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568323','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Lo Mejor Del Año</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568324','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Lo Mejor Del Año - Latino</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568326','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Los 15 Grandes De Siempre En Domingo &#x27;88</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568103','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Raphael &quot;El Monstruo De La Canción&quot; Sus 20 Grandes Éxitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568104','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Seguire Siendo Aquel</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568105','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Siempre Estás Diciendo Que Te Vas</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568106','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Toco Madera</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568107','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">12 Grandes Exitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568331','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">13 Fabulosos Vol. 30</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568329','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Con Sabor A La Música Moderna - El Disco De La Nueva Generación</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568330','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Eterna Navidad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568108','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Juntos &quot; 12 De Sus Mas Grandes Exitos&quot;</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568110','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Maravilloso Corazon Maravilloso</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568109','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Maravilloso Corazón , Maravilloso</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568327','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">No Morira El Amor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568328','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Top 14 Amor Amor Vol. 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568112','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Andaluz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568336','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Eternamente Románticos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568332','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Exitos De 1966</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568335','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Exitos De 1967</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568333','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Exitos De 1968</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568334','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Exitos De 1969</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568339','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Grandes Exitos De 12 Grandes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568338','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Hablemos De Mujeres</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568337','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Le Top De L´Espagne</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568111','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Lo Mejor De Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568340','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Top 14 Amor Amor Vol. 6</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568114','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">30 Aniversario (1961-1991)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568343','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Exitos 91</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568113','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Grandes Éxitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568115','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">La Cancion Del Tamborilero</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568341','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Navidad En España</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568342','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Nostalgia 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568116','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">21 Black Jack</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568118','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Ave Fénix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568351','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Canciones De Siempre</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568346','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">El Festival De Benidorm</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568345','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Emociones Sin Limite Vol.1</div><div class="disco-sub">CD, Album, Comp, Mono, RE</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568119','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Escandalo - Version Remix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568350','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Gigantes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568349','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">La Mejor Musica Romantica</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568348','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">La Musica Original De ... Marielena</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568347','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Lo Mejor Del Año (Latino)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568117','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568344','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">The Latin Mix ll</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568361','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Boomerang</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568360','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Canciones Para Enamorados</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568355','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">El Festival De Eurovisión</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568357','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Feliz Navidad</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568353','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Johan Verstreken Stelt Voor Sing A Song Vol. 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568358','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">La Quiero A Morir</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568124','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Lo Mejor De Los Mejores</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568354','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Los Chicos De Los Sesenta</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568121','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Mis Mejores Canciones • 17 Super Exitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568122','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Querido Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568120','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Comp, RE, Spe</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568352','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Sampler (Selections From The Latin Classics Collection)</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568123','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Se Muere Por Mi la Niña</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568356','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Vanidades De México</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568359','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Y Nos Dieron Las Diez Y Otras Grandes Rancheras</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568364','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">1953 - 1994, Historia De Una Compañía</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568125','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Canta... Raphael / Digan Lo Que Digan</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568128','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Colección Frente A Frente Rapahel Dyango</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568363','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Exitos 94</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568129','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Fantasia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568362','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Johan Verstreken Stelt Voor Sing A Song Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568126','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Malagueña</div><div class="disco-sub">CD, Single, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568127','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Mi Querida España</div><div class="disco-sub">CD, Single, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568365','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Para Siempre Lola</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568368','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Coleccion de  España CD 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568369','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Coleccion de España CD 4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568130','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Desde El Fondo De Mi Alma</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568133','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Desde El Fondo De Mi Alma</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568366','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Deseos De Navidad</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568370','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Directo Al Corazon (Exitos Originales Vol.1)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568132','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">El Monstruo. (De Colección)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568367','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Mucho Amor...</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568131','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Soy Lo Peor</div><div class="disco-sub">CD, Single, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568141','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">20 De Coleccion</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568379','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Exitos Express 155x</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568136','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Inolvidables</div><div class="disco-sub">CD, Comp, Club</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568373','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Los EP&#x27;S Originales</div><div class="disco-sub">CD, Album, Comp, Promo, Smplr, S/Edition, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568135','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Los EP&#x27;s Originales Vol. 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568371','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Noche De Romance</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568377','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Nuestros Clásicos Contemporáneos - 1962 (El Año Del Twist)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568378','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Nuestros Clásicos Contemporáneos - 1964 (La Yenka Y Otros Ritmos)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568374','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Nuestros Clásicos Contemporáneos - 1965 (Por Fin, El Pop Español)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568375','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Nuestros Clásicos Contemporáneos - 1966 (La Conquista Internacional)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568376','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Nuestros Clásicos Contemporáneos - 1967 (Cantautores Y Conjuntos)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568139','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Punto Y Seguido</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568138','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568134','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Raphael Vol. 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568140','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Simplemente Lo Mejor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568372','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Sorpresa ¡Sorpresa!</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568137','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Yo Soy Aquel</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568383','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">16 Baladas Para Siempre: Volumen 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568384','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Duetos 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568142','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">EP 1964-1997</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568382','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">HitDisc 232L</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568146','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Las 30 Mejores Canciones (1964 - 1997)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568144','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568145','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568381','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Románticas En Español</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568143','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Éxitos De Raphael</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568380','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">В Парке Чаир 3 (Музыка Зарубежного Экрана)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568148','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">1964-1997</div><div class="disco-sub">CD, Maxi, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568397','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">1968 / Música Imágenes e Historia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568385','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">A Lo Loco Con P.Tinto - Las Canciones De La Pelicula ·El Milagro de P.Tinto&quot; Y Mucho Más..</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568389','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Colección Romances Volumen I</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568390','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Colección Romances Volumen III</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568392','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Colección Romances Volumen IX</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568391','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Colección Romances Volumen V</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568393','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Colección Romances Volumen XI</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568394','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Colección Romances Volumen XVI</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568150','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Dama Dama</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568386','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">En El Amor ... Platiquemos De Hombres Y Hablemos De Mujeres</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568395','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Exitos Express 248X</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568387','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Gente Sin Complejos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568153','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Grandes Éxitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568154','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Mis 30 Mejores Canciones</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568149','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Niña</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568152','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Niña</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568388','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Nuestras Canciones de Los 60&#x27;s y 70&#x27;s - Cd 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568147','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568151','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Sentado A La Vera Del Camino</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568396','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Sueños De Los 60&#x27;s - Baladas</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568156','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">2 En 1 (Las Apariencias Engañan/Maravilloso Corazón Maravilloso)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568400','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Alma, Corazón Y Vida</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568399','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Clásicos De Nuestro Tiempo - Años 60 / 7</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568398','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Etiqueta Negra Canciones De Manuel Alejandro</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568256','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Indio</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568155','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Lo Mejor De Raphael</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568255','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Romances Vol.1</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568408','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Canciones Inspiradas E Incluidas De La Pelicula ·El Milagro de P.Tinto&quot;</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568409','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Enamorados</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568406','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">La Llamada De &quot;La Canción Ligera&quot;</div><div class="disco-sub">CD, Comp, RM, CD-</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568407','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Los Números Uno Del Pop Español 1964</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568159','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Personalidad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568403','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Pop Español 64</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568402','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Pop Español 65</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568401','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Pop Español 66</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568404','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Pop Español 67</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568405','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Pop Español 70 (Vol.2)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568410','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Romance</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568160','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Selección De Exitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568157','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Yo Soy Aquel</div><div class="disco-sub">CD, Maxi, S/Edition</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568158','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Yo Soy Aquél</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568413','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Boom 2001</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568165','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">De Ellos Para Ellas</div><div class="disco-sub">CD, Album, Comp, Promo, S/Edition</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568411','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Grandes Idolos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568167','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Jekyll &amp; Hyde (Highlights Del Musical Original En Castellano)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568163','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Lessons in love</div><div class="disco-sub">CD, Single, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568161','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Maldito Duende</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568166','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Maldito Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568469','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Comp, RM, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568412','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Romance - Una Noches Por Mes</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568164','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Voces Legendarias</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568162','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Yes Sir, I Can Boogie</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568419','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">100 Baladas 100 Disco 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568418','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">100 Baladas 100 Disco 4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568417','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">100 Baladas 100 Disco 5</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568171','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Antología</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568416','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Concierto Para Enamorados</div><div class="disco-sub">CD, Comp, Copy Prot.</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568415','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Concierto Para Enamorados - Éxitos En Español De Los 70</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568424','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">De Mí Enamórate</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568422','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Españolisimos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568169','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Grandes Exitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568421','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Grandes Idolos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568420','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Hot Singles 10</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568423','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Los Astros Del Recuerdo</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568170','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Pulso</div><div class="disco-sub">CD, Comp, S/Edition</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568168','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Solo Lo Mejor: 20 Exitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568414','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Voces De Una Década</div><div class="disco-sub">CD, Comp, RM, Lib</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568426','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">20 Baladas Insuperables</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568425','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">CD Dif No 417 Verano 2004 Artistas Varios</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568172','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Colección Grandes</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568428','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Conexão Dance - The Rhythm Is Magic</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568176','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">De Vuelta</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568173','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Desmejorado</div><div class="disco-sub">CD, Single, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568429','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Eterna Navidad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568427','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Hits Attitude 6</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568175','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Qué Tendrá Que Ver</div><div class="disco-sub">CD, Single, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568174','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">¡15 Canciones Inolvidables!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568177','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">15 De Coleccion</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568183','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Aniversario</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568179','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Bendita y Maldita Navidad</div><div class="disco-sub">CD, Single, Ltd, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568181','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Blanca Navidad  (White Christmas) / Vuelve Por Navidad (Medley)</div><div class="disco-sub">CD, Single, Ltd, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568182','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Colección 5 Estrellas</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568178','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Dijo De Mi</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568180','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Llegó Navidad</div><div class="disco-sub">CD, Single, Ltd, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568184','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Vuelve Por Navidad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568434','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Canciones de Oro (Ases y Damas De Corazones)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568432','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">España En Eurovisión</div><div class="disco-sub">CD, EP, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568189','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Grandes Éxitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568433','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Hitbox 2 2005</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568185','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Lo Basico</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568186','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Maravilloso Raphael</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568187','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Maravilloso Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568430','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Milliók Reggelire Vol. 1.</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568435','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Nostalgia Kitsch Musica Para Encerar</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568188','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Raphael Para Todos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568436','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Spanish Bizarro Vol. 2 (Recopilación Psicotrónica Para Mentes Obtusas)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568257','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Sus Grandes Éxitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568431','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">The 3 Wise Men - Los Reyes Magos (Inspired By The Film)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568191','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Canciones Inolvidables</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568194','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Cerca De Ti</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568438','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">France 2006</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568259','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Live 1.0</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568437','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Los 60.1</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568258','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Rocío Siempre</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568190','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Top 50</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568192','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Éxitos de Raphael</div><div class="disco-sub">CD, Comp, CD1</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568193','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Éxitos de Raphael</div><div class="disco-sub">CD, Comp, CD2</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568442','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Descubriendo A Los Robinsons</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568439','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">España En Eurovisión - 20 Canciones Españolas</div><div class="disco-sub">CD, Comp, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568441','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Horribles 80&#x27;s De Telehit</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568195','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568196','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Serie 3x4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568440','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Sexo y Otros Secretos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568199','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">50 Años Después</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568445','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Lo Mejor De Los 70´s Pop</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568197','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Los Romanticos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568443','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Noviembre 2008</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568198','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Raphael 40 Años En México</div><div class="disco-sub">CD, Comp + DVD-V, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568444','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Verano 2009 Latino</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568202','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">50 Años De Éxitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568204','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">50 Años Después (En Directo)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568446','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Caliente! Latin Ballads 9</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568203','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Canciones De Amor Para Recordar</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568470','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Rarezas</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568201','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Sólo Exitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568200','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Vol. 2 - Sus Primeras Grabaciones En Discos Philips Y Barclay (1962-1963)</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568205','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Antología Éxitos Originales</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568447','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Antología Éxitos Originales</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568260','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Balada Triste De Trompeta (Banda Sonora Original)</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568448','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Hechizo - Las Canciones De Bunbury Y Héroes Del Silencio Cantadas Por Los Artistas De Los Dos Lados Del Atlántico</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568261','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Legend</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568206','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Te Llevo En El Corazón</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568262','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Colección Definitiva</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568450','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">El Disc de La Marató 2011</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568449','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Historias de Amor -20 Canciones Romanticas-</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568207','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Mis Favoritas</div><div class="disco-sub">CD, Comp, Copy Prot.</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568208','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">México Lindo Y Querido</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568210','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Te Llevo En El Corazón (Esencial)</div><div class="disco-sub">CD, NTSC + DVD-V, Copy Prot. + Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568209','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Una Leyenda</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568454','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Abr 2012</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568452','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Aquellos Momentos Solo Exitos</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568211','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">El Reencuentro</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568212','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">El Reencuentro (En Directo Teatro De La Zarzuela)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568453','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Emociones Sin Limite Vol.5</div><div class="disco-sub">CD, Album, Comp, Mono</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568455','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Esa Vieja Musica De Locos</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568265','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Gracias A Vosotros</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568456','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Grandes Triunfadores Del Festival Vol. 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568457','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Grandes Triunfadores Del Festival Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568263','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Grandes Éxitos</div><div class="disco-sub">CD, Comp + DVD-V, Comp, NTSC</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568264','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Papitwo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568451','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Starlite Festival</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568267','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Gracias A Vosotros Vol. 1 Y 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568214','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">La Voz</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568215','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Los Numero 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568219','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Mi Gran Noche</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568216','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Romances</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568473','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Siempre En Domingo: 15 Éxitos Originales Vol. 11</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568471','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Siempre En Domingo: 15 Éxitos Originales Vol. 4</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568472','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Siempre En Domingo: 15 Éxitos Originales Vol. 8</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568217','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Sus 20 grandes éxitos</div><div class="disco-sub">CD, Mini</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568213','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Sus Primeras Grabaciones</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568266','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Wolverines</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568218','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Yo Soy Aquel... Los Éxitos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568460','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Bailando Sin Complejos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568223','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">De Amor &amp; Desamor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568224','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">De Cerca</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568459','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">EGB. La Música De Una Generación. Volumen 2</div><div class="disco-sub">CD, Comp, Dob</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568222','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">El Niño</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568221','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Grandes Hits</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568220','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Mi Gran Noche</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568268','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">No Morirá Jamás</div><div class="disco-sub">CD, Album + DVD-V</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568458','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Salón De La Fama: Ellos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568227','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">40 Éxitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568270','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">D&#x27;Ici &amp; D&#x27;Ailleurs</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568229','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Grandes Éxitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568225','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Inmortales Del Amor</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568269','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">No Morirá Jamás En Vivo</div><div class="disco-sub">CD, Album + DVD-V</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568226','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Sinphónico</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568228','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Ven A Mi Casa Esta Navidad</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568230','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">18 Songs Of Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568271','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Buscando la Sintonía</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568461','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Eterna Navidad - Esta Navidad</div><div class="disco-sub">CD, Album, RE + CD, Album, RE + Box, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568231','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Infinitos Bailes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568463','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Mansetlandia &quot;The Ultimate Artefact&quot;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568462','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">iCollection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568464','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">La Bande À Renaud Volume 1 / La Bande À Renaud Volume 2</div><div class="disco-sub">CD, Album, RE + CD, Album, RE + Box, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568232','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Album, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568233','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Una Vida De Canciones</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568234','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Raphael - Los Galos</div><div class="disco-sub">CD, Comp, Rap + CD, Comp, Los</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568235','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Re Sinphónico</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568465','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Sólo Las Favoritas de Mamá - Baladas</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568272','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Renaissance (25 Aniversario)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568273','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">De Béart A Béart(s) Versions Libres</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568274','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">En Tus Planes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568236','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Raphael 6.0</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568237','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">6.0 En Concierto</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568277','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Dios Los Cría</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568275','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Leyendas</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568276','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Sie7e Veces Sí (Deluxe)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568238','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Victoria</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568278','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">La Canción Que Nunca Viste</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568239','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Ayer... Aún</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568279','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">JEU</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568466','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Corazones Legendarios</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568468','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">13 Fabulosos Vol. 31</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568247','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Album De Oro Vol.2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568246','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Aleluya del Silencio / Los Peregrinitos</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568241','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Amor Mio</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568476','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Beauty</div><div class="disco-sub">CD, Comp, RM, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568249','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Cuando Tú No Estás / Desde Aquel Dia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568252','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Exitos De Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568242','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Exitos De Siempre</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568253','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Inmensidad / Que No Me Despierte Nadie</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568250','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">La Cancion Del Tamborilero</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568240','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Los EP&#x27;s Originales De Raphael Vol. 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568248','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Mas Raphael</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568280','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Mi Historia</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568467','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Música Para El Recuerdo - Canción Popular</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568477','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Piano</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568243','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Raphael</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568251','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Se Fue Mi Corazon / Eres Tu</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568244','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Serie Los Romanticos</div><div class="disco-sub">CD, Comp, Copy Prot.</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568474','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Spanish Bizarro Vol. 7</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568475','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Spanish Bizarro Vol. 8  - Compilacion Mononeuronal Para Entes Politoxicomanos</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568245','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Yo Soy Aquel</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_568478','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Старая Танцплощадка. Незабываемые Имена 60-70-х. Часть 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Spain</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1943</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 506 total</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">3</span></div></div>
+    
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">José Luis Perales</div><div class="similar-item">Nino Bravo</div><div class="similar-item">LAREINE</div><div class="similar-item">Emmanuel</div><div class="similar-item">Dyango</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Raphael</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"102781": {"lyrics": "6 ContributorsSinners Prayer Lyrics[Verse 1]\nEight millimeters\nAnd microscopes\nFingers on the triggers\nAimed at my dome\nThey're gunnin' for me\nWith loaded tongues\nJust tryin' to get home\nProdigal son\nSee, I'm not running\nI'm in this fight\nNo, I'm not guilty\nHope the most high\nCan see my heart is\nIn the right place\nMy hands are folded\nMy knees are bending when I say\n\n[Chorus]\nGod\nHelp me make it\nGod\nCan we make it?\nGod\nWhen a sinner is praying\nGod\nWill you hear it?\nGod\nHelp me make it\nGod\nWhen the sinner is praying\nGod\nDo you still hear it?\nGod\nHelp me make it\n\n\n[Verse 2]\nLiving together\nMake war not love\nFighting about money\nWe ain't got none\nOur baby daughter\nMay not see five\nThis kind of hurt can't\nBe justified\nThe girl's my bud and seed\nWith eyes like mine\nAnd I can't wrap my mind\nAround You taking love sometimes\nI damn you then I quickly repent\nEverybody's hoping\nThe end's not the beginning\nMy hands are folded\nI hope you're listening\n\n[Chorus]\nGod\nHelp me make it\nGod\nCan we make it?\nGod\nWhen the sinner is praying\nGod\nWill you hear it?\nGod\nHelp me make it\nGod\nWhen the sinner is praying\nGod\nDo you still hear it?\nGod\nHelp me make it\n\n\n[Bridge]\n(Hold on)\nSinners prayer\nI'm in the dark, I can't see the light\n(Sinners prayer)\nIf you could change water to wine\n(Hold on)\nSinners prayer\nLord, can you answer my prayer this time?\nIs anybody out there? (Is anybody out there?)\n\n[Outro]\nHold on\nHold on\nThis is my prayer for you\nHold on\nHold on\nThis is my prayer for you", "source": "Genius", "title": "Prayer", "album": "Angels of the Deep"}, "102780": {"lyrics": "5 ContributorsCommotion Lyrics[Verse]\nMy little room is bathed in blue light\nFrom my TV, wickedness hiding in plain sight\nAt school, I'm not getting trained right\nSome even say it's me, maybe I'm not too bright\nI beg to differ, safe to say I'm no quitter\nSafe even from the bitter taste of Twitter\nWhere we get to kick around intellectual litter\nAnd what? The unfit just got unfitter\n\n[Chorus]\nTime to cause a commotion\nCommotion\nCommotion\nCommotion\nTime to cause a commotion\n\n[Drop]\n(Commotion)\n(Commotion)\n(Commotion)\n(Commotion)\n\n[Verse]\nMy little room is bathed in blue light\nFrom my TV, wickedness hiding in plain sight\nAt school, I'm not getting trained right\nSome even say it's me, maybe I'm not too bright\nI beg to differ, safe to say I'm no quitter\nSafe even from the bitter taste of Twitter\nWhere we get to kick around intellectual litter\nAnd what? The unfit just got unfitter\n\n\n[Chorus]\nTime to cause a commotion\nCommotion\nCommotion\nCommotion\nTime to cause a commotion\n\n[Drop]\n(Commotion)\n(Commotion)\n(Commotion)\n(Commotion)\nTime to cause a commotion (Commotion)\nCommotion (Commotion)\nTime to cause a commotion\nPlastic polluting the ocean\nWhile we chased by the next Facebook promotion", "source": "Genius", "title": "Communion", "album": "Angels of the Deep"}, "102778": {"lyrics": "1 ContributorInvitation to Happiness LyricsPull away the world\nSo that it's just you and me\nWe know tomorrow ain't no guarantee\nBut why choose sorrow over destiny?\n\nWe have always been afraid of uncertainty\nBut there's no joy in plain security\nWe plan and hope and fear\nIf there is love, it must be here\n\nI thought this wasn't real but now it's clear to see\nWhy have you been hiding? Hiding away from me?\nSilence all doubts inside my head\nAnd hold my hands until I'm dead\nBehold I see, behold I see, behold I see the invitation to happiness\n\nSearch my eyes\nFor who we used to be\nAnd when you find us, please\nKiss my lips gently\n\nOh, whatever is hurting you\nI promise, I can make it all disappear, just trust me\nNo, there is nothing left to lose\nThere's nothing left to fear, it’s true\n\n\nI want to believe, believe in us again\nI'm not ready to be, to be no Superman\nSilence all doubts inside my head\nAnd hold my hands until I'm dead\nBehold I see, behold I see, behold I see the invitation to happiness\n\nTake your time\nIf I'm to be sincere\nThere’s nowhere I would be but here", "source": "Genius", "title": "Initiation", "album": "Angels of the Deep"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

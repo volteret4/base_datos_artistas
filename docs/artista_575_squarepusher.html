@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Squarepusher — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Squarepusher</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">S</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Squarepusher</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Sheffield</strong></span><span class="meta-chip">est. <strong>1975</strong></span><span class="meta-chip"><strong>22</strong> álbumes en colección</span><span class="meta-chip"><strong>218</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">idm</span><span class="tag">electronic</span><span class="tag">experimental</span><span class="tag">electronica</span><span class="tag">Drum n Bass</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/4mtHSXwIHihO6MWNq5Qoko" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="http://www.youtube.com/user/squarepushermusic" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://squarepusher.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Squarepusher" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/4d86ad4e-28d8-4e9f-8cf4-735c57060fdc" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/269" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Tom Jenkinson, alias Squarepusher, o lo que es lo mismo, uno de los máximos exponentes dentro del Drill&#x27;N&#x27;Bass y de la escena IDM en general. Comienza sus andaduras sobre el año 1995 época en la que editaría sus primeros maxis, hoy día de difícil adquisición, pero que fueron posteriormente agrupados en su mayor parte en el disco Burnin&#x27;N&#x27;Tree (1997).</p><p>Su primer fichaje por un sello grande sería en Rephlex, en el que edita el imprescindible &quot;Feed Me Weird Things&quot;(1996) en el que sacaría a relucir su tremenda colección de samples, su gusto por la bossa nova, jazz, funky, acid, breakbeat y por supuesto, el drill&#x27;n&#x27;bass. Posteriormente ficha por Warp y saca su mejor disco, &quot;Hard Normal Daddy&quot; (1997) en el que mezcla con maestría jazz, drum&#x27;n&#x27;bass, funky, acid y breakbeat. Por este disco fue llamado el &quot;salvador del drum&#x27;n&#x27;bass&quot; en una época en la que se intuía el declive de la escena, y fue colocado en un lugar de privilegio. Posteriormente, y tras su EP &quot;Big Loada&quot;(1998), Mr.Jenkinson se dio cuenta de que lo que le tiraba era el Jazz y actuó en consecuencia con &quot;Music is rotted one note&quot; (1998), y entonces la crítica se dividió. Unos lo tacharon de &quot;jazz caduco setentero&quot;, pero otros supieron reconocer el cambio de orientación del artista y sus virtudes, y lo calificaron de brillante. A partir de entonces la cosa empezó a cambiar de una dirección a otra, &quot;Selection Sixteen&quot; (1999) parecía recuperar la esencia de Squarepusher, con ácidos, drill&#x27;n&#x27;bass y un regusto jazzístico más que presente, luego vuelta de tuerca con &quot;Go Plastic&quot; (2001) en el que desaparece el jazz, en pro del drum&#x27;n&#x27;bass más salvaje y las voces de rastas jamaicanos, alternando con sus ejercicios de electrónica experimental.</p><p>Después Mr.Jenkinson toma las riendas de su evolución musical y lo plasma en &quot;Ultravisitor&quot;(2004), otro de sus grandes discos, en el cual se anima y toca él mismo la batería en varios temas. Su último disco, tildado por Warp como &quot;el mejor&quot;, es &quot;Hello Everything&quot; (2006), en el que saca lo mejor de sí mismo en una nueva orientación dejando un poco de lado el jazz, centrándose en la épica, el drill&#x27;n&#x27;bass al que nos tiene acostumbrados y los bajos epilépticos a 1000 por hora.</p><p>Tom Jenkinson y Richard &quot;Aphex&quot; D.James son amigos desde hace tiempo, desde que un día Richard vio a un tipo en la calle montando su propio espectáculo, en el que  tocaba el bajo de forma espasmódica al tiempo que sonaban ritmos drum&#x27;n&#x27;bass a 347bpm. Él era Squarepusher. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>17/199 en Discogs · 22 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_76035','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Conumber E:P</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76128','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Blech II: Blechsdöttir</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76126','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Brainstorm - Atmospheric Ambient Grooves</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76082','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Carwreck EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76127','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Chain With No Name RTM Sample Issue #2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76129','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Coastal Breaks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76036','1',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Feed Me Weird Things</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76036"><div class="tl-header"><span class="tl-header-name">Feed Me Weird Things</span><span class="tl-header-info">Idm · Rephlex</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Squarepusher Theme</span><span class="tl-dur">6:20</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Tundra</span><span class="tl-dur">7:55</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">The Swifty</span><span class="tl-dur">5:20</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Dimotane Co</span><span class="tl-dur">4:54</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Smedleys Melody</span><span class="tl-dur">2:33</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Windscale 2</span><span class="tl-dur">6:35</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">North Circular</span><span class="tl-dur">6:08</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Goodnight Jade</span><span class="tl-dur">2:45</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Theme From Ernest Borgnine</span><span class="tl-dur">7:55</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">U.F.O.&#x27;s Over Leytonstone</span><span class="tl-dur">6:39</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Kodack</span><span class="tl-dur">7:14</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Future Gibbon</span><span class="tl-dur">2:18</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76081','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Ninja Cuts: Flexistentialism (The Joy Of Dex)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76037','1',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Port Rhombus EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76037"><div class="tl-header"><span class="tl-header-name">Port Rhombus EP</span><span class="tl-header-info">Electronic · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Port Rhombus</span><span class="tl-dur">6:46</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Problem Child</span><span class="tl-dur">5:41</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Significant Others</span><span class="tl-dur">3:26</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76083','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Refried Food</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76038','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Squarepusher Plays...</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76136','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Advanced Compilation Volume 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76041','1',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Big Loada</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76041"><div class="tl-header"><span class="tl-header-name">Big Loada</span><span class="tl-header-info">Electronic · Nothing Records</span></div><div class="tl-song has-lyrics" data-song-id="64718"><span class="tl-num">1</span><span class="tl-title">Come on My Selector</span><span class="tl-dur">3:27</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">A Journey to Reedham (7.am mix)</span><span class="tl-dur">6:35</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Full Rinse</span><span class="tl-dur">2:27</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Massif (Stay Strong)</span><span class="tl-dur">6:27</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">The Body Builder (Dressing Gown mix)</span><span class="tl-dur">3:01</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Tequila Fish</span><span class="tl-dur">6:08</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Jaques Mal Chance (Il n’a pas de chance)</span><span class="tl-dur">0:50</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Port Rhombus</span><span class="tl-dur">6:46</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Problem Child</span><span class="tl-dur">5:41</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Significant Others</span><span class="tl-dur">3:26</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Lone Ravers (Live in Chelmsford mix)</span><span class="tl-dur">5:01</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76043','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Burningn&#x27;n Tree</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76134','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Chemical Beats Volume 2</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76039','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Coopers World / Vic Acid</div><div class="disco-sub">CD, Mini, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76112','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Diof 97</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76040','1',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Hard Normal Daddy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76040"><div class="tl-header"><span class="tl-header-name">Hard Normal Daddy</span><span class="tl-header-info">Idm · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Coopers World</span><span class="tl-dur">5:09</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Beep Street</span><span class="tl-dur">6:37</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Rustic Raver</span><span class="tl-dur">5:08</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Anirog D9</span><span class="tl-dur">1:11</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Chin Hippy</span><span class="tl-dur">3:16</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Papalon</span><span class="tl-dur">8:10</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">E8 Boogie</span><span class="tl-dur">8:13</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Fat Controller</span><span class="tl-dur">5:38</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Vic Acid</span><span class="tl-dur">3:07</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Male Pill Part 13</span><span class="tl-dur">8:38</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Rat/P’s and Q’s</span><span class="tl-dur">4:33</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Rebus</span><span class="tl-dur">2:47</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76132','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Ikon Massive</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76108','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Infinite Beat Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76130','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Living Some Dreams Volume One</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76131','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Mind The Gap Volume 13</div><div class="disco-sub">CD, Comp, Enh</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76141','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Red Box - Club Hits</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76140','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">State Of The Art 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76109','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Sunday At Bundys – DJ Foods&#x27; Audio Scrapbook</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76138','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">The Different Colours Of Drum &#x27;n&#x27; Bass</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76137','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">The Mix - 175</div><div class="disco-sub">CD, Transcription</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76135','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">The Warp Of Plastik</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76042','1',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Vic Acid</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76042"><div class="tl-header"><span class="tl-header-name">Vic Acid</span><span class="tl-header-info">Idm · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Vic Acid (Hard and Normal mix)</span><span class="tl-dur">3:06</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Lone Raver (Live in Chelmsford mix)</span><span class="tl-dur">5:01</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Fat Controller (G7000 remix)</span><span class="tl-dur">4:07</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">The Barn (303 Kebab mix)</span><span class="tl-dur">4:42</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76139','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">X-Mix (Fast Forward &amp; Rewind)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76133','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">XtraZoom</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76044','1',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Big Loada</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76044"><div class="tl-header"><span class="tl-header-name">Big Loada</span><span class="tl-header-info">Electronic · Nothing Records</span></div><div class="tl-song has-lyrics" data-song-id="64718"><span class="tl-num">1</span><span class="tl-title">Come on My Selector</span><span class="tl-dur">3:27</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">A Journey to Reedham (7.am mix)</span><span class="tl-dur">6:35</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Full Rinse</span><span class="tl-dur">2:27</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Massif (Stay Strong)</span><span class="tl-dur">6:27</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">The Body Builder (Dressing Gown mix)</span><span class="tl-dur">3:01</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Tequila Fish</span><span class="tl-dur">6:08</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Jaques Mal Chance (Il n’a pas de chance)</span><span class="tl-dur">0:50</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Port Rhombus</span><span class="tl-dur">6:46</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Problem Child</span><span class="tl-dur">5:41</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Significant Others</span><span class="tl-dur">3:26</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Lone Ravers (Live in Chelmsford mix)</span><span class="tl-dur">5:01</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76145','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Cuberush</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76114','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Cylobian Sunset + Diof &#x27;97</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76144','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Drum &#x27;N Bass United</div><div class="disco-sub">CD, Comp, P/Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76143','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">La FNAC Presente WARP Sampler</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76085','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">La FNAC Présente Ninja Tune Sampler</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76149','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Lost In Space Drum &#x27;N&#x27; Bass 2000</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76147','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Machinacje</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76150','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Modulations: Cinema For The Ear</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76045','1',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Music Is Rotted One Note</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76045"><div class="tl-header"><span class="tl-header-name">Music Is Rotted One Note</span><span class="tl-header-info">Electronic · Rough Trade</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Chunk-S</span><span class="tl-dur">2:19</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Don&#x27;t Go Plastic</span><span class="tl-dur">4:20</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Dust Switch</span><span class="tl-dur">4:27</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Curve 1</span><span class="tl-dur">2:06</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">137 (Rinse)</span><span class="tl-dur">3:45</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Parallelogram Bin</span><span class="tl-dur">2:24</span></div><div class="tl-song has-lyrics" data-song-id="64810"><span class="tl-num">7</span><span class="tl-title">Circular Flexing</span><span class="tl-dur">4:57</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Ill Descent</span><span class="tl-dur">2:37</span></div><div class="tl-song has-lyrics" data-song-id="64806"><span class="tl-num">9</span><span class="tl-title">My Sound</span><span class="tl-dur">6:07</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Drunken Style</span><span class="tl-dur">0:45</span></div><div class="tl-song has-lyrics" data-song-id="64807"><span class="tl-num">11</span><span class="tl-title">Theme From Vertical Hold</span><span class="tl-dur">4:25</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Ruin</span><span class="tl-dur">1:56</span></div><div class="tl-song has-lyrics" data-song-id="64808"><span class="tl-num">13</span><span class="tl-title">Shin Triad</span><span class="tl-dur">2:26</span></div><div class="tl-song " ><span class="tl-num">14</span><span class="tl-title">Step 1</span><span class="tl-dur">1:46</span></div><div class="tl-song " ><span class="tl-num">15</span><span class="tl-title">Last Ap Roach</span><span class="tl-dur">4:00</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76084','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Next Step Drum-n-Bass</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76113','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Nothing Changes</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76142','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Sampler 010</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76151','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Science Fiction Jazz Volume Three</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76086','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Tried By 12 Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76148','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">We Are Reasonable People</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76146','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">When Worlds Collide</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76047','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Anti-Greylord Protection Scheme Prelude</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76152','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Bedroom DJ Of The Month Sampler</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76046','1',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Budakhan Mindphone</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76046"><div class="tl-header"><span class="tl-header-name">Budakhan Mindphone</span><span class="tl-header-info">Electronic · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Iambic 5 Poetry</span><span class="tl-dur">5:31</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Fly Street</span><span class="tl-dur">4:52</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">The Tide</span><span class="tl-dur">4:25</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Splask</span><span class="tl-dur">3:08</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Two Bass Hit (dub)</span><span class="tl-dur">3:32</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Varkatope</span><span class="tl-dur">4:09</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Gong Acid</span><span class="tl-dur">4:49</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76115','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Electronic Buzz</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76156','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Europodium - Exitos Europeos - Top Of The European Pops - Top Europeu 06/99</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76153','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Future Electronica &#x27;99</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76049','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Maximum Priest E.P.</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76157','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Science Fiction Jazz 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76048','1',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Selection Sixteen</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76048"><div class="tl-header"><span class="tl-header-name">Selection Sixteen</span><span class="tl-header-info">Drum And Bass · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">The &#x27;Eye</span><span class="tl-dur">2:17</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Square Rave</span><span class="tl-dur">3:01</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Time Borb</span><span class="tl-dur">1:03</span></div><div class="tl-song has-lyrics" data-song-id="64746"><span class="tl-num">4</span><span class="tl-title">Dedicated Loop</span><span class="tl-dur">3:47</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Tomorrow World</span><span class="tl-dur">4:56</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Cool Veil</span><span class="tl-dur">0:32</span></div><div class="tl-song has-lyrics" data-song-id="64749"><span class="tl-num">7</span><span class="tl-title">Schizm Track #1</span><span class="tl-dur">5:07</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Freeway</span><span class="tl-dur">1:37</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Snake Pass</span><span class="tl-dur">3:30</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Yo</span><span class="tl-dur">0:28</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Mind Rubbers</span><span class="tl-dur">4:05</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Tesko</span><span class="tl-dur">0:20</span></div><div class="tl-song has-lyrics" data-song-id="64745"><span class="tl-num">13</span><span class="tl-title">Acid Tape Track</span><span class="tl-dur">3:53</span></div><div class="tl-song " ><span class="tl-num">14</span><span class="tl-title">8 Bit Mix #1</span><span class="tl-dur">1:04</span></div><div class="tl-song " ><span class="tl-num">15</span><span class="tl-title">8 Bit Mix #2</span><span class="tl-dur">0:55</span></div><div class="tl-song " ><span class="tl-num">16</span><span class="tl-title">Schizm Track #2 Mix</span><span class="tl-dur">3:45</span></div><div class="tl-song " ><span class="tl-num">17</span><span class="tl-title">Ceephax Mix</span><span class="tl-dur">6:02</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76155','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">URB - Future:Music:Culture Subscriber Exclusive Sampler99.02</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76154','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Unconditionally Guaranteed Volume 3 Apr &#x27;99 (Uncut&#x27;s Guide To The Month&#x27;s Best Music)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76227','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">United Colours Of Acid Jazz &#x27;99</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76158','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Warp10+3 Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76110','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Constant Friction - Collaborations 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76228','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Free Style</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76229','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Music is Rotted One Note / Maximum Priest E.P.</div><div class="disco-sub">CD, Album, EP, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76159','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Trainer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76087','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Xen Cuts</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76160','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">#10 SPEX-CD</div><div class="disco-sub">CD, Comp, Enh</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76088','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Bluffers Guide 3:  The &#x27;Tings Of Spring&#x27;</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76050','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Do You Know Squarepusher?</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76051','1',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Go Plastic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76051"><div class="tl-header"><span class="tl-header-name">Go Plastic</span><span class="tl-header-info">Electronic · Warp</span></div><div class="tl-song has-lyrics" data-song-id="64868"><span class="tl-num">1</span><span class="tl-title">My Red Hot Car</span><span class="tl-dur">4:42</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Boneville Occident</span><span class="tl-dur">4:50</span></div><div class="tl-song has-lyrics" data-song-id="64861"><span class="tl-num">3</span><span class="tl-title">Go! Spastic</span><span class="tl-dur">6:21</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Metteng Excuske v1.2</span><span class="tl-dur">1:08</span></div><div class="tl-song has-lyrics" data-song-id="64867"><span class="tl-num">5</span><span class="tl-title">The Exploding Psychology</span><span class="tl-dur">6:43</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">I Wish You Could Talk</span><span class="tl-dur">4:53</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Greenways Trajectory</span><span class="tl-dur">7:10</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Tommib</span><span class="tl-dur">1:19</span></div><div class="tl-song has-lyrics" data-song-id="64865"><span class="tl-num">9</span><span class="tl-title">My Fucking Sound</span><span class="tl-dur">7:05</span></div><div class="tl-song has-lyrics" data-song-id="64859"><span class="tl-num">10</span><span class="tl-title">Plaistow Flex Out</span><span class="tl-dur">4:28</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76052','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">My Red Hot Car</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76162','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">NME Presents The Soundtrack To The Summer</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76163','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Nouveau</div><div class="disco-sub">CD, Comp, Promo, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76165','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Sonar 2001</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76111','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Sonic Mook Experiment (Rare Mixes, Electronic Action And Future Rock &amp; Roll)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76164','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Source # 1</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76166','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Speedfreax 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76089','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">The Braindance Coincidence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76161','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Warp Sampler Printemps 2001</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76167','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Warp:Routine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76053','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Do You Know Squarepusher</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76230','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Electronic Collection (Best Trips)</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76169','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Lo Mo</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76170','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Playlist - Dance And Urban</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76171','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Selección Natural. Momentos 2001</div><div class="disco-sub">CD, Comp, Enh, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76172','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Session One: Peel Blue Equinox</div><div class="disco-sub">CD, Album, Ltd, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76174','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Simian Mobile Disco</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76173','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Weiss.Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76168','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Zod Mix.02</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76187','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">80 Minutes Of Stank Stank</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76186','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Badmeaningood Vol. 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76176','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Basic Flannel (The M-People Years)</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76182','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Covered</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76183','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Excess Luggage</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76175','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Heroes! Rewind!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76185','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Lost In Translation (Music From The Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76090','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Love, Pussycats &amp; Carwrecks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76179','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Music From The Motion Picture &quot;Any Way The Wind Blows&quot;</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76180','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Schizotronic &amp; Techno</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76178','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Catalogue Of Télépopmusik</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76181','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Work Of Director Chris Cunningham</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76116','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Work Of Director Spike Jonze</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76054','1',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Ultravisitor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76054"><div class="tl-header"><span class="tl-header-name">Ultravisitor</span><span class="tl-header-info">Idm · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Ultravisitor</span><span class="tl-dur">8:33</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">I Fulcrum</span><span class="tl-dur">3:31</span></div><div class="tl-song has-lyrics" data-song-id="64828"><span class="tl-num">3</span><span class="tl-title">Iambic 9 Poetry</span><span class="tl-dur">6:55</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Andrei</span><span class="tl-dur">2:00</span></div><div class="tl-song has-lyrics" data-song-id="64834"><span class="tl-num">5</span><span class="tl-title">50 Cycles</span><span class="tl-dur">8:33</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Menelec</span><span class="tl-dur">5:43</span></div><div class="tl-song has-lyrics" data-song-id="64835"><span class="tl-num">7</span><span class="tl-title">C-Town Smash</span><span class="tl-dur">1:29</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Steinbolt</span><span class="tl-dur">7:44</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">An Arched Pathway</span><span class="tl-dur">4:06</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Telluric Piece</span><span class="tl-dur">1:53</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">District Line II</span><span class="tl-dur">8:33</span></div><div class="tl-song has-lyrics" data-song-id="64833"><span class="tl-num">12</span><span class="tl-title">Circlewave</span><span class="tl-dur">6:28</span></div><div class="tl-song has-lyrics" data-song-id="64826"><span class="tl-num">13</span><span class="tl-title">Tetra-Sync</span><span class="tl-dur">9:27</span></div><div class="tl-song " ><span class="tl-num">14</span><span class="tl-title">Tommib Help Buss</span><span class="tl-dur">2:10</span></div><div class="tl-song " ><span class="tl-num">15</span><span class="tl-title">Every Day I Love</span><span class="tl-dur">2:37</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76177','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">WSHT Radio Mix</div><div class="disco-sub">CD, Album, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76184','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Wired For Sound</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76091','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">ZEN RMX - Remix Retrospective</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76192','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Adult Contemporary</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76231','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Essential Mix</div><div class="disco-sub">CD, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76193','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Instructions How To Draw Godzilla</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76188','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Like What Ya Heard?</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76093','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">On The Wheels Of Solid Steel</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76191','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Playlist - Dance &amp; Urban</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76055','1',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Square Window</div><div class="disco-sub">CD, Mini, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="tracklist-panel" id="tl_76055"><div class="tl-header"><span class="tl-header-name">Square Window</span><span class="tl-header-info">Electronic;Idm · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Square Window</span><span class="tl-dur">5:00</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Abacus 2</span><span class="tl-dur">5:14</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Venus No.17</span><span class="tl-dur">6:45</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Itti-Fack</span><span class="tl-dur">0:44</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Melt 14.6</span><span class="tl-dur">1:16</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76190','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">The Record Playa&#x27;</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76195','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">The Work Of Directors Spike Jonze, Chris Cunningham, Michel Gondry</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76092','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Trax #71</div><div class="disco-sub">CD, Comp, Enh, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76189','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Trax#06</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76056','1',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Ultravisitor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76056"><div class="tl-header"><span class="tl-header-name">Ultravisitor</span><span class="tl-header-info">Idm · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Ultravisitor</span><span class="tl-dur">8:33</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">I Fulcrum</span><span class="tl-dur">3:31</span></div><div class="tl-song has-lyrics" data-song-id="64828"><span class="tl-num">3</span><span class="tl-title">Iambic 9 Poetry</span><span class="tl-dur">6:55</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Andrei</span><span class="tl-dur">2:00</span></div><div class="tl-song has-lyrics" data-song-id="64834"><span class="tl-num">5</span><span class="tl-title">50 Cycles</span><span class="tl-dur">8:33</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Menelec</span><span class="tl-dur">5:43</span></div><div class="tl-song has-lyrics" data-song-id="64835"><span class="tl-num">7</span><span class="tl-title">C-Town Smash</span><span class="tl-dur">1:29</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Steinbolt</span><span class="tl-dur">7:44</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">An Arched Pathway</span><span class="tl-dur">4:06</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Telluric Piece</span><span class="tl-dur">1:53</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">District Line II</span><span class="tl-dur">8:33</span></div><div class="tl-song has-lyrics" data-song-id="64833"><span class="tl-num">12</span><span class="tl-title">Circlewave</span><span class="tl-dur">6:28</span></div><div class="tl-song has-lyrics" data-song-id="64826"><span class="tl-num">13</span><span class="tl-title">Tetra-Sync</span><span class="tl-dur">9:27</span></div><div class="tl-song " ><span class="tl-num">14</span><span class="tl-title">Tommib Help Buss</span><span class="tl-dur">2:10</span></div><div class="tl-song " ><span class="tl-num">15</span><span class="tl-title">Every Day I Love</span><span class="tl-dur">2:37</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76057','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Venus No.17</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76194','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">WarpVision:  The Videos 1989 - 2004</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76197','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Mick&#x27;s Tape</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76196','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Sound Assault</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76198','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">The Other Side London</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76094','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Untitled</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76203','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">A Bugged Out Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76200','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Catalog Vs. Catalog Round 1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76117','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Coachella</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76060','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Exciton</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76061','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Hanningfield Window</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76058','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Hello Everything</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76201','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Incite 46</div><div class="disco-sub">CD, Album, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76202','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Marie Antoinette (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76199','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Trax Sampler 100</div><div class="disco-sub">CD, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76118','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Warp Works &amp; Twentieth Century Masters</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76059','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Welcome To Europe</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76204','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">D. Part (Vol. 1): Innerspace</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76206','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Panik - The Compil&#x27;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76205','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">This Is For You Shits</div><div class="disco-sub">CD, Ltd, Mixed, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76208','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">&quot;Nama&quot; Live Mix</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76062','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Just A Souvenir</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76210','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Milk Und Herring</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76207','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">SPEX CD #81</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76119','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Trax Sampler 119</div><div class="disco-sub">CD, Comp, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76209','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Warp Records Autumn 2008</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76214','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Athens</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76064','1',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Numbers Lucent</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76064"><div class="tl-header"><span class="tl-header-name">Numbers Lucent</span><span class="tl-header-info">Leftfield · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Zounds Perspex</span><span class="tl-dur">4:07</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Paradise Garage</span><span class="tl-dur">3:55</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Heliacal Torch</span><span class="tl-dur">4:10</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Star Time 1</span><span class="tl-dur">4:06</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Arterial Fantasy</span><span class="tl-dur">4:21</span></div><div class="tl-song has-lyrics" data-song-id="64791"><span class="tl-num">6</span><span class="tl-title">Illegal Dustbin</span><span class="tl-dur">4:18</span></div></div><div class="disco-item owned " onclick="toggleTL('tl_76065','1',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Solo Electric Bass 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76065"><div class="tl-header"><span class="tl-header-name">Solo Electric Bass 1</span><span class="tl-header-info">Jazz · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">SEB-1.01</span><span class="tl-dur">2:38</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">SEB-1.09</span><span class="tl-dur">3:31</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">SEB-1.10</span><span class="tl-dur">2:00</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">SEB-1.04</span><span class="tl-dur">1:49</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">SEB-1.06</span><span class="tl-dur">3:34</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">SEB-1.02</span><span class="tl-dur">1:58</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">SEB-1.03</span><span class="tl-dur">4:59</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">SEB-1.05</span><span class="tl-dur">4:41</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">SEB-1.07</span><span class="tl-dur">1:54</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">SEB-1.08</span><span class="tl-dur">5:20</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">SEB-1.11</span><span class="tl-dur">1:30</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">SEB-1.12</span><span class="tl-dur">5:26</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76213','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Warp Spring Campaign 2009 Special Sampler CD</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76211','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Warp20 (2695)</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76212','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Warp20 (Chosen)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76063','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Warp20 (Classics²) Go Plastic / Ultravisitor</div><div class="disco-sub">CD, Album + CD, Album + Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76095','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">White</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76067','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Cryptic Motion</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76232','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Derby Mix</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76096','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">The Way Of The Ninja</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76066','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">d&#x27;Demonstrator</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76215','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Rough Trade Shops (Green Man &#x27;11)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76217','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">La Route Du Rock - La Compilation 2012</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76069','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Dark Steering</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76216','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Electronic Beats ∙ CD N° 1 ∙ Summer 2012</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76070','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">KCRW Session</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76120','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">St-Henri</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76097','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Good Food Guide</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76068','1',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Ufabulum</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76068"><div class="tl-header"><span class="tl-header-name">Ufabulum</span><span class="tl-header-info">Leftfield · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">4001</span><span class="tl-dur">6:35</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Unreal Square</span><span class="tl-dur">5:17</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Stadium Ice</span><span class="tl-dur">4:21</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Energy Wizard</span><span class="tl-dur">3:48</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Red in Blue</span><span class="tl-dur">3:11</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">The Metallurgist</span><span class="tl-dur">3:50</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Drax 2</span><span class="tl-dur">7:22</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Dark Steering</span><span class="tl-dur">6:51</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">303 Scopem Hard</span><span class="tl-dur">4:56</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Ecstatic Shock</span><span class="tl-dur">5:08</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76219','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">#088: I&#x27;m A Loser Baby (So Why Don&#x27;t You Kill Me?)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76098','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Meltdown</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76218','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Momentos 2012 - Canciones Internacionales Vol. I</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76220','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">She&#x27;ll Be Happy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76099','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Some Say I So I Say Light</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76121','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Towards The Blessed Islands</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76123','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">All Guitars</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76221','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Bleep Selects: 25 Years Of Warp</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76100','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Feelings For Detroit Vol. 8 (Under Mi Sensei)</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76222','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">First Step to KenKoTaiji</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76071','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Music For Robots</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76122','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">soundgun</div><div class="disco-sub">CD, Album, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76124','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">35 Aus 35 - Musik Zur Zeit CD2</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76072','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Damogen Furies</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76073','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">MIDI Sans Frontières</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76101','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Timber Remixed</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76102','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Coldcut: The Ninja Mix</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76125','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Elektrac</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76233','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Descanting Works</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76223','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">PsychoBreak Showcase #01</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76076','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">NTS Mix 22-06-19</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76075','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Vicsynth1.3 Test Track 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76074','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Vortrack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76078','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Be Up A Hello</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76224','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Flexes For Carrieta White Mix-Tape Vol 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76077','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Lamental EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76225','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Unearthed</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76103','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">White Pony</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76105','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">GGP/RMX</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76104','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Verve &amp; Blue Note Today 2021</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76106','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Big Mess</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76107','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Bigger. Messier.</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_76226','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Illegal Business</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_76079','1',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Dostrotime</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_76079"><div class="tl-header"><span class="tl-header-name">Dostrotime</span><span class="tl-header-info">Electronic · Warp Records</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Arkteon 1</span><span class="tl-dur">3:00</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Enbounce</span><span class="tl-dur">6:30</span></div><div class="tl-song has-lyrics" data-song-id="64787"><span class="tl-num">3</span><span class="tl-title">Wendorlan</span><span class="tl-dur">6:19</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Duneray</span><span class="tl-dur">6:29</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Kronmec</span><span class="tl-dur">4:37</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Arkteon 2</span><span class="tl-dur">2:33</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Holorform</span><span class="tl-dur">4:44</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Akkranen</span><span class="tl-dur">5:29</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Stromcor</span><span class="tl-dur">5:02</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Domelash</span><span class="tl-dur">6:18</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Heliobat</span><span class="tl-dur">3:47</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Arkteon 3</span><span class="tl-dur">4:24</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_76080','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Wendorlan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2026-03-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/93736-squarepusher-port-rhombus.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Port Rhombus EP (User: 78/Critic: 80)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 78/100 (based on 1996 ratings) Critic Score: 80/100 (based on 1 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/news/music/aphex-twin-1316983" target="_blank" rel="noopener">Fans invited to pick Warp compilation tracklisting</a></div><div class=feed-snippet>NME Review:  Warp Records are asking fans to vote for which songs they would like to feature on a forthcoming compilation – with Aphex Twin‘s ‘Windowlicker’, as of this afternoon (March 11), currently top of the voting list.  The top ten songs voted for on the website, along with</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/aphex-twin/syro" target="_blank" rel="noopener">Aphex Twin: Syro - Music Review - No Ripcord</a></div><div class=feed-snippet>Aphex Twin   Syro     (Warp)     Perhaps more than any other genre, electronic music is   compartmentalised  , bunched into movements and styles, as if defined by the frontiers it broaches. What the old   “IDM”   (“Intelligent Dance Music”) tag signified wasn’t “intelligence”, mo</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/9340-squarepusher-do-you-know-squarepusher.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Do You Know Squarepusher (User: 67/Critic: 63)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 67/100 (based on 2002 ratings) Critic Score: 63/100 (based on 6 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/do-you-know-squarepusher/squarepusher" target="_blank" rel="noopener">Metacritic Summary - Squarepusher - Do You Know Squarepusher (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 13 critic reviews Distribution: +4 ±13 -13</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/93739-squarepusher-my-red-hot-car.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - My Red Hot Car (User: 65/Critic: 65)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 65/100 (based on 0 ratings) Critic Score: 65/100 (based on 2 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>factmag.com</span></div><div class="feed-title"><a href="https://www.factmag.com/2014/01/20/mogwai-rave-tapes/" target="_blank" rel="noopener">Rave Tapes - Fact Magazine</a></div><div class=feed-snippet>Available on:   Sub Pop     Sometimes all it takes is the right snare, and you’re away – and 52 seconds into this album there it is.     It’s not even a particularly unusual snare, and it’s certainly not extreme or distorted. But it really is the right snare: it spanks so crisply</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/130912-squarepusher-venus-no17.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Venus No. 17 (User: 82)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 82/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/9347-squarepusher-big-loada.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Big Loada (User: 79/Critic: 78)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 79/100 (based on 0 ratings) Critic Score: 78/100 (based on 4 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/9341-squarepusher-go-plastic.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Go Plastic (User: 79/Critic: 71)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 79/100 (based on 2001 ratings) Critic Score: 71/100 (based on 9 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/go-plastic/squarepusher" target="_blank" rel="noopener">Metacritic Summary - Squarepusher - Go Plastic (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 17 critic reviews Distribution: +7 ±17 -17</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/9346-squarepusher-numbers-lucent.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Numbers Lucent (User: 80/Critic: 74)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 80/100 (based on 0 ratings) Critic Score: 74/100 (based on 4 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/208394-squarepusher-square-window.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Square Window (User: 76/Critic: 90)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 76/100 (based on 0 ratings) Critic Score: 90/100 (based on 1 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/193295-squarepusher-be-up-a-hello.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Be Up a Hello (User: 69/Critic: 75)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 69/100 (based on 2020 ratings) Critic Score: 75/100 (based on 16 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/be-up-a-hello/squarepusher" target="_blank" rel="noopener">Metacritic Summary - Squarepusher - Be Up a Hello (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 15 critic reviews Distribution: +12 ±15 -15</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2020/jan/31/squarepusher-be-up-a-hello-review-warp-records" target="_blank" rel="noopener">Squarepusher: Be Up a Hello review – devilish, danceable return | Music | The Guardian</a></div><div class=feed-snippet>E  merging in the mid-90s as part of the generation of artists defining Warp Records’ IDM sound,   Squarepusher   now presides over a discography that positions himself directly opposite the genre’s ideological associations. His dense, frenetic electronica interprets sonic comple</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>themusic.com.au</span></div><div class="feed-title"><a href="https://themusic.com.au/reviews/squarepusher-be-up-a-hello-christopher-h-james/GYsBDQwPDjE/28-01-20" target="_blank" rel="noopener">Album Review: Squarepusher - Be Up A Hello</a></div><div class=feed-snippet>More Squarepusher     As trends in dance music increasingly move towards pie-eyed nostalgia, it seems inevitable that some of the most forward-thinking artists of the &#x27;90s are crawling back towards their adrenaline-addled roots.      For Tom &quot;Squarepusher&quot; Jenkinson,   Be Up A He</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/squarepusher-be-up-a-hello/" target="_blank" rel="noopener">Squarepusher: Be Up a Hello Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  The cultural cachet of the leftfield electronic music of the 1990s is higher now than it’s been in years. Aphex Twin headlines festivals; Autechre set the internet alight with radio appearances and DAT tapes of unreleased material; younger generations’ output i</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/squarepusher-be_up_a_hello" target="_blank" rel="noopener">Squarepusher │ Exclaim!</a></div><div class=feed-snippet>If the optimistic title of   Squarepusher&#x27;  s latest record,   Be Up a Hello  , doesn&#x27;t speak to its playful nature, then the briefest of listens will. One thing that&#x27;s obvious from the outset is that he&#x27;s quite clearly having tons of fun. A lot of that is due to the fact that To</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/squarepusher-be-up-a-hello-2644921032.html" target="_blank" rel="noopener">Squarepusher Proves IDM Is Still Fresh and Full of Possibilities on &#x27;Be Up a Hello&#x27; » PopMatters</a></div><div class=feed-snippet>Discussing nostalgia and Intelligent Dance Music (IDM) feels both laughable and unavoidable. Laughable because the genre is relentlessly forward-thinking, avant-garde for the sequencer-savvy who would probably loathe having their work relegated to a segment of VH1’s   I Love the </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/squarepusher-be-up-a-hello-album-review" target="_blank" rel="noopener">Squarepusher returns to form with the excellent Be Up A Hello | The Line of Best Fit</a></div><div class=feed-snippet>Since   Damogen Furies  , the latest Squarepusher record and probably the closest we will get to a pop record from Jenkinson, he has been working with his band, Shobaleader One. They toured with their faces covered by undulating LEDs and released an album,   Elektrac  , which inc</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>crackmagazine.net</span></div><div class="feed-title"><a href="https://crackmagazine.net/article/album-reviews/squarepusher-be-up-a-hello/" target="_blank" rel="noopener">Squarepusher – &#x27;Be Up A Hello&#x27; Review</a></div><div class=feed-snippet>31.01.20  Tom Jenkinson may have taken a step back from his Squarepusher project in recent years, but that’s not to say he’s been twiddling his thumbs. He formed his robot-fronted Shobaleader One band to reinterpret old Squarepusher cuts, and even scored an ‘ambient hour-long win</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/squarepusher-be-up-a-hello/" target="_blank" rel="noopener">Squarepusher – Be Up A Hello – Album review - Loud And Quiet</a></div><div class=feed-snippet>‘Comfy’ is a descriptor you might not expect for a   Squarepusher   album. Free Jazz, rotted electronic textures and heady drum and bass aren’t usually a warm embrace, but to hear a restlessly inventive artist like Tom Jenkinson return to his old stomping grounds (of fifteen albu</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/squarepusher-be-up-a-hello/" target="_blank" rel="noopener">Squarepusher — Be Up A Hello | The Quietus</a></div><div class=feed-snippet>Be Up A Hello     Tom Jenkinson drags his collection of vintage synths back out of storage for some classic Squarepusher brutalism, finds Nick Roseblade                          Published 8:43am 4 February 2020              When I first heard the music of Tom Jenkinson, AKA Squar</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2020/02/05/squarepusher-be-up-a-hello-warp/" target="_blank" rel="noopener">Squarepusher - Be Up A Hello (Warp) - God Is In The TV</a></div><div class=feed-snippet>Be Up a Hello  , the first   Squarepusher   LP since 2015’s   Damogen Furies  , is an elegy of sorts and an affirmation.   Talking to The Quietus recently,   Tom Jenkinson   revealed that the record was made in the period following the unexpected death of one of his oldest friend</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/7488-squarepusher-just-a-souvenir.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Just a Souvenir (User: 68/Critic: 67)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 68/100 (based on 2008 ratings) Critic Score: 67/100 (based on 18 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/just-a-souvenir/squarepusher" target="_blank" rel="noopener">Metacritic Summary - Squarepusher - Just a Souvenir (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 18 critic reviews Distribution: +12 ±18 -18</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/9342-squarepusher-selection-sixteen.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Selection Sixteen (User: 72/Critic: 60)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 72/100 (based on 0 ratings) Critic Score: 60/100 (based on 2 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/9344-squarepusher-hard-normal-daddy.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Hard Normal Daddy (User: 81/Critic: 77)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 81/100 (based on 0 ratings) Critic Score: 77/100 (based on 3 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/32366-squarepusher-solo-electric-bass-1.php" target="_blank" rel="noopener">AOTY Summary - Squarepusher - Solo Electric Bass 1 (User: 60/Critic: 60)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 60/100 (based on 0 ratings) Critic Score: 60/100 (based on 7 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Sheffield</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1975</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">µ-Ziq,Autechre,AFX,Aphex Twin,Venetian Snares</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">idm,electronic,experimental,electronica,Drum n Bass</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Thomas Jenkinson</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">17 tengo / 199 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">43</span></div></div>
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Charts</div><div class="chart-entry"><div><span class="chart-pos">#44</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">Scream (2012)</div></div><div class="chart-entry"><div><span class="chart-pos">#72</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">Climax (2012)</div></div><div class="chart-entry"><div><span class="chart-pos">#61</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">More (2011)</div></div><div class="chart-entry"><div><span class="chart-pos">#83</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">There Goes My Baby (2010)</div></div><div class="chart-entry"><div><span class="chart-pos">#34</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">Caught Up (2005)</div></div><div class="chart-entry"><div><span class="chart-pos">#2</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">Burn (2004)</div></div><div class="chart-entry"><div><span class="chart-pos">#12</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">Confessions Part II (2004)</div></div><div class="chart-entry"><div><span class="chart-pos">#9</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">U Got It Bad (2002)</div></div><div class="chart-entry"><div><span class="chart-pos">#16</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">U Don&#x27;t Have to Call (2002)</div></div><div class="chart-entry"><div><span class="chart-pos">#15</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">U Remind Me (2001)</div></div><div class="chart-entry"><div><span class="chart-pos">#9</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">Nice &amp; Slow (1998)</div></div><div class="chart-entry"><div><span class="chart-pos">#15</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">You Make Me Wanna... (1998)</div></div><div class="chart-entry"><div><span class="chart-pos">#14</span> <span class="chart-name">Billboard Year-End</span></div><div class="chart-title-txt">You Make Me Wanna... (1997)</div></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://www.facebook.com/squarepusher" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="http://twitter.com/squarepusher" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="http://www.youtube.com/user/squarepushermusic" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="http://squarepusher.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="http://soundcloud.com/squarepusher/tracks" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/269" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/Squarepusher" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">µ-Ziq</div><div class="similar-item">Autechre</div><div class="similar-item">AFX</div><div class="similar-item">Aphex Twin</div><div class="similar-item">Venetian Snares</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Squarepusher</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"64718": {"lyrics": "let the bass kick!\r\nI'M THE FUCKING DADDY!\r\nOh yeah its alright Mate, sounds a bit like Goldie..\r\nOh yeah its alright Mate, sounds a bit like Goldie..", "source": "lyrics.ovh", "title": "Come on My Selector", "album": "Big Loada"}, "64868": {"lyrics": "Use me out for all\r\nLet me tell you girl that for sure\r\nI'm gonna give you all I got\r\nI'm gonna fuck you with my red hot car\r\nBut, but, but...\n\n\n\n(repeat, repeat, repeat......)", "source": "lyrics.ovh", "title": "My Red Hot Car", "album": "Go Plastic"}, "64770": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Vortrack", "album": "Be Up a Hello"}, "64772": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Detroit People Mover", "album": "Be Up a Hello"}, "64769": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Nervelevers", "album": "Be Up a Hello"}, "64776": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Speedcrank", "album": "Be Up a Hello"}, "64775": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Oberlove", "album": "Be Up a Hello"}, "64773": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Hitsonu", "album": "Be Up a Hello"}, "64777": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Terminal Slam", "album": "Be Up a Hello"}, "64771": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "80 Ondula", "album": "Be Up a Hello"}, "64899": {"lyrics": "Behold the coathanger!\nObserve the coathanger!\n(It's over there for you.)\n\nBehold the coathanger!\nObserve the coathanger!\n\n(It's over there for you.)\n\nDetect the coathanger!\n\nRespect the coathanger!\n\n(There is no way back, are you on track?)\n\n\n\nBehold the coathanger!\n\n\n\n(This won't be back for you.)\n\nDetect the coathanger!\n\n\n\n(It's what you know, not who you know.)\n\nAccept the coathanger!\n\n\n\nCome meet the coathanger!\n\n(There is no way back, are you on track?)\n\nBehold the coathanger!\n\nObserve the coathanger!", "source": "lyrics.ovh", "title": "The Coathanger", "album": "Just a Souvenir"}, "64828": {"lyrics": "Doo, du doo dudo dooo dudodo\r\nDoo, dududu doo dudo dooo \nDoo, du doo dudo dooo dudodo\r\nDoo, dududu doo dudo dooo\r\nDoo, du doo dudo dooo dudodo\r\nDoo, dududu doo dudo dooo \n\nDoo, du doo dudo dooo dudodo\n\nDoo, dududu doo dudo dooo \n\nDoo, du doo dudo dooo dudodo\n\nDoo, dududu doo dudo dooo\n\nDoo, du doo dudo dooo dudodooooooooooooooooooooooUuuu\n\n\n\n*tick tick ticktickticktick*\n\n\n\n(And so forth for 6 minutes 56 seconds.)", "source": "lyrics.ovh", "title": "Iambic 9 Poetry", "album": "Ultravisitor"}, "64700": {"lyrics": "Use me out for all\r\nLet me tell you girl that for sure\r\nI'm gonna give you all I got\r\nI'm gonna fuck you with my red hot car\r\nBut, but, but...\n\n\n\n(repeat, repeat, repeat......)", "source": "lyrics.ovh", "title": "My Red Hot Car", "album": "My Red Hot Car"}, "64701": {"lyrics": "Use me out for all\r\nLet me tell you girl that for sure\r\nI'm gonna give you all I got\r\nI'm gonna fuck you with my red hot car\r\nBut, but, but...\n\n\n\n(repeat, repeat, repeat......)", "source": "lyrics.ovh", "title": "My Red Hot Car (Girl)", "album": "My Red Hot Car"}, "64882": {"lyrics": "ssqquuaareepusheerrrr.\r\nsquarepusher.\r\nsent to you.\r\nwe - enter - now..\r\nsquarepusher - with all the difference of drum n bass.\n\nsent to you - MOVE - all along to the drill n bass.\n\nwe enter - now - fucking center of DSP.\n\nand to you - get the fucking hell off my FFT.\n\nsquarepusher - with all the difference of drum and bass.\n\nsent to you - move all along to drill and bass.\n\nwe - enter - nooowww.\n\n\n\nin the mind of a master being.\n\n\n\nhere comes the style like a style body.\n\n\n\nsing , to the bible of fantasy.\n\n\n\n(and) the fucking jedi always make me go (come?).\n\n\n\nin the mind of a master being.\n\n\n\nhere comes the style like a style body.\n\n\n\nsing , to the bible of fantasy.\n\n\n\n(and) the fucking jedi always make me go (come?).\n\n\n\nin(?) the mind of a master being.\n\n\n\nhere comes the style like a style body.\n\n\n\nsing , to the bible of fantasy.\n\n\n\n(and?) the fucking jedi always make me go (come?)\n\n\n\n(into?) the mind of a master being.\n\n\n\nhere comes to style like a style body.\n\n\n\nsing , to the bible of fantasy.\n\n\n\n(and?) the fucking jedi always make me go (come?).\n\n\n\nin. to. (distorted).\n\n\n\nhere comes the style like a style body (distorted).\n\n\n\nsing , to the bible of fantasy.\n\n\n\n??? (distorted).\n\n\n\nsquarepusher - with all the difference of drum n bass.\n\nsent to you - MOVE - all along to the drill n bass.\n\nwe enter - now - fucking center of DSP.\n\nand to you - get the fucking hell off my FFT.\n\nsquarepusher - with all the difference of drum n bass.\n\nsent to you - MOVE - all along to the drill n bass.\n\nwe enter - now - fucking center of DSP.\n\nand- to- you-.. - get the fucking hell off my FFT.\n\nsq-sq-.squarepusher - all the difference of drum n bass.\n\n- MOVE - all along to the drill n bass.\n\nwe enter - now - fucking center of DSP.\n\nand to you - get the fucking hell off my - FT.\n\nsquarepusher - all the difference of drum n bass.\n\nMOVE all along to the drill n bass.\n\nwe enter - noooww...........", "source": "lyrics.ovh", "title": "Do You Know Squarepusher", "album": "Do You Know Squarepusher"}, "64885": {"lyrics": "Use me out for all\r\nLet me tell you girl that for sure\r\nI'm gonna give you all I got\r\nI'm gonna fuck you with my red hot car\r\nBut, but, but...\n\n\n\n(repeat, repeat, repeat......)", "source": "lyrics.ovh", "title": "My Red Hot Car", "album": "Do You Know Squarepusher"}, "64897": {"lyrics": "ssqquuaareepusheerrrr.\r\nsquarepusher.\r\nsent to you.\r\nwe - enter - now..\r\nsquarepusher - with all the difference of drum n bass.\n\nsent to you - MOVE - all along to the drill n bass.\n\nwe enter - now - fucking center of DSP.\n\nand to you - get the fucking hell off my FFT.\n\nsquarepusher - with all the difference of drum and bass.\n\nsent to you - move all along to drill and bass.\n\nwe - enter - nooowww.\n\n\n\nin the mind of a master being.\n\n\n\nhere comes the style like a style body.\n\n\n\nsing , to the bible of fantasy.\n\n\n\n(and) the fucking jedi always make me go (come?).\n\n\n\nin the mind of a master being.\n\n\n\nhere comes the style like a style body.\n\n\n\nsing , to the bible of fantasy.\n\n\n\n(and) the fucking jedi always make me go (come?).\n\n\n\nin(?) the mind of a master being.\n\n\n\nhere comes the style like a style body.\n\n\n\nsing , to the bible of fantasy.\n\n\n\n(and?) the fucking jedi always make me go (come?)\n\n\n\n(into?) the mind of a master being.\n\n\n\nhere comes to style like a style body.\n\n\n\nsing , to the bible of fantasy.\n\n\n\n(and?) the fucking jedi always make me go (come?).\n\n\n\nin. to. (distorted).\n\n\n\nhere comes the style like a style body (distorted).\n\n\n\nsing , to the bible of fantasy.\n\n\n\n??? (distorted).\n\n\n\nsquarepusher - with all the difference of drum n bass.\n\nsent to you - MOVE - all along to the drill n bass.\n\nwe enter - now - fucking center of DSP.\n\nand to you - get the fucking hell off my FFT.\n\nsquarepusher - with all the difference of drum n bass.\n\nsent to you - MOVE - all along to the drill n bass.\n\nwe enter - now - fucking center of DSP.\n\nand- to- you-.. - get the fucking hell off my FFT.\n\nsq-sq-.squarepusher - all the difference of drum n bass.\n\n- MOVE - all along to the drill n bass.\n\nwe enter - now - fucking center of DSP.\n\nand to you - get the fucking hell off my - FT.\n\nsquarepusher - all the difference of drum n bass.\n\nMOVE all along to the drill n bass.\n\nwe enter - noooww...........", "source": "lyrics.ovh", "title": "Do You Know Squarepusher", "album": "Do You Know Squarepusher"}, "64826": {"lyrics": "hello... HELLO!\r\nhow are you...\r\ngood. ha-ha!", "source": "lyrics.ovh", "title": "Tetra-Sync", "album": "Ultravisitor"}, "64887": {"lyrics": "2 ContributorsAnstromm-Feck 4 Lyrics[Intro]\nSo, what, you think you're hard do you?\nThink you're fucking hard, do you?\nMade out of fucking gelignite?\nSquarepusher's gonna come and take your fucking face off\nGonna light your touch paper\n\n[Instrumental]", "source": "Genius", "title": "Anstromm-Feck 4", "album": "Do You Know Squarepusher"}, "64883": {"lyrics": "6 ContributorsThe Exploding Psychology LyricsYeah, go on", "source": "Genius", "title": "The Exploding Psychology", "album": "Do You Know Squarepusher"}, "64886": {"lyrics": "9 ContributorsMy Fucking Sound LyricsHey!\n\n[?]\nRudeboy [?]\nBad boy, no\n\nJust remember- who is- the fucking daddy", "source": "Genius", "title": "My Fucking Sound", "album": "Do You Know Squarepusher"}, "64888": {"lyrics": "6 ContributorsGo! Spastic LyricsCome on\nRudeboy now\nRight now", "source": "Genius", "title": "Go! Spastic", "album": "Do You Know Squarepusher"}, "64892": {"lyrics": "2 ContributorsAnstromm-Feck 4 Lyrics[Intro]\nSo, what, you think you're hard do you?\nThink you're fucking hard, do you?\nMade out of fucking gelignite?\nSquarepusher's gonna come and take your fucking face off\nGonna light your touch paper\n\n[Instrumental]", "source": "Genius", "title": "Anstromm-Feck 4", "album": "Do You Know Squarepusher"}, "64893": {"lyrics": "8 ContributorsF-Train Lyrics[Verse 1]\nThe last stage of a send up of a gut feeling doubtful\nTouch down to one, two forty Fortran crowbars shouting in the cellar\nBut, no, maybe it's too much to wear\nYes, considering the fear inside the ride\nStarting to die, baby, I don't wanna cry anymore\nYet, anyway, we escape quicker than mechanical deaths, rejuvenated\nFor transparent transport subjected to interpolated states\nSadly gated, you weigh against all sidechains\nFighting the crush of silence of the right hand mantle, cranium allegedly delayed\nUranium burning fabric off our backs until we can no longer see\nPlus, plus the fact that no one's left meaning we're less than apparent\nAt a rate of complex numbers transpiring to retire rats racing\nTime stranded in a stretch predicted yet unfounded\nIn polynomial calculations set to have misled the walking dead\nYet, on awakening, we may reflect death as a tool to give credibility\nTo reflectivity falling in slow motion 'cause we're pushed to the last step\n\n[Chorus 1]\nAxis discrepancy indicates hexagons beyond control anomaly\nMutilation colony reflects no triangular energy\n\n[Verse 2]\nComponents one and two, tubular reality systems in question\nMultiply senseless consent of inspection prior to combustion\nEternal conduction experiments once supposed\nDisfigured immortal beings wander like stoked navigators\nPretend multifunctioning externals\nYes, we've cracked the menu, sitting like forks\nPoint at the blue corpse overlord\nSplitting opportunities, broken like back doors\nAsk why I don't reply, while shoulders overlooked\nBut retain guises suitable for generating consent\nFooled, we're none the wiser\nBaud rate increases as metallic apparitions manifest\nThrough a thousand yard stare look sideways into infinite parallel ports\nHeadlong into one another, escaping, velocity becomes a matter of time\nCompression thresholds as yet another tectonic secret unfolds\nThird degree burns hover one moment above a Faraday cage\nExploding in slow motion, components rated electrolytic\nCapacity suffocated in ozone\nWaveforms communicate a paralysed process\nSubmerged calculus offers transient traces of illusion\n\n\n[Chorus 2]\nAxis discrepancy indicates hexagons beyond control anomaly\nMutilation colony reflects no triangular energy\nAsynchronous matter avoided by a diagram invisibility\nSubtle methods symmetry uncovered a diagonal telemetry\n\n[Verse 3]\nCatastrophes deep frozen, remaining moments horizontal like a stone\nEndless slowing down till actions turn sidelong\nStill inverted the regressions, lessons unlearnt\nInertia presides over burnt modernist strides\nLooking glass to stones thrown\nFractions later, swan songs colliding unpopular\nFinding incubated micro command shells, acoustic arguments no longer specified\nYet, this time, freedom transpires wide open deserts\nYet access denied, sinking in like rotten requests from perished minds\nAffirmations become distant light sources pinpointing curved fragments\nMysterious elements time stretch incubators, illuminates strange tangents\nElectrocution integrated into life on stretcher beds\nConceived by airborne sickness\nSurrounded cold avenues of silence\nGetting to grips, preparation for long falls\nStaircases previously seen only by the dead seem to persist in times of denied states\nYet returning to errors like fools locking doors\nRandom disintegration occurs as we await falling forwards forever\n\n\n[Chorus 2]\nAxis discrepancy indicates hexagons beyond control anomaly\nMutilation colony reflects no triangular energy\nAsynchronous matter avoided by a diagram invisibility\nSubtle methods symmetry uncovered a diagonal telemetry", "source": "Genius", "title": "F-Train", "album": "Do You Know Squarepusher"}, "64896": {"lyrics": "4 ContributorsLove Will Tear Us Apart Lyrics[Verse 1]\nWhen routine bites hard, ambitions are low\nResentment rides high, emotions won't grow\nWe're changing our ways, taking different roads\n\n[Chorus]\nLove will tear us apart again\nLove will tear us apart again\n\n[Verse 2]\nWhy is the bedroom so cold? You've turned away on your side\nIs my timing that flawed? Our respect runs so dry\nYet there's still this appeal that we've kept through our lives\n\n[Chorus]\nLove will tear us apart again\nLove will tear us apart again\n\n[Verse 3]\nYou cry out in your sleep, all my failings exposed\nAnd there's a taste in my mouth as desperation takes hold\nJust that something so good just can't function no more\n\n[Chorus]\nLove will tear us apart again\nLove will tear us apart again\nLove will tear us apart again\nLove will tear us apart again", "source": "Genius", "title": "Love Will Tear Us Apart", "album": "Do You Know Squarepusher"}, "64867": {"lyrics": "6 ContributorsThe Exploding Psychology LyricsYeah, go on", "source": "Genius", "title": "The Exploding Psychology", "album": "Go Plastic"}, "64865": {"lyrics": "9 ContributorsMy Fucking Sound LyricsHey!\n\n[?]\nRudeboy [?]\nBad boy, no\n\nJust remember- who is- the fucking daddy", "source": "Genius", "title": "My Fucking Sound", "album": "Go Plastic"}, "64861": {"lyrics": "6 ContributorsGo! Spastic LyricsCome on\nRudeboy now\nRight now", "source": "Genius", "title": "Go! Spastic", "album": "Go Plastic"}, "64859": {"lyrics": "6 ContributorsPlaistow Flex Out LyricsYeah mate, welcome to Plaistow Flex Out", "source": "Genius", "title": "Plaistow Flex Out", "album": "Go Plastic"}, "64791": {"lyrics": "2 ContributorsIllegal Dustbin LyricsARE YOU DOWN WITH THE UNDERGROUND?", "source": "Genius", "title": "Illegal Dustbin", "album": "Numbers Lucent"}, "64908": {"lyrics": "3 ContributorsA Real Woman LyricsYou are a member of society\nYou are a member of reality\nDo you think it's time that you are called upon?\nDo you think it's time that you are seen to be you?\n\nYou are real, you exist\nYou are sane, you're alive\nYou are here, you are fine\nYou are you, because you're real\n\nDo you think a lot about the world today?\nDo you think a lot about what to say?\nEverything you say, it should be listened to\nEverything you say, well, it should be understood\n\nYou are real, you exist\nYou are sane, you're alive\nYou are dreaming, you're a person\nYou are happy, because you're real\n\nPlease show me what it's like to be real\nPlease show me what it's like to be you\nEverything, that is, including me\nThat's how it is in reality\nEverything, that is, including you\nThat's how it is in reality\n\n\nDo you have an edge of satisfaction?\nDo you have an air of satisfaction?\nI want you to tell me that it's what I'm worth\nI want you to tell me that I'm significant\n\nYou are real, you have feelings\nYou're important, you have feelings\nYou are worth it, you have feelings\nYou're really real, you have feelings\nYou are real, you exist\nYou are sane, you're alive\nYou're impressive, you're important\nYou are smoking, because you're real", "source": "Genius", "title": "A Real Woman", "album": "Just a Souvenir"}, "64746": {"lyrics": "3 ContributorsDedicated Loop Lyrics[Intro]\nOkay, okay, okay, okay\n\n[Instrumental]", "source": "Genius", "title": "Dedicated Loop", "album": "Selection Sixteen"}, "64745": {"lyrics": "3 ContributorsAcid Tape Track LyricsEven a stopped clock gives the right time twice a day", "source": "Genius", "title": "Acid Tape Track", "album": "Selection Sixteen"}, "64749": {"lyrics": "3 ContributorsSchizm Track 1 LyricsSort of break it down like this\nSort of break it down like this\n\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\n\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this\nSort of break it down like this", "source": "Genius", "title": "Schizm Track #1", "album": "Selection Sixteen"}, "64810": {"lyrics": "3 ContributorsCircular Flexing Lyrics[Unintelligible speech]\n\n[Instrumental]", "source": "Genius", "title": "Circular Flexing", "album": "Music Is Rotted One Note"}, "64807": {"lyrics": "3 ContributorsTheme From Vertical Hold Lyrics[Intro]\nOne, two, three, four\n\n[Instrumental]\n\n[Unintelligible speech]", "source": "Genius", "title": "Theme From Vertical Hold", "album": "Music Is Rotted One Note"}, "64808": {"lyrics": "3 ContributorsShin Triad Lyrics[Intro]\nOne, two, three, four\nOne, two, three, four\n\n[Instrumental]", "source": "Genius", "title": "Shin Triad", "album": "Music Is Rotted One Note"}, "64806": {"lyrics": "3 ContributorsMy Sound Lyrics[Intro]\nOne, two, three\n\n[Instrumental]", "source": "Genius", "title": "My Sound", "album": "Music Is Rotted One Note"}, "64787": {"lyrics": "2 ContributorsWendorlan LyricsWonderland, Sunday 16th October\nWonderland, Sunday 16th October\nWonderland, Sunday 16th October\nWonderland, Sunday 16th October", "source": "Genius", "title": "Wendorlan", "album": "Dostrotime"}, "64835": {"lyrics": "3 ContributorsC-Town Smash Lyrics*crowd chants*\n[Instrumental]", "source": "Genius", "title": "C-Town Smash", "album": "Ultravisitor"}, "64833": {"lyrics": "3 ContributorsCirclewave LyricsHello, my name is Thomas Jenkinson", "source": "Genius", "title": "Circlewave", "album": "Ultravisitor"}, "64834": {"lyrics": "7 Contributors50 Cycles Lyrics[Verse 1]\nDark great praise, reentry iced\nApproach an arched pathway\nClose to perspective, respect the fuckin' split\nLife force, place is resisting\nCreating entries in, entries head-in\nDead bodies entombed firstly by mountain visitors\nMourning position, transistors\n\n[Chorus]\nTwo points dragging on a tension strain\nHigh tension phase, rate of change minds the lane\nPotentiometer inventions\nTwo points dragging on a tension strain\nHigh tension phase, rate of change minds the lane\nPotentiometer inventions\n\n[Verse 2]\nSemi SETI shellshock about computerate the way internal\nFace the velocity rebels\nCapacity reanimators destroy light-tactics\nMagnetic flux lights circulabulate heads of certain genealogers\nEyes pulled back are now comprised of radiation\nRestricted corroborate in the consoles\nSplitting subatomic particles, dust collects across broken faces\n\n\n[Chorus]\nTwo points dragging on a tension strain\nHigh tension phase, rate of change minds the lane\nPotentiometer inventions\nTwo points dragging on a tension strain\nHigh tension phase, rate of change minds the lane\nPotentiometer inventions\n\n[Verse 3]\nInduction curves weeks familial magnetic nervous system\nSurface static shocks hydro hydra hydro extra crossover energy\nExtradimensionally added nervous system\nCrossover to expiration\nMagnetic curves entrance\nMagnetic curves existence\nConflict in air circulation\n\n[Interlude 1]\nStretch\nLimit\nTransformed in a circle, so fast to deny names\nA timeless ally in flight, beyond linear noise correction\nShadows formed in a circle, so fast to deny names\nA timeless ally in flight, beyond linear noise correction\n\n[Verse 4]\nMatter rearranged into plastic membranes\nTidal waves estranged by digital forces\nTrained to remove optic nerves from brain tumors\nShouted in the vacuum\nIllness is erased and reengaged in a conflict outside the body\nErased copies of the mind reduced to rumors\nInternal standpoint subversed into remaining locations equivalent of extreme reversal\nSubsequent immersive in lost transients\n\n\n[Interlude 2]\nForced towards absolute zero points\nStrange reactive fog emanates the light speed\nX formats of reality implosion\nForced towards absolute zero points\nStrange reactive fog emanates the light speed\nX formats of reality implosion\n\n[Chorus]\nTwo points dragging on a tension strain\nHigh tension phase, rate of change minds the lane\nPotentiometer inventions\nTwo points dragging on a tension strain\nHigh tension phase, rate of change minds the lane\nPotentiometer inventions\n\n[Chorus]\nTwo points dragging on a tension strain\nHigh tension phase, rate of change minds the lane\nPotentiometer inventions\nTwo points dragging on a tension strain\nHigh tension phase, rate of change minds the lane\nPotentiometer inventions\n\n[Outro]\n50 cycles", "source": "Genius", "title": "50 Cycles", "album": "Ultravisitor"}, "64871": {"lyrics": "1 ContributorYou’re Going Down Lyrics[?] you\n[?] right now\nForgot to make a down payment\nAnd now you're going down\nDown in the Thames\nWith a pair of concrete shoes on\n[?] your chance\n'Cause you failed to appreciate [?] apology of [?]\n[?]\nNow you're [?]", "source": "Genius", "title": "You’re Going Down", "album": "Maximum Priest EP"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

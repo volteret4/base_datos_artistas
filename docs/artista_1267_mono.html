@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONO — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / MONO</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">M</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">MONO</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Japan</strong></span><span class="meta-chip">est. <strong>1999</strong></span><span class="meta-chip"><strong>3</strong> álbumes en colección</span><span class="meta-chip"><strong>17</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">post-rock</span><span class="tag">instrumental</span><span class="tag">japanese</span><span class="tag">ambient</span><span class="tag">seen live</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/1S5WLkcajugOGAx0DfVyIf" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/user/monoofjapan" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://monoofjapan.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Mono_(banda)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/ffe02aed-ef7e-4736-a186-c2f1dd55ce8d" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/208568" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Hay 6 grupos musicales y 2 artistas que comparten el nombre Mono.</p><p>El Nombre es usado por: una banda Japonesa de post-rock, una banda Británica de trip-hop, una artista Austriaca de reggae, un artista Sueco de trance, un grupo Holandés de post-rock, un trío Coreano de balada popular (pop ballad), una banda Polaca de hip-hop y una reciente banda Danesa de indie rock.</p><p>Banda Japonesa: Mono es un grupo de post-rock proveniente de Tokyo, Japón. Sus canciones, todas las cuales son instrumentales, se enfocan usualmente en melodías de guitarra. Cuerdas y pianos también son prominentemente usados en algunas de sus canciones. Mono es conocido por sus poderosos shows en vivo y por sus complejos trabajos de guitarra. Su primer EP, titulado &quot;Hey, you&quot; apareción en Septiembre del 2000. Hasta la fecha, el grupo ha lanzado cinco álbumes completos: &quot;Under The Pipal Tree&quot;, &quot;One Step More And You Die&quot;, &quot;Walking cloud and deep red sky, Flag fluttered and the sun shined&quot;, &quot;You Are There&quot; y &quot;Hymn to The Immortal Wind&quot;. Tienen otros trabajos adicionales, incluyendo un álbum de remixes, un trabajo colaborativo junto a Pelican, un álbum colaborando con World&#x27;s end girlfriend y otro EP, titulado &quot;Memorie dal Futuro&quot;.  Para mayor información, visite su Sitio Web Oficial.</p><p>Mono- grupo británico de Trip-Hop o sonido de Bristol, conformado por la cantante Sioban de Maré (actualmente líder de Blue Indiana), Martín Virgo (interprete de instrumentos electrónicos y programación cuyo trabajo se acredita en la discográfica de Massive Attack-Blue Lines, Björk-Debut).</p><p>Unidos en Paris presentan su demo y firmando con Mercury, grabando su único álbum Formica Blues del cual el one hit wonder- Life in Mono les hace famosos tanto así que posterior a la filmación de Great Expectations uno de los productores al oír la canción considera incluirla en el trailer y al final del filme. La  letra de Life in Mono es un juego de palabras donde una mujer ve caer las hojas del tiempo, ve al amor alejarse y no es capaz de decir nad,a ahogando y tratando de recordar los buenos momentos en el te y los cigarrillos Que ingenua!. En 1997 hacen su única gira por UK y EU para finalmente desintegrarse en el 2000 por diferencias creativas. Posteriormente ha su musica a sido usada en series y filmes como America Psyco, La Femme Nikita, CSI y multiples comerciales.</p><p>detalles: http://en.wikipedia.org/wiki/Mono_(UK_band)</p><p>Banda Japonesa (descripción extensa): Mono describe su música como la banda sonora del fin del mundo y es una de las propuestas más agresivas de la bandas de post-rock japonés. Su música es simple pero con una batería contundente rodeada de guitarras pesadas y algún intento melódico.</p><p>Se declaran fans de Mogwai, siendo su estilo deudor del post-rock de bandas como Sigur Rós o Godspeed You! Black Emperor con la inclusión de elementos neo-clásicos.</p><p>Mono se forma en Tokio en octubre de 1999 con tres miembros: Goto y Yoda en las guitarras, y Takada en la batería. En enero celebran su primer gran concierto y dos meses después se les une Tamaka en el bajo.</p><p>En septiembre de 2000 editan su primer EP: Hey, You y tocan antes de que acabe el año en el Mercury Lounge de Nueva York. En la primavera de 2001 participan en el festival SXSW de Tejas. En noviembre editan Under the Pipal Tree, en el sello de John Zorn, con el que tocan tanto en Estados Unidos como en Suecia, siendo su primera actuación en directo en Europa.</p><p>En 2002 editan One Step More and You Die y vuelven a tocar en el SXSW, antes de comenzar su primera gran gira por USA con 22 fechas.</p><p>Desde su tercer disco los lanzamientos ya se producen a nivel internacional, produciéndose así en 2005 su primera gira por Europa.</p><p>En 2006 editan You Are There en Japón, Korea, Europa y EEUU. El productor de este tercer trabajo es Steve Albini (Nirvana, Pixies, Zao).</p><p>Se reedita su segundo trabajo en Europa y América, en mayo y junio giran por EEUU con Pelican (con quienes tienen un split EP) y en julio giran de nuevo por Europa.</p><p>En s…</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>1/68 en Discogs · 3 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_392644','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Music Direct New Music Series Vol. 15</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392603','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Hey, You. EP</div><div class="disco-sub">CD, EP, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392604','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Under The Pipal Tree</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392645','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Isolated Audio Players 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392606','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">One Step More And You Die</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392647','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Quip Magazine Sampler CD Vol. 13</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392646','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Radio Cookie Scene 0009 December 2002</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392605','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Session, 02</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392648','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">...Where Happiness Costs So Little. (Vol. 1)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392653','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Abus 76</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392654','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Home Bru 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392650','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">IndieWorkshop.com Random Sounds Volume 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392649','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Music Mania Summer Sampler Volume 2</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392651','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Music With Attitude - Volume 62</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392609','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">New York Soundtracks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392607','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">One Step More And You Die / New York Soundtracks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392652','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Superсборка (#15&#x27;04)</div><div class="disco-sub">CD, Comp, Promo, Smplr, Sni</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392608','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Walking Cloud And Deep Red Sky, Flag Fluttered And The Sun Shined</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392610','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Mono / Pelican</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392611','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Palmless Prayer / Mass Murder Refrain</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392655','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Human Highway Records Sampler CD 2006</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392612','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Memorie Dal Futuro</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392657','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Scopitone 30 Juin - 1er Juil 06 (Nantes / Rezé)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392658','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">TRR100 Thankful</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392656','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Tempset - (Re)Mix Tape</div><div class="disco-sub">CD, Ltd, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_392613','1',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">You Are There</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_392613"><div class="tl-header"><span class="tl-header-name">You Are There</span><span class="tl-header-info">post Rock · Sensory Projects</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">The Flames Beyond the Cold Mountain</span><span class="tl-dur">13:29</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">A Heart Has Asked for the Pleasure</span><span class="tl-dur">3:43</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Yearning</span><span class="tl-dur">15:38</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Are You There?</span><span class="tl-dur">10:25</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">The Remains of the Day</span><span class="tl-dur">3:41</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Moonlight</span><span class="tl-dur">13:04</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_392659','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Destroy Independent Music!</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392616','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Gone - A Collection Of EPs 2000-2007</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392660','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Masque Of The Red Death</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392614','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Phoenix Tree (Travels In Constants Volume Twenty-Two)</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392615','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Sky Remains The Same As Ever</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392661','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Mind The Gap Volume 71</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392664','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Bank Robber Music Compilation Vol. 19 - Summer 2009</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392617','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Hymn To The Immortal Wind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392663','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Sound Check No. 121</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392662','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Art Of Sysyphus Vol. 49</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392618','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Holy Ground: NYC Live With The Wordless Music Orchestra</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392619','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">For My Parents</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392620','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Kanata</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392623','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Rays Of Darkness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392622','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Last Dawn</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392621','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Last Dawn &amp; Rays Of Darkness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392641','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Architecture Of Sounds</div><div class="disco-sub">CD, Album, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392624','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Transcendental EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392625','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Requiem For Hell</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392640','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Wildlike (Original Motion Picture Soundtrack)</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392626','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Live In Melbourne</div><div class="disco-sub">CD, Album, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392629','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Before The Past · Live From Electrical Audio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392628','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Exit In Darkness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392627','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Nowhere Now Here</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392665','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Secretly Distribution RSD Sampler 2019</div><div class="disco-sub">CD, RSD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392666','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">The Virtues (Television Series Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392667','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Free Sampler 2020</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392630','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Scarlet Holliday</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392669','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">All Areas Volume 244</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392632','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Beyond The Past (Live In London With The Platinum Anniversary Orchestra)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392668','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Music From Time And Space 78</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392631','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Pilgrimage Of The Soul</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392634','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Heaven Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392633','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">My Story, The Buraku Story (An Original Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392643','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Other</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392670','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Ukrainian War Refugee Support - A Pelagic Compilation (Vol. I &amp; II)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392642','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">[ The Others ]</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392635','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Heaven Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392637','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Heaven Vol. 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392636','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Oath</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392638','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Unforgettable EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_392639','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Forever Home</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/m83-junk-2495437507.html" target="_blank" rel="noopener">M83: Junk » PopMatters</a></div><div class=feed-snippet>M83  Mute  2016-04-08  M83 represents everything right and wrong with the current state of music. Since the early ’00s, the now ambiguous label, “Indie”, possesses several common factors that ties bands from Iron and Wine to Bloc Party together. First, each band reaches into the </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/392190-mono-pilgrimage-of-the-soul.php" target="_blank" rel="noopener">AOTY Summary - MONO - Pilgrimage of the Soul (User: 76/Critic: 78)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 76/100 (based on 2021 ratings) Critic Score: 78/100 (based on 6 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/pilgrimage-of-the-soul/mono" target="_blank" rel="noopener">Metacritic Summary - MONO - Pilgrimage of the Soul (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 0 critic reviews Distribution: +4 ±4 -4</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/7179-mono-you-are-there.php" target="_blank" rel="noopener">AOTY Summary - MONO - You Are There (User: 80/Critic: 79)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 80/100 (based on 2006 ratings) Critic Score: 79/100 (based on 9 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/you-are-there/mono" target="_blank" rel="noopener">Metacritic Summary - MONO - You Are There (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 14 critic reviews Distribution: +9 ±14 -14</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2024/02/27/mgmt-loss-of-life-mom-pop/" target="_blank" rel="noopener">MGMT - Loss Of Life (Mom + Pop) - God Is In The TV</a></div><div class=feed-snippet>“When the day is born and life is ending. But it’s neither created nor destroyed. There’s way to quiet all the noise. ‘Cause it’s only a different kind of gain.”   Six years ago on 2018’s   Little Dark Age,   MGMT’s lead vocalist   Andrew VanWyngarden’s   bemoaned about the pitfa</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2015/08/12/chelsea-wolfe-abyss-sargent-house/" target="_blank" rel="noopener">Chelsea Wolfe - Abyss (Sargent House) - God Is In The TV</a></div><div class=feed-snippet>Prolific throughout this decade, California’s   Chelsea Wolfe   has supplied our prescription of doom indie; a sensory genre that’s truly her own. A chilling aura aided by black &amp; white toned gothic visuals belonging to videotapes from The Ring – veils instead of straight black h</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>irishtimes.com</span></div><div class="feed-title"><a href="https://www.irishtimes.com/culture/music/animal-collective-painting-with-structured-short-direct-yet-tainted-with-a-nagging-sense-of-incompletion-1.2539599" target="_blank" rel="noopener">Animal Collective - Painting With: structured, short, direct yet tainted with a nagging sense of incompletion – The Irish Times</a></div><div class=feed-snippet>Painting With              Artist:     Animal Collective  Genre:     Alternative  Label:     Domino  After 15 years of mind-altering and genre-bending releases, have we come to expect too much from Animal Collective?  The biggest surprise on their 10th studio album is just h</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/179477-actress-ghettoville-2495683358.html" target="_blank" rel="noopener">Actress: Ghettoville » PopMatters</a></div><div class=feed-snippet>Darren Cunningham latest (or is it really last?) offering as Actress is a dense, hazy, and nearly hallucinogenic stroll through the foggy streets of South London, and indeed Cunningham’s abstract interpretation of his mind, titled   Ghettoville  . Two years ago, Actress released </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2018/09/17/jungle-for-ever-xl/" target="_blank" rel="noopener">Jungle- For Ever (XL) - God Is In The TV</a></div><div class=feed-snippet>“Buy yourself a dream. How’s it looking? Buy yourself a dream. It won’t mean nothing.”   With the sinister secrets hidden inside Hollywood being revealed more and more in recent years kick-started by the Weinsten fiasco, Los Angeles could metaphorically symbolize a desirable plac</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/album-of-the-week/loraine-james-reflection-review/" target="_blank" rel="noopener">Sky&#x27;s The Limit: Reflection By Loraine James | The Quietus</a></div><div class=feed-snippet>Frenetic beats and anxious words characterise the bold and thrilling new album by the artist behind our 2019 album of the year     Photo by Suleika Müller     &quot;Haven’t seen family or friends / From Rugby to Essex / Feels like the walls are caving in,&quot; Loraine James sorrowfully wh</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>independent.co.uk</span></div><div class="feed-title"><a href="https://www.independent.co.uk/arts-entertainment/music/reviews/5sos-new-album-review-bebe-rexha-nine-inch-nails-kamasi-washington-a8408281.html" target="_blank" rel="noopener">Album reviews: 5SOS, Bebe Rexha, Nine Inch Nails and more | The Independent | The Independent</a></div><div class=feed-snippet>Bebe Rexha,   Expectations  Download this: Ferrari, Knees, Shining Star, Grace  ★★★★☆  Bebe Rexha’s debut has been a long time coming for the pop underdog who not only helped to write Rihanna and Eminem’s “The Monster” and penned tracks for David Guetta and Selena Gomez, but also</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2015/10/28/u-s-girls-half-free-4ad/" target="_blank" rel="noopener">U.S Girls- Half Free (4AD) - God Is In The TV</a></div><div class=feed-snippet>Smoke and mirrors might now be part of her revamped live setup but they also metaphorically symbolize the illusion of society. As a straight-talking antithesis to the envied glamorous, perfectly-sculptured and wealthy celebrities that glitter television screens, various shades of</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/195592-tame-impala-currents-2495505300.html" target="_blank" rel="noopener">Tame Impala: Currents » PopMatters</a></div><div class=feed-snippet>If nothing else, Tame Impala’s third album   Currents   has revealed the continued existence of residual resentment toward disco among rock fans. Early responses to the record’s early danceable single “Let It Happen” were mixed, but a very vocal minority expressed their distaste </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>godisinthetvzine.co.uk</span></div><div class="feed-title"><a href="https://www.godisinthetvzine.co.uk/2020/02/18/tame-impala-the-slow-rush-modular-recordings/" target="_blank" rel="noopener">Tame Impala - The Slow Rush (Modular Recordings) - God Is In The TV</a></div><div class=feed-snippet>The passage of time. How the past shapes us, haunts us and how we can refuse to let it go. How temporary the actions of the present are and how they can affect the future. Kevin Parker is both philosophical and heartfelt about the subject of time on   Tame Impala   ambitiously-pr</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>ra.co</span></div><div class="feed-title"><a href="https://ra.co/reviews/20719" target="_blank" rel="noopener">Thundercat - Drunk · Album Review ⟋ RA</a></div><div class=feed-snippet>Events  London  Festivals  Music  RA Podcast  Reviews  Mix of the day  Playlists  Magazine  Features  Films  RA Exchange  News  &quot;I feel weird,&quot; sings Stephen Bruner, AKA Thundercat, on &quot;Captain Stupido,&quot; the second song on his fourth album,   Drunk  . He suggests some coping stra</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>tinymixtapes.com</span></div><div class="feed-title"><a href="https://www.tinymixtapes.com/music-review/Plaid-Scintilli" target="_blank" rel="noopener">Plaid - Scintilli | Music Review | Tiny Mix Tapes</a></div><div class=feed-snippet>In Alessandro Baricco’s novella   Silk  , the Japanese silk-baron Hara Kei keeps a giant aviary in his courtyard, “containing an incredible number of birds, of every species: a spectacle.” According to our hero, Hervé Joncour, who plans to construct a similar building in   le Gra</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/plaid-scintilli-review/" target="_blank" rel="noopener">Plaid — Scintilli | The Quietus</a></div><div class=feed-snippet>So there you’ll be, discussing electronic music with likeminded nerds as you do, when some unsuspecting soul dawdles straight into the semantic minefield called ‘the IDM argument’. This is the Godwin’s Law of electronica: Once invoked, meaningful commentary ceases, dissolving int</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/idles-crawler/" target="_blank" rel="noopener">Idles: Crawler Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Whether you considered Idles’ 2020 album Ultra Mono to be a voice of righteous rage and reason in the age of Trump and Brexit, or just more haughty, hectored hashtag activism for people who smugly share Occupy Democrats memes on Facebook, there’s one thing we c</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/idles-crawler/" target="_blank" rel="noopener">Idles - Crawler - Album Review - Loud And Quiet</a></div><div class=feed-snippet>A year on, and you get the feeling that the success of   Ultra Mono   has been a bit of a double-edged sword for   Idles  . On the one hand, it’s the record that has really put the band on the map. Still, a bigger platform often comes with more scrutiny, and a series of high-prof</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2021/11/23/idles-crawler-review/" target="_blank" rel="noopener">IDLES: Crawler - Spectrum Culture</a></div><div class=feed-snippet>IDLES: Crawler           From the start of their career, IDLES’ defining characteristic has been their sincerity. It’s what makes them stand out in the new wave of British post-punk; while their contemporaries sound more and more detached from the complexities of modern life, Joe</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-idles-crawler/" target="_blank" rel="noopener">Album Review: IDLES – Crawler – Beats Per Minute</a></div><div class=feed-snippet>[Partisan; 2021]     IDLES   released their third album   Ultra Mono   in September 2020, scoring their first UK Number 1 album, but attracting more criticism than ever for its punk pastiche sound and messaging. They seemed to be believing their own hype, and came out with a bunc</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>gigwise.com</span></div><div class="feed-title"><a href="https://www.gigwise.com/reviews/3413243/album-review--idles---crawler/" target="_blank" rel="noopener">Album Review: IDLES - CRAWLER | Gigwise | Gigwise</a></div><div class=feed-snippet>Post-punk has always been a genre that only vaguely fitted IDLES, used only because it was a convenient way to compare them to their contemporaries. In some ways, CRAWLER is the closest that the Bristol five-piece have come to the now-overused label, but the album is, at its core</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/idles-crawler-album-review" target="_blank" rel="noopener">IDLES - CRAWLER review • DIY Magazine</a></div><div class=feed-snippet>IDLES   have had something of a rebirth, and there’s an argument to suggest they might have needed one. While   2018’s landmark second release ‘Joy As An Act Of Resistance’   triumphed with its barbed political wit and sepia-toned riffs,   last year’s ‘Ultra Mono’   leaned excess</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/idles-crawler/" target="_blank" rel="noopener">IDLES - Crawler | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>IDLES – Crawler                                                       Their most ambitious, most introspective, and most powerful to date.                                                      09 · 11 · 2021                                                      The boisterous and a</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/idles-crawler-review-album-joe-talbot-b965649.html" target="_blank" rel="noopener">IDLES - Crawler review: chart-toppers still sound pure battering ram | The Standard</a></div><div class=feed-snippet>The trouble with the brutalism of   punk   is that it doesn’t offer much wriggle room when a band wants to move forwards. And   IDLES   are moving quickly – this is the Bristol quintet’s fourth album in four and a half years, and their first since the semi-backlash surrounding th</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>kerrang.com</span></div><div class="feed-title"><a href="https://www.kerrang.com/album-review-idles-crawler" target="_blank" rel="noopener">Album review: IDLES – Crawler | Kerrang!</a></div><div class=feed-snippet>In the half a decade since Brutalism announced the arrival of something truly extraordinary,   IDLES   have established themselves as one of the UK’s most reliably provocative bands. Last year’s Ultra Mono hit a pinnacle of self-owned sloganeering and bursts of angry noise, neatl</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/album/idles-crawler-review-3089534" target="_blank" rel="noopener">IDLES – ‘Crawler’ review: an introspective, risk-taking leap forwards</a></div><div class=feed-snippet>NME Review:  The Bristol band&#x27;s fourth album is a course correction, one that dials down the aggression in favour of reflection  Though IDLES frontman Joe Talbot has been praised as an emotionally open and frank lyricist, we know little about the man himself. On the Bristol band’</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-03</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2024/02/15/idles-tangk-review/" target="_blank" rel="noopener">IDLES: TANGK - Spectrum Culture</a></div><div class=feed-snippet>IDLES: TANGK           What do you do when the thing you do best becomes less of an asset and more of a crutch? That’s the question that IDLES have been asking since at least 2020, when their third album   Ultra Mono   arrived to mixed reviews and questions as to whether their wh</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-03</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/idles-tangk/" target="_blank" rel="noopener">Idles: TANGK Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Joe Talbot treats love like a four-letter word—meant to be shouted, loudly, like a bludgeon to the head. “Look at the card I bought/It says ‘I love you,’” the Idles frontman barked on 2018’s Joy as an Act of Resistance. In the intervening years, his own life ex</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Japan</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1999</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">This Will Destroy You,Caspian,pg.lost,The Evpatoria Report,Sleepmakeswaves</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">post-rock,instrumental,japanese,ambient,seen live</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Takaakira &quot;Taka&quot; Goto, Tamaki, Yasunori Takada and Yoda</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">1 tengo / 68 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">1</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/monoofjapan?fref=ts" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/monoofjapan" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="http://instagram.com/monoofjapan" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://www.youtube.com/user/monoofjapan" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="http://monoofjapan.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://soundcloud.com/monoofjapan" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/208568" target="_blank" rel="noopener">Discogs</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">This Will Destroy You</div><div class="similar-item">Caspian</div><div class="similar-item">pg.lost</div><div class="similar-item">The Evpatoria Report</div><div class="similar-item">Sleepmakeswaves</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">MONO</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"72827": {"lyrics": "27 ContributorsMy Beloved Monster Lyrics“My Beloved Monster” is the sixth song from the album Beautiful freak which was released in 1996.\n\nBandleader Mark Oliver Everett (aka “E”) remains so fond of the song that he and his rotating cast of backing… Read More [Verse 1]\nMy beloved monster and me\nWe go everywhere together\nWearing a raincoat that has four sleeves\nGets us through all kinds of weather\n\n[Chorus]\nShe will always be the only thing\nThat comes between me and the awful sting\nThat comes from living in a world that's so damn mean\n\n[Verse 2]\nMy beloved monster is tough\nIf she wants she will destroy you\nBut if you lay her down for a kiss\nHer little heart it could explode\n\n[Chorus]\nShe will always be the only thing\nThat comes between me and the awful sting\nThat comes from living in a world that's so damn mean\n\n[Outro]\nLa la la la la la la la\nLa la la la la la", "source": "Genius", "title": "Beloved", "album": "Heaven, Vol. 2"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

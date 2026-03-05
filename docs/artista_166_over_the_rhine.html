@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Over the Rhine — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Over the Rhine</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">O</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Over the Rhine</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>1989</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>11</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">folk</span><span class="tag">indie</span><span class="tag">female vocalists</span><span class="tag">Alt-country</span><span class="tag">alternative</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/1z26dqCz3PySR4G7HWsn93" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/channel/UCdCmH4H7qW4TcHfyk53xAJQ" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://overtherhone2.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://en.wikipedia.org/wiki/Over_the_Rhine_(band)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/88afd639-e4bd-4abd-b396-2c2d18e3157e" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/306758" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Over The Rhine es una banda proveniente de Ohio, Estados Unidos. Es el proyecto de la vocalista y guitarrista Karin Bergquist y su esposo el bajista, pianista y guitarrista Linford Detweiler. Originalmente un cuarteto con el guitarrista Ric Hordinski y el baterista Brian Kelley, Over The Rhine es ahora solo un proyecto dúo de Detweiler y Bergquist.</p><p>Linford y Karin no estaban casados al momento de la fundacion de la banda, Karin asistió a la escuela en Barnesville, Ohio y se graduó en Barnesville High School en 1984. Luego se dirigió a Malone College ubicado en Canton, Ohio, donde conoció a Linford.</p><p>Ambos han girado y grabado en muchas formas. Con los años, la banda ha aperturado para grandes músicos como Bob Dylan y estuvo de gira como &quot;complemento&quot; de Cowboy Junkies.</p><p>Formado en 1989, Over The Rhine lanzó de manera independiente su primer álbum &quot;Till We Have Faces&quot; en 1991. la revista &quot;Paste Magazine&quot; otorgó una de sus primeras entrevistas 5 estrellas al Doble Album &quot;Over The Rhine&quot; del 2003 publicado en Virgin Records Back Porch. En 2001 lanzaron &quot;Films for Radio&quot;.</p><p>El siguiente album de Over The Rhine, &quot;Drunkard&#x27;s Prayer&quot; fue publicado en marzo de 2005 y en 2006 publicaron una edicion limitada de un live album llamado &quot;Live from Nowhere. Una segunda edicion del live fue publicada en 2007.</p><p>Su mas reciente disco es el llamado &quot;The Trumpet Child&quot; . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/89 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_59255','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">&#x27;Til We Have Faces</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59256','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Patience</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59292','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Always The Bridesmaid</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59257','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">How Does It Feel (To Be On My Mind)</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59293','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Scoop This</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59259','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Eve</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59258','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Happy With Myself?</div><div class="disco-sub">CD, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59297','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">It&#x27;s Not The Size That Counts</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59295','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">KGSR New Music Sampler: Sole Music</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59296','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">The Mountain New Music Sampler: Sole Music</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59294','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Where Are My Headphones? Live From Studio A. Volume 2</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59298','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Who Needs Pants When You&#x27;ve Got A Nice Hat</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59302','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">89.7 FM WNKU Presents Natural Alternatives</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59299','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Grooves Volume Six</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59303','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Indie-Gestion 9</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59301','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">KFOG CD Sampler #2</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59300','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Seahorse</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59261','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Good Dog Bad Dog: The Home Recordings</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59260','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">The Darkest Night Of The Year</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59262','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Besides</div><div class="disco-sub">CD, Album, Comp, Fan</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59263','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Amateur Shortwave Radio</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59305','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">East Timor Benefit Album</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59264','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Films For Radio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59304','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Hear Music Volume 2: Songs For Long Narrow Stretches</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59308','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Journeys</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59307','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Love &amp; Sex (Original Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59306','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Roaring Lambs</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59265','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">3-Song Sampler</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59311','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">First Aid</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59268','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Give Me Strength</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59313','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Highlights 2001 Volume 2</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59310','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Nouveau Lounge</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59309','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Seen Unseen (A Benefit For The Evergreen Center For Street Youth)</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59312','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Stars&#x27;n Dreams</div><div class="disco-sub">CD, Comp, RM, Smplr, 24</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59266','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">The World Can Wait</div><div class="disco-sub">CD, Maxi</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59267','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Whatever You Say</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59289','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Zen 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59315','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Back Porch Records Sampler 2002: Roots + Rock + Americana</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59316','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Hidden Treasures - Cincinnati&#x27;s Tribute To King Records&#x27; Legacy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59314','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Paste Magazine CD Sampler 2002 3Q - Issue 1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59269','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">The Cutting Room Floor</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59319','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Monthly Music Sampler September 2003</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59271','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Ohio</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59318','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">One Way</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59317','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Paste Magazine Sampler Oct/Nov 2003 Issue 6</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59270','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Show Me</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59272','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Changes Come</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59324','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Alternative Love Songs</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59323','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Back Porch Records Sampler 2005</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59274','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Drunkard&#x27;s Prayer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59273','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Lookin&#x27; Forward</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59321','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Paste Magazine Sampler Apr / May 2005 Issue 15</div><div class="disco-sub">CD, Comp + DVD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59322','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Pure Music 9</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59325','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">The Best Acoustic Album In The World... Ever!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59320','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">The Message: Psalms</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59277','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Discount Fireworks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59275','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Live From Nowhere - Volume One</div><div class="disco-sub">CD, Album, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59276','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Snow Angels</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59279','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Entertaining Thoughts</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59329','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">For The Kids Three!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59278','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Live From Nowhere — Volume Two</div><div class="disco-sub">CD, Album, Num, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59326','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Paste Magazine CD Sampler September 2007 Issue 35</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59280','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Trumpet Child</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59328','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">WFPK Live Volume One</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59327','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">WSYC 88.7: Live At The Global Cafe</div><div class="disco-sub">CD, Album, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59332','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Home Sweet Home</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59331','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">KUT Live Vol. 5</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59281','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Live From Nowhere — Volume Three</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59333','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Now Hear This! (15 Great Tunes Hand-Picked By The Word) (February 2008)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59330','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Sunday Music 5: Holiday</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59337','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">I.R.S. Records Digital Catalog Campaign (Advance Sampler 2)</div><div class="disco-sub">CD, Album, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59335','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">90.9 The Bridge - Live Volume 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59336','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Live From Studio A - WCBE Vol. 11</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59338','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Notes From The Monastery</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59334','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">WYEP Live &amp; Direct Volume 11</div><div class="disco-sub">CD, Album, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59339','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">91.3 KXCI Presents: Live From Studio 2A Vol. 8</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59341','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">88Nine Radio Milwaukee Presents: Studio Milwaukee</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59290','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Oh Just For Kicks, A Few Of My Favorite Tunes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59282','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">The Long Surrender</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59340','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">WYEP Live &amp; Direct Volume 14</div><div class="disco-sub">CD, Album, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59291','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">All Mice</div><div class="disco-sub">CD, EP</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59283','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Meet Me at the Edge of the World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59342','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Winnipeg Folk Festival - 2013 Disc Of Discovery</div><div class="disco-sub">CD, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59284','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Blood Oranges In The Snow</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59285','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">American Originals</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59286','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Live From Nowhere Else: Barn Raising Concerts</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59343','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Treasure Of The Broken Land: The Songs Of Mark Heard</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59287','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Love &amp; Revelation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_59288','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Hymn Time In The Land Of Abandon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>1</span></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/130924-over-the-rhine-films-for-radio.php" target="_blank" rel="noopener">AOTY Summary - Over the Rhine - Films for Radio (User: 81)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 81/100 (based on 0 ratings)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1989</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Patty Griffin,Cowboy Junkies,Lost Dogs,Eliza Gilkyson,Rosie Thomas</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">folk,indie,female vocalists,Alt-country,alternative</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 89 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">1</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">11</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.discogs.com/artist/306758" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://en.wikipedia.org/wiki/Over_the_Rhine_(band)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Patty Griffin</div><div class="similar-item">Cowboy Junkies</div><div class="similar-item">Michael Roe</div><div class="similar-item">Lost Dogs</div><div class="similar-item">Vigilantes of Love</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Over the Rhine</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"75964": {"lyrics": "the body \nis a stairway \nof skin\r\nyou open the door \ni let you in\r\ncarry your story \n\nthrough the thick and thin\n\ni feel the angels \n\ndancing on a pin\n\nthey dance\n\n\n\nthe body \n\nis a book \n\nof matches\n\na little fire \n\nis required \n\nof this kindling flame\n\nOhio Blue Tip Strike Anywhere\n\nstrike me \n\nanywhere\n\n\n\nthe body \n\nis a hallway \n\nof mirrors\n\nyou have to jump \n\nand a net will appear\n\nyou can see \n\nthere are so many of us \n\nhere\n\nbreaking \n\nis the one thing \n\nwe all fear\n\nbreaking is the one thing\n\nbreak it down\n\nbreak me down like the quiet part of a song\n\nthe body \n\nis an apple \n\non a tree\n\nthe body \n\nis an apple \n\non the very first tree\n\nripe \n\nround\n\nforbidden\n\nripe\n\nround\n\nshake it down", "source": "lyrics.ovh", "title": "The Body Is a Stairway of Skin", "album": "Films for Radio"}, "75963": {"lyrics": "if this should end tomorrow\r\nall our best laid plans\r\nand all our typical fears\r\nam i running out of lifetimes\r\nthis is not the first time\r\nsomething ends in just tears\n\n\n\nbut tomorrow i can't imagine\n\nhow am i supposed to know\n\nwhat's yet to go down\n\nis there only one religion\n\nthe kind that whispers\n\nwhen nobody comes around\n\n\n\nthe world can wait\n\nthe world can wait\n\ni want to drink the water from your well\n\ni want to tell you things i'll never tell\n\nthe world can wait\n\nthe world can wait\n\ni'm wide awake\n\nand the world can wait\n\n\n\ni want to feel and then some\n\ni have five senses\n\ni need thousands more at least\n\nevery day a page of paper\n\n\n\nevery night a photograph\n\na moveable feast\n\n\n\nso fade to black and white now\n\nroll the movie of my life\n\ninside of my head\n\n'cause like all true believers\n\ni am truly skeptical\n\nof all that i have said\n\n\n\nthe world can wait\n\nthe world can wait\n\ni want to drink the water from your well\n\ni want to tell you things i'll never tell\n\nthe world can wait\n\nthe world can wait\n\ni'm wide awake\n\nand the world can wait\n\n\n\nhaven't i said enough\n\nhaven't i said far too much\n\nhaven't i done enough\n\nhaven't i done far too much\n\nfar too much\n\nthe world can wait", "source": "lyrics.ovh", "title": "The World Can Wait", "album": "Films for Radio"}, "75955": {"lyrics": "same old question\r\nwithout words\r\nso familiar\r\nseldom heard\r\nif i answer\r\ni confess\n\ni am only\n\njust a guess\n\nand with my eyes\n\nit's hard to see\n\nwith my ears\n\nit's hard to believe that\n\nif I ever lose my will to live\n\nit was me that I could not forgive\n\n\n\nthere's no savior hanging on this cross\n\nit isn't suffering we fear but loss\n\nthis is closer than i ever came\n\njust a burning moth without a flame\n\n\n\nisaac's knife can\n\ncut away\n\nall the poisoned\n\nyesterdays\n\nand the anger\n\nease it down\n\ninto the ocean\n\nlet it drown\n\nas far as east is\n\nfrom the west\n\ni let you go\n\ni know it's best\n\nand my answer to the years of strife\n\nis the way I choose to live my life\n\n\n\nthere's no savior hanging on this cross\n\nit isn't suffering you fear but loss\n\nwhen there's no one else around to blame\n\nyou're a burning moth without a flame\n\n\n\nmaybe i should take your face tonight\n\nlet you see yourself in a different light\n\nif i were to take your place tonight\n\nwouldn't Jesus be surprised\n\n\n\nthere's no savior hanging on this cross\n\nit isn't suffering we fear but loss\n\nthis is closer than I ever came\n\njust a burning moth without a flame\n\n\n\nit's an offer that you can't refuse\n\nit's a trophy that you'll want to lose\n\nbut you'll do anything\n\nyou're a burning moth without a flame", "source": "lyrics.ovh", "title": "Moth", "album": "Films for Radio"}, "75959": {"lyrics": "help me tell the truth you see\r\nthat's all i'm trying to do is\r\ntell the truth\r\ni'm not that shy\r\nthis is not goodbye\r\nand later on i won't know how\n\ni don't know who else to be\n\nmore and more i'm secretly just me\n\nopen your eyes\n\n\n\nhelp me tell the truth you see\n\nthat's all i'm trying to do is\n\ntell the truth\n\nit's just in my head\n\nall i've left unsaid\n\nand later on it won't come out\n\n\n\ni have seen the final curtain fall\n\nIf i have to i'll surrender all\n\n\n\ni'm always coming around too late\n\ntoo late\n\n\n\nit's not too late", "source": "lyrics.ovh", "title": "Goodbye (This Is Not Goodbye)", "album": "Films for Radio"}, "75960": {"lyrics": "roll me over the little blue river\r\nchurch child\r\nroll me over the little blue river\r\nnow church child\r\nsilence and dumb tongues\n\nit's a different kind of ghetto\n\ncarry the weight\n\n(it's heavy)\n\nof a disreputed fellow\n\n\n\nroll me over the little blue river\n\nchurch child\n\nroll me over the little blue river\n\nnow church child\n\n\n\nevery step that you've been taking\n\nis straying a little further south\n\nas for me I am so tired of living (babe)\n\nso hand-to-mouth\n\n\n\nroll me over the little blue river\n\nchurch child\n\nroll me over the little blue river\n\nnow church child\n\n\n\nhey you wanna steady that cue card\n\nmake it a billboard today\n\neverybody's saying they want their money back\n\nah well baby just roll me away\n\n\n\nout of the mouth of them babies\n\nhow they can talk\n\nbest be saving your pennies\n\nput 'em back for a very long walk\n\nroll me over the little blue river\n\nnow church child\n\nroll me", "source": "lyrics.ovh", "title": "Little Blue River / In the Garden", "album": "Films for Radio"}, "75956": {"lyrics": "it makes a difference \nwhen you walk through a room\r\nwith that worrisome smile \nroad weary perfume\r\nbut this isn't the place \n\nand it isn't the time\n\nfor this beautiful delusion \n\nthat is robbing me blind\n\n\n\ni want to know \n\ni want to know\n\nwill it make a difference \n\nwhen i go\n\n\n\nit makes a difference \n\nthat i'm feeling this way\n\nwith plenty to think about \n\nand so little to say\n\n\n\nexcept for this confession \n\nthat is poised on my lips\n\ni'm not letting go of God \n\nI'm just losing my grip\n\n\n\ni want to know \n\ni want to know\n\nwill it keep you guessing \n\nwhen i go\n\n\n\nwhat is a love \n\nif the love's not my own\n\nthis is not my home\n\nthis is lonely\n\nbut never alone\n\n\n\ni just want to hold you \n\nin my gaze for awhile\n\nso i can remember \n\nevery line around your smile\n\n\n\nthen i want to know \n\ni want to know\n\nwill it make a difference \n\nwhen I go", "source": "lyrics.ovh", "title": "When I Go", "album": "Films for Radio"}, "75954": {"lyrics": "i'm so tired in the mornings\r\ni try to go back\r\ni try to remember\r\nthe light appearing\r\nwithout warning\r\ntying up my hands\n\nlike i'm good for nothing\n\n\n\nif nothing else i can dream \n\ni can dream\n\ni'll never tell never tell \n\nall i've seen \n\nright in front of me\n\nlike the ghost of every thing that i could be\n\n\n\nfor the night sky is an ocean\n\nblack distant sea\n\nwashing up to my window\n\nall the stray dog night owl junkies\n\norphans vagabonds\n\nangels who lost their halos\n\n\n\nif nothing else i can dream \n\ni can dream\n\ni'll never tell never tell \n\nall i've seen \n\nright in front of me,\n\nlike the ghost of every thing that i could be\n\nin the cool and callous grip of reality\n\n\n\nwords in my head\n\nlike misfits after midnight \n\nbegging for a light\n\nwords left unsaid\n\nthey may never see the light of day\n\nand that may be okay\n\nif nothing else i can dream", "source": "lyrics.ovh", "title": "If Nothing Else", "album": "Films for Radio"}, "75962": {"lyrics": "i can't see my hands in front of my \nface on a night like this\r\ni just look back on my life \nand think of all i've missed\r\ni grew up south of here in towns\r\nthey tore apart for coal\n\nas if to excavate the darkest\n\nsecrets of my soul\n\n\n\nso it seems \n\nlife is just a troubled sea \n\nthat we sail for free\n\ndon't let me drown \n\nif the rest of the world's goin' down\n\nyou've got to breathe your breath in me\n\n\n\neverybody's story is more \n\ninteresting than mine\n\nit took me twenty-some-odd-years \n\nto see i'd been born blind\n\n\n\nso i just feel my way to you\n\ni try to keep you close\n\ni'm never very good at getting \n\nwhat I need the most\n\n\n\nso it seems \n\nlife is just a troubled sea \n\nthat we sail for free\n\ndon't let me drown \n\nif the rest of the world's goin' down\n\nyou've got to breathe your breath in me\n\n\n\nthe darkest part of every night \n\nis just before the dawn\n\nthe sun begins to rise \n\nwhen we admit that we were wrong\n\n\n\nso here i stumble home to you \n\nto find the words to use\n\nit seems the voices in my head \n\ni seldom get to choose\n\n\n\nso it seems \n\nlife is just a troubled sea \n\nthat we sail for free\n\ndon't let me drown", "source": "lyrics.ovh", "title": "Fairpoint Diary", "album": "Films for Radio"}, "75958": {"lyrics": "sitting in the rain alone\r\nlooking at a place that's gone\r\nboarded up my memories \nbut something's drawn me here again and i\r\ni cannot leave the past alone\r\nhoped that i would never find \n\nall the shit i left behind\n\nnow i find the child in me is going to remindme that i\n\ni can't forget my past for long\n\n\n\nso take a look outside yourself \n\nand tell me what you see\n\ni can't believe \n\nthat you won't see the change in me\n\n\n\ngive me strength to find the road that's lost in me\n\ngive me time to heal and build myself a dream\n\ngive me eyes to see the world surrounding me\n\ngive me strength to be only me\n\n\n\ni don't want to hear the things \n\nyou say you know all you've redeemed \n\n'cause i can't change what's come before \n\nbuild myself some better dreams \n\nand cast off the fear that holds me here\n\n\n\nso take a look outside yourself \n\nand tell me what you see\n\ni can't believe \n\nthat you won't see the change in me\n\n\n\ngive me strength to find the road that's lost in me\n\ngive me time to heal and build myself a dream\n\ngive me eyes to see the world surrounding me\n\ngive me strength to be only me", "source": "lyrics.ovh", "title": "Give Me Strength", "album": "Films for Radio"}, "75961": {"lyrics": "in this dream\r\nit is as easy as it seems\r\ni put you away at the end of the day\r\nin this dream\r\nthere are two hands untangling\r\nthe knots in my throat\n\nbut they won't go away\n\n\n\nso what about you\n\nwhatever you say\n\nwhy can't it be true\n\nwhatever you say\n\nbut this is no dream\n\nyou are the deaf ear listening\n\ni know what it means to be seen\n\nand not heard\n\nit's no dream\n\nyou are the blinded eye observing\n\nopen my mouth\n\nyou can finger your way to the words\n\n\n\ni'm talkin' 'bout you\n\nwhatever you say\n\nwhy can't it be true\n\nwhatever you say\n\n\n\nthere are some things i must let go\n\ni must let go\n\ni must let them go\n\njust keep on tellin' me i told you so\n\ni know i know i know i know\n\nwhatever you say\n\n\n\ni fall into bed\n\nthe whole horizon's turning red\n\nwriting our names with a needle anda thread\n\nstitching the clouds\n\nas if the wounded sky had bled\n\nall of these words that will never be said\n\nwithout you\n\nwhatever you say\n\nwhy can't it be true\n\nwhatever you say", "source": "lyrics.ovh", "title": "Whatever You Say", "album": "Films for Radio"}, "75957": {"lyrics": "i radio heaven\r\ni get mixed signals\r\ni move the antenna\r\ni switch the channels\r\ni lie in this bed\r\nmy satellite dish\n\nis there room in the universe\n\nfor one last wish\n\n(i say)\n\n\n\ndo you read me\n\nover\n\nyou wanna come \n\nover\n\n\n\ni guess i never told you\n\n'bout this life i'm livin'\n\nit's heaven versus hell\n\nin a split decision\n\nthis secret religion is\n\nthe best that i've found\n\ni radio heaven\n\nwhen no one's around\n\n(i say)\n\ndo you need me\n\nover\n\nyou wanna come \n\nover\n\n\n\nthis song is grinning\n\ngo on and undress it\n\nit's just the beginning\n\ngo on and possess it\n\nyou're no longer a child now\n\ndon't let them molest it\n\nthe wound is deep\n\ni'm just trying to confess it\n\n\n\nthe truth is i bleed you\n\nwhen these frequencies cut me\n\ni'm a slut with a mission\n\na singular vision\n\ni radio heaven\n\ni get mixed signals\n\ni move the antenna\n\ni switch the channels\n\n\n\ni radio heaven\n\ni get mixed signals\n\ni move the antenna\n\ni switch the channels\n\ni lie in this bed\n\nmy satellite dish\n\nis there room in the universe\n\nfor one last wish", "source": "lyrics.ovh", "title": "I Radio Heaven", "album": "Films for Radio"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

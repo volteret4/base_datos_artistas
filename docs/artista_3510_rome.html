@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROME — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / ROME</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><img src="/home/huan/gits/pollo/music-fuzzy/.content/artistas_img/ROME/image_1_unknown.jpg" alt="ROME" loading="lazy"></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">ROME</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Luxembourg</strong></span><span class="meta-chip">est. <strong>2005</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>14</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">neofolk</span><span class="tag">martial industrial</span><span class="tag">dark folk</span><span class="tag">apocalyptic folk</span><span class="tag">industrial</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/2hRgsNuAo7lhUqmrl25WD5" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.last.fm/music/Rome" target="_blank" rel="noopener">Last.fm</a><a class="ext-link" href="https://romestreetz.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Rome_(banda)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/9cc9a4f7-d11f-46c8-b97f-902b8a440cf4" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/268792" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Rome es una banda de neofolk de Luxemburgo fundada en noviembre de 2005. Está compuesta por el escritor y compositor Jérôme Reuter.</p><p>Después de su formación en 2005, a principios de 2006 firmó con el, extinto en 2014, sello discográfico Cold Meat Industry (CMI) llegando a producir sus tres primeros discos. En el año 2009 se unió al sello discográfico alemán Trisol Music Group GMBH.</p><p>Jérôme Reuter tocaba cuando fue joven en varias bandas de distinta índole, desde tocar la batería en grupos de black metal hasta formar su propia banda punk Mack Murphy &amp; The Inmates. De este último saldrían algunas de las canciones que hoy están en el repertorio de ROME.</p><p>Reuter afirma en sus entrevistas que nunca buscó fama ni dinero. También ha llegado a decir «Art is not about pleasing people» (el arte no está para satisfacer a la gente) en relación con que le gusta cambiar el sonido de su música antes que satisfacer a sus oyentes grabando el mismo disco una y otra vez.</p><p>ROME ha citado a Jacques Brel, Léo Ferré, Albert Camus y Jean Genet​ como influencias de su música. Su profunda marcada voz recuerda a Leonard Cohen.</p><p>También ha mencionado en varias ocasiones que la banda es apolítica. En una entrevista con la revista Heathen Harvest, Reuter dijo:</p><p>&quot;Solo he sido honesto en no creer en la existencia de un punto intermedio cuando hablamos de racismo y homofobia, por ejemplo. Y mi trabajo incluye muchas canciones que obviamente van contracorriente de alguna manera. Pero como has mencionado, no me gustaría que ROME fuese visto como una banda política. Eso empaña las cosas. Tampoco quiero hablar de política durante todo el tiempo. ROME no sigue una filosofía particular como otras bandas (no solo las underground). Mi inclinación izquierdista —o lo que sea que es— no es tan importante y no creo que la política debiera de ponerse en el camino de hacer buen arte.&quot; . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>1/60 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_464622','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">All My Dead Friends</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464578','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Berlin</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464621','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">CD Side 36</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464577','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Nera</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464579','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Confessions D&#x27;Un Voleur D&#x27;Ames</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464623','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">CD Side 45</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464580','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Masse Mensch Material</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464624','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">CD Side 53</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464625','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Elegy Sampler 61</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464581','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Flowers From Exile</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464582','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">To Die Among Strangers</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464629','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Abus 103</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464627','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">CD Side 58</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464628','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Elegy Sampler 66</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464584','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">L&#x27;Assassin</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464583','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Nos Chants Perdus</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464626','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Under The Weight Of Light</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464630','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Amphi Festival 2011</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464585','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Die Æsthetik Der Herrschaftsfreiheit</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464631','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Elegy Sampler 71</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464586','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">August Spies</div><div class="disco-sub">CD, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464590','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Die Æsthetik Der Herrschaftsfreiheit: Aufbruch / A Cross Of Wheat</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464588','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Die Æsthetik Der Herrschaftsfreiheit: Aufgabe / A Cross Of Flowers</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464591','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Die Æsthetik Der Herrschaftsfreiheit: Aufruhr / A Cross Of Fire</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464587','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Fester</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464633','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Fueled By Ramen: Summer Sampler</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464589','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Hell Money</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464632','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Promo Only Modern Rock Radio: July 2012</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464592','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Hate Us And See If We Mind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464618','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">(1985-1988) Live At The Hammocks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464593','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">A Passage To Rhodesia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464619','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Landeinwärts: In Memory Of Hermann Hesse</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464634','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Luxembourg Sounds Like...</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464635','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Amphi Festival 2015</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464594','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Anthology 2005-2015</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464596','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Coriolan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464595','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">The Hyperion Machine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464598','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Hansa Studios Session</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464597','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Stillwell</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464599','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Hall Of Thatch</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464600','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Hinter Den Mauern Der Stadt</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464620','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Just Go Away</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464602','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Le Ceneri Di Heliodoro</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464601','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">The Dublin Session</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464603','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">The Lone Furrow</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464605','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Der Rufer In Der Wüste Schweigt</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464604','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Hansa Studios Session II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464606','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Parlez-Vous Hate?</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464608','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Defiance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464607','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Hegemonikon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464610','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Gates Of Europe</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464609','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Live In Kyiv 2023</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464611','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">World In Flames</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464614','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Anthology 2016-2025</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_464612','1',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Civitas Solis</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_464612"><div class="tl-header"><span class="tl-header-name">Civitas Solis</span><span class="tl-header-info">Rock; Folk; Singer &amp; Songwriter · Trisol</span></div><div class="tl-song has-lyrics" data-song-id="99596"><span class="tl-num">1</span><span class="tl-title">La France Nouvelle</span><span class="tl-dur">3:18</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">In Brightest Black</span><span class="tl-dur">3:03</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Tomorrow We Live</span><span class="tl-dur">3:46</span></div><div class="tl-song has-lyrics" data-song-id="99604"><span class="tl-num">4</span><span class="tl-title">Food for Powder</span><span class="tl-dur">3:43</span></div><div class="tl-song has-lyrics" data-song-id="99603"><span class="tl-num">5</span><span class="tl-title">Ad Vindicta</span><span class="tl-dur">3:13</span></div><div class="tl-song has-lyrics" data-song-id="99601"><span class="tl-num">6</span><span class="tl-title">By Tradition</span><span class="tl-dur">3:34</span></div><div class="tl-song has-lyrics" data-song-id="99599"><span class="tl-num">7</span><span class="tl-title">Dannazione</span><span class="tl-dur">1:06</span></div><div class="tl-song has-lyrics" data-song-id="99598"><span class="tl-num">8</span><span class="tl-title">Bring Me the Head of Romanez</span><span class="tl-dur">2:55</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">The Western Wall</span><span class="tl-dur">3:58</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">White Flags</span><span class="tl-dur">3:36</span></div><div class="tl-song has-lyrics" data-song-id="99600"><span class="tl-num">11</span><span class="tl-title">Jupiter</span><span class="tl-dur">3:11</span></div><div class="tl-song has-lyrics" data-song-id="99605"><span class="tl-num">12</span><span class="tl-title">Mar&#x27;yana</span><span class="tl-dur">3:28</span></div><div class="tl-song has-lyrics" data-song-id="99602"><span class="tl-num">13</span><span class="tl-title">Men Against Time</span><span class="tl-dur">3:27</span></div><div class="tl-song " ><span class="tl-num">14</span><span class="tl-title">Herculaneum</span><span class="tl-dur">2:41</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_464615','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Terres De Sang: Rarities And Unreleased Tracks 2005-2025</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464616','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">The Dublin Session 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464613','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">The Hierophant</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464617','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">The Tower</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_464636','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Columbus Sampler</div><div class="disco-sub">CD, Album, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>5</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-06</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/1295955-rome-civitas-solis.php" target="_blank" rel="noopener">AOTY Summary - ROME - Civitas Solis (User: 75)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 75/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/albums-of-the-week-karen-o-danger-mouse-jack-savoretti-and-shy-fx-a4092891.html" target="_blank" rel="noopener">Albums of the week: Karen O &amp; Danger Mouse, Jack Savoretti and Shy FX | London Evening Standard | The Standard</a></div><div class=feed-snippet>Karen O &amp; Danger Mouse - Lux Prima  Karen Orzolek was perhaps the greatest performer to emerge from New York’s Noughties indie scene. Better known as Karen O, the singer with the Yeah Yeah Yeahs was a beer-spewing, microphone-abusing force of nature.   Yet you wouldn’t know it fr</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/psychedelic-porn-crumpets-and-now-for-the-whatchamacallit-album-review" target="_blank" rel="noopener">Psychedelic Porn Crumpets - And Now For The Whatchamacallit review • DIY Magazine</a></div><div class=feed-snippet>“I was too young to see Tame Impala and that innovative psych scene, but that sound’s still around. It’s like Perth’s gold nugget.” say   Psychedelic Porn Crumpets  , and they’re not lying - the city’s latest day-trippers sound positively fuzzed-out on their third album.      ‘Bi</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-underworld-strawberry-hotel/" target="_blank" rel="noopener">Album Review: Underworld – Strawberry Hotel – Beats Per Minute</a></div><div class=feed-snippet>[Smith Hyde Productions; 2024]     There was a weird moment in the middle of the 2000s when, all of a sudden, a lot of young people started abandoning popular music in favour of techno. There was a pseudo-intellectual posture to the entire movement, as if electronic music was aut</div></div><div class="feed-item"><div class="feed-meta"><span>2025-05-26</span><span>spillmagazine.com</span></div><div class="feed-title"><a href="https://spillmagazine.com/spill-album-review-future-islands-people-who-arent-there-anymore/" target="_blank" rel="noopener">SPILL ALBUM REVIEW: FUTURE ISLANDS - PEOPLE WHO AREN&#x27;T THERE ANYMORE - The Spill Magazine</a></div><div class=feed-snippet>FUTURE ISLANDS     PEOPLE WHO AREN’T THERE ANYMORE     4AD        It’s been a long wait for Future Islands’ latest effort, with it being four years since   their last release, the acclaimed   As Long As You Are  .   Thankfully, it only takes a few bars of title track “King Of Swe</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Luxembourg</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">2005</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">:Of the Wand &amp; the Moon:,Ordo Rosarius Equilibrio,Darkwood,By the Spirits,Spirit</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">neofolk,martial industrial,dark folk,apocalyptic folk,industrial</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Jérôme Reuter</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">1 tengo / 60 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">5</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">9</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://www.facebook.com/romeproject" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://api.discogs.com/artists/268792" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://en.wikipedia.org/wiki/Rome_(band)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">:Of the Wand &amp; the Moon:</div><div class="similar-item">Ordo Rosarius Equilibrio</div><div class="similar-item">By the Spirits</div><div class="similar-item">Darkwood</div><div class="similar-item">Sonne Hagal</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">ROME</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"99605": {"lyrics": "1 ContributorРусалка (Mermaid) Lyrics[Текст песни «Русалка»]\n\n[Куплет 1]\nНад болотом пляшут ветры\nОтражаются в воде\nПьяных сосен километры\nНикогда, никто, нигде\nНе простит мне эту слабость\nПокрывалом ватным сны\nНеба сумрачная сладость\nПодкрадётся со спины\n\nПросто она мёртвая, мёртвая\nПросто она мёртвая, мёртвая, мёртвая\nПросто она мёртвая, мёртвая\nПросто она мёртвая, мёртвая\nПросто она мёртвая, мёртвая, мёртвая\n\n[Припев]\nНад болотом стонет небо\nСеребрятся облака\nВ полуночном плясе мне бы\nРаствориться на века\nМне и вечности не жалко\nЖалость смерти не к лицу\nПотанцуй со мной, русалка\nПотанцуй, танцуй, танцуй\n\n\nОй да тоска болотная белоглазая\nОй да русалка мёртвая, одинокая\nПросто она мёртвая, мёртвая\nТретьего дня после похорон волки выли\nСидит на болоте, зовёт\nПросто она мёртвая, мёртвая, мёртвая\n\nПросто я мёртвая\nПросто я мёртвая\nПросто я мёртвая\nПросто я мёртвая\nПросто я мёртвая\nПросто я мёртвая\nПросто я мёртвая\nПросто я мёртвая, мёртвая", "source": "Genius", "title": "Mar'yana", "album": "Civitas Solis"}, "99604": {"lyrics": "3 ContributorsFood for Powder Lyrics[Verse 1]\nThrough the bloods of the ages\nWe would hear the bugle’s call\nAnd as iron wind rages\nWe’ll fight and perish evermore\nAre our visions ever clear?\nDo we feel the rending spear?\nPlay the hero, play the knave\nWe will each find a grave\n\n[Chorus]\nAs food for powder\nGold we gave for iron (food for powder)\nAnd blood for oil (food for powder)\nBut you and me, all we will ever be (food for powder)\nIs food for powder (is food for powder)\n\n[Verse 2]\nWith hell aflame within us\nWe’ll battle as of yore\nAnd on every field of honour\nWe will die once more\nThrough the bloods of the ages (through the bloods of the ages)\nWe will hear the bugle’s call (we will hear the bugle’s call)\nAnd when iron wind rages (and when iron wind rages)\nWe fight and perish evermore\n\n\n[Chorus]\nAs food for powder\nGold we gave for iron (food for powder)\nAnd blood for oil (food for powder)\nBut you and me, all we will ever be (food for powder)\nIs food for powder (is food for powder)\nFood for powder\nFood for powder\nFood for powder\n\n[Bridge]\n[?]\nTo feed the dogs of war\n\n[Chorus]\nFood for powder\nGold we gave for iron (food for powder)\nAnd blood for oil (food for powder)\nBut you and me, all we will ever be (food for powder)\nIs food for powder (is food for powder)\nFood for powder\nFood for powder\nFood for powder", "source": "Genius", "title": "Food for Powder", "album": "Civitas Solis"}, "99603": {"lyrics": "2 ContributorsAd Vindicta Lyrics[Verse 1]\nThink of the fathers all dead and done\nBroken by grief for all the sons gone\nThink of the mothers, all of them done\nLeft in the ruins still holding on\n\n[Chorus]\nSing with me, devils, sing me this song\nOf all paths untrodden, all dreams wronged\nSing with me, devils, sing me this song\nOf all paths untrodden, all dreams wronged\n\n[Verse 2]\nThink of the brothers all dead and done\nTorn to pieces, forever gone\nThink of the soldiers, all of them gone\nCovered with flowers, еach and every one\n\n[Chorus]\nSing with mе, devils, sing me this song\nOf all paths untrodden, all dreams wronged\nSing with me, devils, sing me this song\nOf all paths untrodden, all dreams wronged\n\n[Hook]\nAd vindicta!\nAd vindicta!\n\n\n[Verse 3]\nThink of the fathers all dead and done\nBroken by grief for all the sons gone\nThink of the mothers, all of them done\nLeft in the ruins still holding on\n\n[Chorus]\nSing with me, devils, sing me this song\nOf all paths untrodden, all dreams wronged\nSing with me, devils, sing me this song\nOf all paths untrodden, all dreams wronged\n\n[Outro]\nAd vindicta!\nAd vindicta!\nAd vindicta!\nAd vindicta!", "source": "Genius", "title": "Ad Vindicta", "album": "Civitas Solis"}, "99602": {"lyrics": "2 ContributorsMen Against Time Lyrics[Verse 1]\nI am stuck in the middle in your silent life\nSo solve me this riddle, is this goodbye?\nMen against time\nYou men against time\n\n[Verse 2]\nAnd now all that was left of us was lied away\nAnd I didn’t think it precious until today\nMen against time\nAre we men against time?\n\n[Verse 3]\nAnd in clay and wind, in flood and fire\nWe weep and whisper of this one desire\nMen against time\nTo be men against time\n\n[Verse 4]\nOur love is reborn a beast so quick and keen\nWhere the sword of Achilles will still sweep\nMen against time\nWe arе men against time\n\n[Verse 5]\nI am stuck in the middlе so tell me which way\nSolve me this riddle, does this all make us\nMen against time?\nMen against time\n\n\n[Chorus]\nHoly Europe\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nHoly Europe (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nHoly Europe (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nHoly Europe (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nHoly Europe (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nHoly Europe (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)\nI only knew you in passing! (I only knew you in passing)", "source": "Genius", "title": "Men Against Time", "album": "Civitas Solis"}, "99601": {"lyrics": "3 ContributorsBy Tradition Lyrics[Verse 1]\nYou tyrants shall bleed as Caesar bled (by tradition)\nUpon the stones of Rome\nThese words better heed whoever has led\nHis troops into our home (by tradition)\nWhere are your priests? Where are your kings?\nThe axe is sceptre still\nWe hold the world in awe by deeds of war (by tradition)\nAnd an iron will\n\n[Chorus]\nMuss es sein? Es muss sein!\nMuss es sein?\nMuss es sein? Es muss sein!\nEs muss sein!\n\n[Verse 2]\nTrace your fate in the iron game\nAs Europe sinks in storms of flame (by tradition)\nNot scarеd to die on scaffold high\nBy land and flood we write in blood\n\n[Chorus]\nMuss еs sein? Es muss sein!\nMuss es sein?\nMuss es sein? Es muss sein!\nEs muss sein!\nMuss es sein? Es muss sein!\nMuss es sein?\nMuss es sein? Es muss sein!\nEs muss sein!\n(Muss es sein?\nMuss es sein?)\n\n\n[Verse 3]\n(By tradition)\nYou tyrants shall bleed as Caesar bled (by tradition)\nUpon the stones of Rome\nThese words better heed whoever has led\nHis troops into our home (by tradition)\nWhere are your priests? Where are your kings?\nThe axe is sceptre still\nWe hold the world in awe by deeds of war (by tradition)\nAnd an iron will\n\n[Chorus]\nMuss es sein? Es muss sein!\nMuss es sein?\nMuss es sein? Es muss sein!\nEs muss sein!\nMuss es sein? Es muss sein!\nMuss es sein?\nMuss es sein? Es muss sein!\nEs muss sein!\nMuss es sein? Es muss sein!\nMuss es sein?\nMuss es sein? Es muss sein!\nEs muss sein!\nMuss es sein? Es muss sein!\nMuss es sein?\nMuss es sein? Es muss sein!\nEs muss sein!", "source": "Genius", "title": "By Tradition", "album": "Civitas Solis"}, "99600": {"lyrics": "3 ContributorsJupiter Lyrics[Verse 1]\nGold must pass through fire\nAnd through fire we shall go, too\nAnd raise our banner higher\nFor the love and land that we once knew\nAnd in their season\nOur sun will cause the swords to rise\nGive me just one more reason\nTo make this sleeping beast unseal their eyes\n\n[Chorus]\nThis is war!\nUnto the breach!\nThis is war!\nDraw tears of iron on Jupiter’s cheek\nThis is war!\nSo may hell grant us\nThis is war!\nWhat love did seek\n\n[Verse 2]\nGold must pass through fire\nAnd through fire we shall go\nAnd raise our banner higher\nFor the love and land that we know\nAnd through this sеason\nCause swords to rise and reign anеw\nWe don’t need any more reason\nTo make these beasts unseal their eyes to you\n\n\n[Chorus]\nThis is war!\nUnto the breach!\nThis is war!\nDraw tears of iron on Jupiter’s cheek\nThis is war!\nSo may hell grant us\nThis is war!\nWhat love did seek\n\n[Bridge]\nThe furies they roused are not yet still\nDid we get frightened into this war?\nDid we get frightened into this kill?\nThe furies they roused are not yet still\nDid we get frightened into this war?\nDid we get frightened?\nDid we get frightened?\n\n[Verse 3]\nGold must pass through fire\nAnd through fire we shall go, too\nAnd raise our banner higher\nFor the love and land that we once knew\nAnd in their season\nOur sun will cause the swords to rise\nGive me just one more reason\nTo make this sleeping beast unseal their eyes\n\n\n[Chorus]\nThis is war!\nUnto the breach!\nThis is war!\nDraw tears of iron on Jupiter’s cheek\nThis is war!\nSo may hell grant us\nThis is war!\nWhat love did seek\nThis is war!\nUnto the breach!\nThis is war!\nDraw tears of iron on Jupiter’s cheek\nThis is war!\nSo may hell grant us\nThis is war!\nWhat love did seek", "source": "Genius", "title": "Jupiter", "album": "Civitas Solis"}, "99599": {"lyrics": "2 ContributorsDannazione LyricsWhoever has pronounced a curse\nWith his tongue wined out a curse\nWith his lips has mumbled out a curse\nWith his teeth has bitten off a curse\nMay the stones pronounce a curse on him\nHe that has melted anyone\nMay the bolder stones melt him\nHe that has roasted anyone\nMay the flat stones roast\nHe that caused injury\nMay an atrophy injure him\nWhoever may have born a grudge\nMay the grave bear him a grudge\nWhoever has bewitchment used\nOn him may death bewitchment use\nMay his tongue rot off\nHis mouth get overgrown with moss", "source": "Genius", "title": "Dannazione", "album": "Civitas Solis"}, "99598": {"lyrics": "4 ContributorsBring Me the Head of Romanez Lyrics[Verse 1]\nThe masons tamed the stones to make a jail for you\nSo mine your courage, boy, I am coming through\nWhen first under fire, you do nothing but duck\nSo be thankful you’re alive, but don’t trust your luck\n\n[Chorus]\nBring me the head of Romanez!\nBring me the head of Romanez!\n\n[Verse 2]\nI stand fast even when my hand is forced by swine\nGrow up, kid, and see: the realm is mine\nWith every crown comes a guillotine, time to taste the blade\nThus to all thieves who steal a name\n\n[Chorus]\nBring me thе head of Romanez! (Bring me his hеad!)\nBring me the head of Romanez! (Bring me his head!)\nBring me the head of Romanez! (Bring me his head!)\nBring me the head of Romanez! (Bring me his head!)\nBring me the head of Romanez!\nBring me his head!", "source": "Genius", "title": "Bring Me the Head of Romanez", "album": "Civitas Solis"}, "99596": {"lyrics": "4 ContributorsLa France Nouvelle Lyrics[Verse 1]\nAll pledged to things as they had been\nAs they were and shall remain\nAre you to meet your new owners yet?\nCan't run a country on regret\nWhere once just none seemed amiss\nSo how has it now come to this?\nThus spoke the anywhere\nThus spoke the Atlanticist\n\n[Chorus]\nAre we sure this blaze\nSet to burn our city? (La France)\nWill not bring light to it? (La France)\nThis one you cannot cancel\nLiving on rights they never give (La France)\nIn return\nNow pity (La France)\nIs quite thе sorry counsel (La France)\nIs but a sorry counsel\nThis onе you shouldn't cancel\n\n[Post-Chorus]\nLa France Nouvelle\nLa France Nouvelle\nLa France Nouvelle\n\n\n[Verse 2]\nAre you pledged to what was as to what will?\nAre you to meet your new masters still?\nWho remembers the fortress as a warm place\nAnd longs for a realm full of grace\nYou're one of them, are you not?\nYou hope the rumour will die young\nBut sometimes a flare goes up\nAnd you see where everyone has gone\n\n[Chorus]\nAre we sure this blaze\nSet to burn our city? (La France)\nWill not bring light to it? (La France)\nThis one you cannot cancel\nLiving on rights they never give (La France)\nIn return\nNow pity (La France)\nIs quite the sorry counsel (La France)\nIs but a sorry counsel\nThis one you shouldn't cancel\n\n[Post-Chorus]\nLa France Nouvelle\nLa France Nouvelle\nLa France Nouvelle\n\n\n[Bridge]\nThey set their blackest flag (La France Nouvelle)\nWithin the very soul (La France Nouvelle)\nOf this land once soft (La France Nouvelle)\nSoft and virginal (La France Nouvelle)\nTo violate our core (La France Nouvelle)\nIn this spiritual war (La France Nouvelle)\nAgainst the consensus (La France Nouvelle)\nWill you stand against  us? (La France Nouvelle)\nBy her own charity slain (La France Nouvelle)\nSpat upon and beheaded (La France Nouvelle)\nWas it all in vain (La France Nouvelle)\nThis new life so dreaded (La France Nouvelle)\n\n[Outro]\nLa France Nouvelle\nLa France Nouvelle\nLa France Nouvelle\nLa France Nouvelle\nLa France Nouvelle", "source": "Genius", "title": "La France Nouvelle", "album": "Civitas Solis"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

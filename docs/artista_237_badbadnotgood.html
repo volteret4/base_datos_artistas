@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BADBADNOTGOOD — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / BADBADNOTGOOD</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">B</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">BADBADNOTGOOD</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Canada</strong></span><span class="meta-chip">est. <strong>2010</strong></span><span class="meta-chip"><strong>5</strong> álbumes en colección</span><span class="meta-chip"><strong>68</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">jazz</span><span class="tag">experimental</span><span class="tag">Hip-Hop</span><span class="tag">instrumental hip-hop</span><span class="tag">Avant-Garde</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/65dGLGjkw3UbddUg2GKQoZ" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="http://www.youtube.com/user/BADBADNOTGOOD" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://badbadnotgoodofficial.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/BadBadNotGood" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/754294d5-d7d2-4ea2-8184-1dcaaf55a56f" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/2468526" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>BadBadNotGood (BBNG) es un trío musical de  jazz y hip hop instrumental originario de Toronto, Canadá. El grupo incluye a Matthew Tavares en el teclado, Chester Hansen en el bajo y Alexander Sowinski en la batería. Son conocidos por sus interpretaciones de canciones de hip hop y sus colaboraciones con Tyler, The Creator, Leland Whitty, y Frank Ocean.</p><p>Matthew Tavares, Alexander Sowinski, y Chester Hansen se conocieron en 2010 durante un programa de jazz en el Humber College. Los tres jóvenes se unieron por su amor a la música hip hop incluyendo a MF DOOM y Odd Future. Hansen toca el bajo acústico y eléctrico mientras que Sowinski, quien utiliza una máscara de cerdo durante las presentaciones, está en la batería y el sampler. Tavares completó el trío con un Prophet &#x27;08 y un piano eléctrico.</p><p>. User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>4/67 en Discogs · 5 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_199666','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">BBNG2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199714','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Digging The Blogosphere</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199683','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Man With The Iron Fists - Original Motion Picture Soundtrack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199715','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Digging The Blogosphere 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199685','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Doris</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199667','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Hedron</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199681','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Key To The Kuffs (Butter Edition)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199716','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">LateNightTales</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199684','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Old</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199682','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Bookhead EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_199668','1',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">III</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_199668"><div class="tl-header"><span class="tl-header-name">III</span><span class="tl-header-info">Electronic · Beat Records</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Triangle</span><span class="tl-dur">3:47</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Can’t Leave the Night</span><span class="tl-dur">4:39</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Confessions</span><span class="tl-dur">5:00</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Kaleidoscope</span><span class="tl-dur">7:06</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Eyes Closed</span><span class="tl-dur">5:58</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Hedron</span><span class="tl-dur">5:41</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Differently, Still</span><span class="tl-dur">4:43</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Since You Asked Kindly</span><span class="tl-dur">4:41</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">CS60</span><span class="tl-dur">6:55</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Sustain</span><span class="tl-dur">6:28</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_199670','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Seasons</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199669','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Six Degrees</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199717','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Fresh Meat (15 Tracks Of The Best New Music)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199701','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Pilgrim&#x27;s Paradise</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199686','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Por Vida</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199718','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Rough Trade Shops: Hip Hop 2015 (Beats, Bass + Rhymes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199671','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Sour Soul</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199687','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">99.9%</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199688','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Fireplace: TheNotTheOtherSide</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199721','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">For Films - Selected Tracks For Moving Pictures: Edit. 18</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_199672','1',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">IV</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_199672"><div class="tl-header"><span class="tl-header-name">IV</span><span class="tl-header-info">Jazz · Innovative Leisure</span></div><div class="tl-song has-lyrics" data-song-id="77976"><span class="tl-num">1</span><span class="tl-title">And That, Too</span><span class="tl-dur">4:31</span></div><div class="tl-song has-lyrics" data-song-id="77985"><span class="tl-num">2</span><span class="tl-title">Speaking Gently</span><span class="tl-dur">4:07</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Time Moves Slow</span><span class="tl-dur">4:33</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Confessions, Pt. II</span><span class="tl-dur">6:24</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Lavender</span><span class="tl-dur">3:20</span></div><div class="tl-song has-lyrics" data-song-id="77983"><span class="tl-num">6</span><span class="tl-title">Chompy’s Paradise</span><span class="tl-dur">3:51</span></div><div class="tl-song has-lyrics" data-song-id="77986"><span class="tl-num">7</span><span class="tl-title">IV</span><span class="tl-dur">6:59</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Hyssop of Love</span><span class="tl-dur">3:15</span></div><div class="tl-song has-lyrics" data-song-id="77978"><span class="tl-num">9</span><span class="tl-title">Structure No. 3</span><span class="tl-dur">4:08</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">In Your Eyes</span><span class="tl-dur">4:07</span></div><div class="tl-song has-lyrics" data-song-id="77979"><span class="tl-num">11</span><span class="tl-title">Cashmere</span><span class="tl-dur">4:46</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_199722','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Legrandmix 2016</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199719','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">ME-CD Nr. 0816</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199720','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Nova Tunes 3.4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199702','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">The Healing Component</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199673','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Up (Bonus Track)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199692','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Damn</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199723','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Diggin&#x27; Nights</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199675','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">LateNightTales</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199724','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">LateNightTales - The Cover Versions (2017 Edition)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199674','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Lavender (Nightfall Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199691','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Neva Left</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199703','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Stillness In Wonderland</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199690','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Strength Of A Woman</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199689','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">You Only Live 2wice</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199694','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Black Panther The Album (Music From And Inspired By)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199695','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Brainfeeder X</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199725','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Café Del Mar Volumen Veinticuatro</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199693','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Isolation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199704','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Nocturnal Souls</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199676','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Tried</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199726','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">All Back To Michael&#x27;s - The Music That Made Kiwanuka!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199727','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Back To Mine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199728','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Café Del Mar Volumen Veinticinco</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199729','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">KCRW Morning Becomes Eclectic: Live From The Basement</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199730','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Nova Autour Du Monde</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199705','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Think Big Inc Mix Show Vol. 3 (Orange Drops)</div><div class="disco-sub">CD, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199696','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Grand Theft Audio Volume 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199706','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">It Is What It Is</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199707','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Alpha</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199697','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Freudian</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_199677','1',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Talk Memory</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_199677"><div class="tl-header"><span class="tl-header-name">Talk Memory</span><span class="tl-header-info">Jazz · Innovative Leisure</span></div><div class="tl-song has-lyrics" data-song-id="78025"><span class="tl-num">1</span><span class="tl-title">Signal From the Noise</span><span class="tl-dur">9:02</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Unfolding (Momentum 73)</span><span class="tl-dur">4:30</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">City of Mirrors</span><span class="tl-dur">3:50</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Beside April</span><span class="tl-dur">5:13</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Love Proceeding</span><span class="tl-dur">5:25</span></div><div class="tl-song has-lyrics" data-song-id="78022"><span class="tl-num">6</span><span class="tl-title">Timid, Intimidating</span><span class="tl-dur">6:17</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Beside April (reprise)</span><span class="tl-dur">1:40</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Talk Meaning</span><span class="tl-dur">6:14</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_199678','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">The Chocolate Conquistadors</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199708','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">The Truth To Power Project</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199709','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Forever Story</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199710','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Yesterday Is Heavy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199712','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Excelsior</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199698','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Never Enough</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199679','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">New Heart Designs</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199711','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Portrait Of A Dog</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199732','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">The Features</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199699','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Everyone’s Getting Involved: A Tribute To Talking Heads’ Stop Making Sense</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199713','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Hella (˃̣̣̥╭╮˂̣̣̥) ✧ ♡ ‧º·˚</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_199680','1',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Mid Spiral</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_199680"><div class="tl-header"><span class="tl-header-name">Mid Spiral</span><span class="tl-header-info">Unknown · Innovative Leisure</span></div><div class="tl-song has-lyrics" data-song-id="78041"><span class="tl-num">1</span><span class="tl-title">Eyes On Me</span><span class="tl-dur">4:41</span></div><div class="tl-song has-lyrics" data-song-id="78033"><span class="tl-num">1</span><span class="tl-title">First Love</span><span class="tl-dur">4:45</span></div><div class="tl-song has-lyrics" data-song-id="78028"><span class="tl-num">1</span><span class="tl-title">Playgroup</span><span class="tl-dur">6:55</span></div><div class="tl-song has-lyrics" data-song-id="78037"><span class="tl-num">2</span><span class="tl-title">Audacia</span><span class="tl-dur">3:31</span></div><div class="tl-song has-lyrics" data-song-id="78030"><span class="tl-num">2</span><span class="tl-title">Juan’s World</span><span class="tl-dur">4:23</span></div><div class="tl-song has-lyrics" data-song-id="78042"><span class="tl-num">2</span><span class="tl-title">Take Me With You</span><span class="tl-dur">3:18</span></div><div class="tl-song has-lyrics" data-song-id="78034"><span class="tl-num">3</span><span class="tl-title">Celestial Hands</span><span class="tl-dur">5:33</span></div><div class="tl-song has-lyrics" data-song-id="78029"><span class="tl-num">3</span><span class="tl-title">Taco Taco</span><span class="tl-dur">2:13</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Weird &amp; Wonderful</span><span class="tl-dur">4:46</span></div><div class="tl-song has-lyrics" data-song-id="78043"><span class="tl-num">4</span><span class="tl-title">Mid Spiral</span><span class="tl-dur">3:51</span></div><div class="tl-song has-lyrics" data-song-id="78031"><span class="tl-num">4</span><span class="tl-title">Sétima Regra</span><span class="tl-dur">5:31</span></div><div class="tl-song has-lyrics" data-song-id="78032"><span class="tl-num">4</span><span class="tl-title">Ways of Seeing</span><span class="tl-dur">5:32</span></div><div class="tl-song has-lyrics" data-song-id="78040"><span class="tl-num">5</span><span class="tl-title">Last Laugh</span><span class="tl-dur">3:08</span></div><div class="tl-song has-lyrics" data-song-id="78026"><span class="tl-num">5</span><span class="tl-title">Sunday Afternoon’s Dream</span><span class="tl-dur">3:36</span></div><div class="tl-song has-lyrics" data-song-id="78035"><span class="tl-num">5</span><span class="tl-title">White Light</span><span class="tl-dur">3:23</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Best Left Unsolved</span><span class="tl-dur">5:26</span></div><div class="tl-song has-lyrics" data-song-id="78027"><span class="tl-num">6</span><span class="tl-title">Rewind Your Mind</span><span class="tl-dur">4:49</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Your Soul &amp; Mine</span><span class="tl-dur">4:17</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_199700','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Do It Afraid</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_199731','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Cut Choice</div><div class="disco-sub">CD, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/957875-badbadnotgood-mid-spiral-chaos.php" target="_blank" rel="noopener">AOTY Summary - BADBADNOTGOOD - Mid Spiral (User: 73)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 73/100 (based on 0 ratings)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/14725-badbadnotgood-iii.php" target="_blank" rel="noopener">AOTY Summary - BADBADNOTGOOD - III (User: 79/Critic: 71)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 79/100 (based on 2014 ratings) Critic Score: 71/100 (based on 11 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/iii/badbadnotgood" target="_blank" rel="noopener">Metacritic Summary - BADBADNOTGOOD - III (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 8 critic reviews Distribution: +6 ±8 -8</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/55125-badbadnotgood-iv.php" target="_blank" rel="noopener">AOTY Summary - BADBADNOTGOOD - IV (User: 79/Critic: 75)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 79/100 (based on 2016 ratings) Critic Score: 75/100 (based on 27 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/iv/badbadnotgood" target="_blank" rel="noopener">Metacritic Summary - BADBADNOTGOOD - IV (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 17 critic reviews Distribution: +13 ±17 -17</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>crackmagazine.net</span></div><div class="feed-title"><a href="https://crackmagazine.net/article/music/badbadnotgood-iv/" target="_blank" rel="noopener">BADBADNOTGOOD - IV | Crack Magazine</a></div><div class=feed-snippet>06									     10              BADBADNOTGOOD     IV     Innovation Leisure         										01.08.16     While hip-hop has a long history of borrowing from jazz, until recent years it’s been hard to think of stand-out examples of this dynamic in reverse. Toronto four-piece BADB</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>nowtoronto.com</span></div><div class="feed-title"><a href="https://nowtoronto.com/music/album-reviews/badbadnotgood-IV/" target="_blank" rel="noopener">BADBADNOTGOOD - NOW Magazine</a></div><div class=feed-snippet>An interesting early anecdote in BADBADNOTGOOD’s career begins with the then trio’s Humber College jazz instructors questioning the musical value of their jazz cover of Odd Future’s AssMilk. It ends with the band uploading the performance online, going viral and launching a caree</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/badbadnotgood-iv-album-review" target="_blank" rel="noopener">BADBADNOTGOOD - IV review • DIY Magazine</a></div><div class=feed-snippet>There isn’t another remix quite like Toronto group BADBADNOTGOOD’s spin on Future Islands’ ‘  Seasons (Waiting on You)  ’. Arriving at a point where the song’s popularity was at a peak - Samuel T. Herring’s dance moves a verified meme - they managed to invent something entirely n</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/19513/reviews/4150205" target="_blank" rel="noopener">Album Review: Badbadnotgood - IV / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>The meteoric rise of   BADBADNOTGOOD   can be traced to one conceit: the convergence of high-brow jazz with low-brow culture, i.e. hip hop, video games, pig masks. For their first two albums, any conversation about the trio began and ended there, with Alex Sowinski’s head-bobbing</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/badbadnotgood-iv/" target="_blank" rel="noopener">BADBADNOTGOOD - IV | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>BADBADNOTGOOD – IV                                                       A strange and seductive fourth outing...                                                     18 · 07 · 2016                                                      We&#x27;re happy to say that hip-hop loving jazzy o</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/22109-iv/" target="_blank" rel="noopener">BADBADNOTGOOD: IV Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Five years ago, Canada’s BADBADNOTGOOD, then a trio, uploaded a shaky black-and-white clip of them playing jazz interpolations of Odd Future songs onto YouTube. (Most prominent among them was raucous rendition of “Orange Juice.”) They played the suite for their</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2016/07/review-badbadnotgood-iv/" target="_blank" rel="noopener">Review: BADBADNOTGOOD, &#x27;IV&#x27;</a></div><div class=feed-snippet>INDIO, CA - APRIL 23:  (L-R) Musician Chester Hansen, Alexander Sowinski, Leland Whitty and Matthew Tavares of BADBADNOTGOOD perform onstage during day 2 of the 2016 Coachella Valley Music &amp;amp; Arts Festival Weekend 2 at the Empire Polo Club on April 23, 2016 in Indio, Californi</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2016/07/07/badbadnotgood-iv/" target="_blank" rel="noopener">BADBADNOTGOOD: IV - Spectrum Culture</a></div><div class=feed-snippet>Casual fans may know Toronto’s BADBADNOTGOOD  from collaborations with rappers like Tyler the Creator, Ghostface Killah and Earl Sweatshirt. But when left to its own devices, as on its latest album   IV  , the band typically skews towards a musty, smoky improvisational jazz. Even</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2016/07/album-review-badbadnotgood-iv/" target="_blank" rel="noopener">Album Review: BadBadNotGood - IV</a></div><div class=feed-snippet>Ghostface Killah has a lot of different superpowers. He paints narratives as easily as his heroic counterpart Iron Man takes down bad guys. And like Tony Stark boasts a genius-level understanding of thermonuclear astrophysics, Ghost’s finely tuned ear for a sample is superhuman. </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2016/jul/10/badbadnotgood-iv-review-genre-blurring-innovation" target="_blank" rel="noopener">Badbadnotgood: IV review – overflowing with ideas | Jazz | The Guardian</a></div><div class=feed-snippet>N  ot your typical modern jazz quartet, Toronto’s   Badbadnotgood   had long incorporated elements of hip-hop into their sound even before   Sour Soul  , last year’s excellent hook-up with Ghostface Killah. The follow-up continues that theme of genre-blurring collaboration – most</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>irishtimes.com</span></div><div class="feed-title"><a href="https://www.irishtimes.com/culture/music/album-of-the-day-badbadnotgood-s-iv-sticky-intricate-meticulous-1.2721608" target="_blank" rel="noopener">Album of the Day: Badbadnotgood’s IV - sticky, intricate, meticulous – The Irish Times</a></div><div class=feed-snippet>IV              Artist:     BADBADNOTGOOD  Genre:     Electronic  Label:     Innovative Leisure  Badbadnotgood&#x27;s adventures in sound have been ones to note. Between their three albums to date and collaborations with the likes of Ghostface Killah (last year&#x27;s Wu-enhanced   So</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/badbadnotgood-iv" target="_blank" rel="noopener">BadBadNotGood carve out their very own slice of jazz on IV | The Line of Best Fit</a></div><div class=feed-snippet>BBNG1  ’s &quot;Glasper&quot; is a homage to the modern jazz pianist who’s famed for his compositions and covers alike. But BBNG’s moody homage is top and tailed with a spoken intro by unlikely idol Tyler the Creator, and features an outro of BBNG drummer Alex Sowinski ranting about jazz s</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>themusic.com.au</span></div><div class="feed-title"><a href="https://themusic.com.au/reviews/badbadnotgood-iv-jonty-czuchwicki/3pPx8PPy9fQ/30-06-16" target="_blank" rel="noopener">Album Review: BADBADNOTGOOD - IV</a></div><div class=feed-snippet>More BadBadNotGood     BADBAGNOTGOOD&#x27;s   IV   opens with an air of mystery; the slow-moving   And That, Too   introduces the record&#x27;s heightened focus on the brass section and demonstrates that the instrumental jazz group have opened up to modernised production styles, with the e</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/badbadnotgood-iv" target="_blank" rel="noopener">BADBADNOTGOOD │ Exclaim!</a></div><div class=feed-snippet>BADBADNOTGOOD&#x27;s fourth band-only album, appropriately titled   IV,   is the Toronto-based jazz band at their most versatile — not an easy feat, considering their long list of diverse projects.   IV   is the group&#x27;s first record to feature vocalists, as well as their first album w</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theskinny.co.uk</span></div><div class="feed-title"><a href="https://www.theskinny.co.uk/music/reviews/albums/badbadnotgood-iv" target="_blank" rel="noopener">BadBadNotGood: IV - Album Review - The Skinny</a></div><div class=feed-snippet>Album title:              IV               Artist:              BadBadNotGood               Label:              Innovative Leisure               Release date:              8 Jul                  BadBadNotGood have made some savvy choices. Saxophonist Leland Whitty has joined the </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/danny-brown-quaranta/" target="_blank" rel="noopener">Danny Brown - Quaranta | Reviews | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>If you listen to   Danny Brown’s podcast   –   the Danny Brown Show   – as much as I do, one of the things you can’t ignore is how often he alludes to his continued struggles with substance and alcohol abuse and his citation of arriving late to the music industry as a key reason </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/thundercat-it-is-what-it-is/" target="_blank" rel="noopener">Thundercat: It Is What It Is Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Thundercat the bassist and Thundercat the lyricist arise from separate sides of Stephen Bruner’s brain. The former is a fleet-fingered virtuoso, plucking out lines as dazzling and complex as a star system. The words on top of those basslines, meanwhile, are far</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/thundercat-it-is-what-it-is-review/" target="_blank" rel="noopener">Thundercat — It Is What It Is | The Quietus</a></div><div class=feed-snippet>It Is What It Is     With stomping bass lines and celestial synths, Thundercat&#x27;s It Is What It Is makes an expansive record for intensive times, finds Zara Hedderman                    “Hi, Hello? Is anybody there? Let me know if you can hear me. It feels so cold and so alone.”  </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>theskinny.co.uk</span></div><div class="feed-title"><a href="https://www.theskinny.co.uk/music/reviews/albums/thundercat-it-is-what-it-is" target="_blank" rel="noopener">Thundercat album review: It Is What It Is - The Skinny</a></div><div class=feed-snippet>Thundercat returns in a laid-back mood on fourth album It Is What It Is, joined by an extensive cast of collaborators     ★  ★  ★  ★        | 30 Mar 2020              Album title:              It Is What It Is               Artist:              Thundercat               Label:    </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/thundercat-it_is_what_it_is" target="_blank" rel="noopener">Thundercat │ Exclaim!</a></div><div class=feed-snippet>There is perhaps no better album with which to face our current uncertainty than   Thundercat  &#x27;s   It Is What It Is  . Filled with gentle reflections on love and loss, mixed in with the star bassist&#x27;s signature sense of humour and funky beats, it is exactly the record the world </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/388857-badbadnotgood-talk-memory.php" target="_blank" rel="noopener">AOTY Summary - BADBADNOTGOOD - Talk Memory (User: 77/Critic: 76)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 77/100 (based on 2021 ratings) Critic Score: 76/100 (based on 21 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/talk-memory/badbadnotgood" target="_blank" rel="noopener">Metacritic Summary - BADBADNOTGOOD - Talk Memory (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 15 critic reviews Distribution: +12 ±15 -15</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/album/badbadnotgood-talk-memory-review-3063937" target="_blank" rel="noopener">BADBADNOTGOOD – &#x27;Talk Memory&#x27; review: technically dazzling jazz</a></div><div class=feed-snippet>NME Review:  Minus founding member Matthew Tavares, the now-trio eschew the hookiness of old in favour of considered jam sessions that only occasionally soar  BADBADNOTGOOD are a musical oddity. An instrumental jazz band who broke through with covers of Odd Future tracks in 2011,</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>independent.co.uk</span></div><div class="feed-title"><a href="https://www.independent.co.uk/arts-entertainment/music/reviews/sam-fender-review-badbadnotgood-album-b1933968.html" target="_blank" rel="noopener">Album reviews: Sam Fender – Seventeen Going Under and BadBadNotGood – Talk Memory | The Independent</a></div><div class=feed-snippet>Sam Fender –   Seventeen Going Under  ★★★★☆  We live in a toxic world, according to Sam Fender. We’re politicised, polarised and in a permanent state of anxiety. Why not celebrate surviving all that, he seems to say on his second album,   Seventeen Going Under.  Fender broke thro</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>crackmagazine.net</span></div><div class="feed-title"><a href="https://crackmagazine.net/article/album-reviews/badbadnotgood-talk-memory/" target="_blank" rel="noopener">BADBADNOTGOOD – &#x27;Talk Memory&#x27; review</a></div><div class=feed-snippet>07.10.21  A decade ago, BADBADNOTGOOD were the enfants terribles of contemporary jazz. They went viral when Tyler, the Creator tweeted out their Odd Future medley, then followed it up with an album on which drummer Alex Sowinski – who liked to perform in a pig mask – snarled that</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Canada</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">2010</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">BADBADNOTGOOD &amp; Ghostface Killah,Alfa Mist,Yussef Dayes,Nubya Garcia,Surprise Ch</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">jazz,experimental,Hip-Hop,instrumental hip-hop,Avant-Garde</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">4 tengo / 67 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">26</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://www.facebook.com/profile.php?id=100044172502285" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="http://twitter.com/badbadnotgood" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="http://www.youtube.com/user/BADBADNOTGOOD" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="http://badbadnotgoodofficial.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="http://soundcloud.com/badbadnotgood" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/2468526" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://www.whosampled.com/BadBadNotGood" target="_blank" rel="noopener">WhoSampled</a><a class="net-link" href="http://en.wikipedia.org/wiki/BadBadNotGood" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">BADBADNOTGOOD &amp; Ghostface Killah</div><div class="similar-item">Yussef Dayes</div><div class="similar-item">Alfa Mist</div><div class="similar-item">Nubya Garcia</div><div class="similar-item">Kamasi Washington</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">BADBADNOTGOOD</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"77997": {"lyrics": "I can hear so much in your sighs\r\nAnd I can see so much in your eyes\r\nThere are words we both could say\r\nBut don't talk, put your head on my shoulder\n\nCome close, close your eyes and be still\n\nDon't talk, take my hand and let me hear your heart beat\n\nBeing here with you feels so right\n\nWe could live forever tonight\n\nLet's not think about tomorrow\n\n\n\nAnd don't talk put your head on my shoulder\n\n\n\nCome close, close your eyes and be still\n\nDon't talk, take my hand and listen to my heart beat\n\nListen, listen, listen.\n\n\n\nDon't talk, put your head on my shoulder\n\nDon't talk, close your eyes and be still\n\nDon't talk, put your head on my shoulder\n\nDon't talk, close your eyes and be still\n\nDon't talk, put your head on my shoulder", "source": "lyrics.ovh", "title": "Don’t Talk (Put Your Head on My Shoulder)", "album": "LateNightTales: BADBADNOTGOOD"}, "78027": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Rewind Your Mind", "album": "Mid Spiral"}, "78030": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Juan’s World", "album": "Mid Spiral"}, "78029": {"lyrics": "Walkin' in Los Angeles\r\nSuper high\r\nAnd everything's closed\r\nAnd I can see a beautiful truck on the street\r\nOh, my God\n\nTaco, taco, burrito, burrito\n\nTequila, tequila, burrito, tequila, burrito\n\n\n\n\n\nTaco, taco, burrito, burrito\n\nTequila, tequila, burrito, tequila\n\nBurrito, tequila, burrito, tequila\n\nBurrito, tequila, burrito, tequila\n\nTaco, taco, burrito, tequila\n\nBurrito, tequila, quesadilla, tequila\n\n¿Qué quiere', mamita? Tequila, tequila\n\n\n\nWalkin' at 5 a.m., super high with my friend\n\nFrom the malos, malos pero no bueno\n\nAnd everything was closed, including In-N-Out\n\nI asked my personal band, \"What we gonna eat tonight?\"\n\nTonight, in the morning, my friend\n\n\n\nTaco, taco, tequila, tequila\n\nTequila, burrito, burrito, tequila, burrito\n\nTaco, taco, tequila, tequila\n\nBurrito, burrito, tequila, tequila\n\n\n\nIf that's the biggest song in the world tomorrow\n\nI would't be surprised\n\nDid we get that?", "source": "lyrics.ovh", "title": "Taco Taco", "album": "Mid Spiral"}, "78028": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Playgroup", "album": "Mid Spiral"}, "78031": {"lyrics": "Chester!\r\nFire! Woo!\r\nChester!", "source": "lyrics.ovh", "title": "Sétima Regra", "album": "Mid Spiral"}, "78026": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Sunday Afternoon’s Dream", "album": "Mid Spiral"}, "78035": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "White Light", "album": "Mid Spiral"}, "78037": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Audacia", "album": "Mid Spiral"}, "78033": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "First Love", "album": "Mid Spiral"}, "78034": {"lyrics": "One, two, three, one, two, three\r\n[Instrumental]", "source": "lyrics.ovh", "title": "Celestial Hands", "album": "Mid Spiral"}, "78032": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Ways of Seeing", "album": "Mid Spiral"}, "78043": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Mid Spiral", "album": "Mid Spiral"}, "78042": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Take Me With You", "album": "Mid Spiral"}, "78041": {"lyrics": "Uno\r\nDos\r\nTres\r\nCuatro", "source": "lyrics.ovh", "title": "Eyes On Me", "album": "Mid Spiral"}, "78040": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Last Laugh", "album": "Mid Spiral"}, "77979": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Cashmere", "album": "IV"}, "77986": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "IV", "album": "IV"}, "77978": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Structure No. 3", "album": "IV"}, "77985": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Speaking Gently", "album": "IV"}, "77976": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "And That, Too", "album": "IV"}, "77983": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "Chompy’s Paradise", "album": "IV"}, "78022": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Timid, Intimidating", "album": "Talk Memory"}, "78025": {"lyrics": "Instrumental", "source": "lyrics.ovh", "title": "Signal From the Noise", "album": "Talk Memory"}, "78001": {"lyrics": "[Instrumental]", "source": "lyrics.ovh", "title": "To You (exclusive Andy Shauf cover version)", "album": "LateNightTales: BADBADNOTGOOD"}, "77990": {"lyrics": "It's gonna take a bit of work\r\nOh oh work\r\nNow that you're here\r\nWhoa oh work\r\nCause people come and go\n\nBut I think you should know\n\nThat I\n\nI think this will work\n\nOoooo\n\nOoooo\n\n\n\nIt's gonna take a little time\n\nBut with you by my side\n\nI won't let go\n\nTill I got what's mine\n\n\n\nCause people come and go\n\nBut you should know\n\nThat I, that I\n\nI will take it slow\n\n\n\nOoooo\n\n\n\nIt's gonna take a bit of work\n\nOh oh work\n\nNow that you're here\n\nWhoa oh work\n\nIt's gonna take a bit of work\n\nOh oh work\n\nNow that you're here\n\nWhoa oh work", "source": "lyrics.ovh", "title": "Work", "album": "LateNightTales: BADBADNOTGOOD"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

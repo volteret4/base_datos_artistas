@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chromatics — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Chromatics</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">C</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Chromatics</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>2001</strong></span><span class="meta-chip"><strong>2</strong> álbumes en colección</span><span class="meta-chip"><strong>28</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">electronic</span><span class="tag">synthpop</span><span class="tag">post-punk</span><span class="tag">indie</span><span class="tag">experimental</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/4tOVIRjlWWfR1RrAxyRqTE" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://chromatics.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Chromatics" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/c89ea689-c053-4d97-bada-8b81a6236f58" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/415506" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Chromatics son originarios de Portland, Oregon, ciudad que ha estado destacando en los últimos dos años, por sus interesantes propuestas musicales.</p><p>Ellos comenzaron a ganar atención cuando su canción “Tick of the Clock” formó parte del soundtrack de la película protagonizada por Ryan Gosling, “Drive“. Después de eso vino su tercer LP titulado “Night Drive“. Pero antes de eso, la banda era adjetivada como “ruidosa” y Punk y Lo-fi.</p><p>La parte de Lo-fi, continúa en su producción, y ya han lanzado “Kill For Love“, su tercer disco. Se trata de una progresión de atmósferas oscuras y melancólicas creadas a partir de instrumentos electrónicos,  coronados con la voz lánguida de Ruth Radelet.</p><p>En vivo, Chromatics despliega una imagen etérea y un estilo shoegaze con reminicencias de Electro-Pop ochentero. Además de sus sintetizadores y drum machines, incorporan guitarra y batería.</p><p>DISCOGRAFÍA</p><p>Álbumes de Estudio</p><p>Chrome Rats vs. Basement Rutz (2003)</p><p>Plaster Hounds (2004)</p><p>Night Drive (2007)</p><p>Kill for Love (2012)</p><p>Cherry (Deluxe) (2017)</p><p>Dear Tommy (unreleased)</p><p>Closer to Grey (2019)</p><p>Faded Now (2020)</p><p>EPs</p><p>Cavecare (2002)</p><p>Nite (2005)</p><p>In the City (2010)</p><p>Lady (2012)</p><p>Cherry (2014)</p><p>Just Like You (2015)</p><p>Camera (2018) . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/104 en Discogs · 2 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_368822','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Beach Of Infants / Steps</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368866','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">2002 Mordam Sampler</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368823','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Cavecare EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368860','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">NFJM 019</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368825','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Chrome Rats Vs. Basement Ruts</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368867','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Our Birthday Your Present</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368824','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Rat Life Vol I</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368861','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Undead In NYC</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368826','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Plaster Hounds</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368827','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Healer / Witness</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368868','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Yeti Three</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368828','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Nite</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368872','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">After Dark</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368873','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Body Language Vol. 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368830','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">In The City</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368829','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Night Drive</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368857','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">On The Boat</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368871','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Small Hours, Summer Mornings</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368869','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">TSHDT Music Compendium 003</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368870','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Trax Sampler 109</div><div class="disco-sub">CD, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368856','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Versions Spéciales - Camino Del Sol</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368874','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Colette N°9</div><div class="disco-sub">CD, Comp + CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368875','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Collectors #1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368924','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Innercity 2005 - 2008</div><div class="disco-sub">CD, Mixed, Unofficial, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368876','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Sampler Technikart Hors-Série Musique 2008</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368879','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Balance 015</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368878','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Blue Lagoon Soundtrack 2</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368877','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Disco Kosmische Vol. 1</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368831','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">In The City EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368881','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">La Route Du Rock - La Compilation 2012</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368886','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Another &quot;Bugged Out&quot; Mix / Another &quot;Bugged In&quot; Selection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368885','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Black &amp; White / A Mix For Autumn</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368835','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Drumless</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368888','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Electro Shock</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368883','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Emporio Armani Caffè 7</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368834','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Kill For Love</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368880','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">La Bande-son 2012</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368889','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Nova Tunes 2.6</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368887','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Nuit Classique</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368858','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Permanent Vacation Safari</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368882','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Piccadilly Records 2012 Sampler</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368833','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Running From The Sun</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368862','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Taken 2 (Original Soundtrack)</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368884','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Residential Sweetener 4</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368832','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Tick Of The Clock</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368894','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">After Dark 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368890','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Celebrating 10 Years Of Scion - 2003-2013</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368836','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Cherry</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368893','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">MusicfestNW • Portland, OR - September 3-8, 2013</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368891','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Piccadilly Records 2013 Sampler</div><div class="disco-sub">CD, Comp, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368892','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">X - Premium 10th Anniversary</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368895','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Rare Trax Vol. 86 - Bruce Springsteen Coverversionen</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368925','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">The Remix Collection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368896','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">YvesSaintLaurent (Bande Originale)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368900','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Chilltronica Nº5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368898','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Electro Shock 4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368838','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Girls Just Wanna Have Fun</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368840','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">I Can Never Be Myself When You&#x27;re Around</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368839','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Just Like You</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368899','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Lost River (Original Motion Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368837','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Shadow</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368897','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Villa Schweppes - Broken Bag Mix</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368841','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Yes (Love Theme From Lost River)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368904','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">30 Ans Des InRocKuptibles</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368907','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Drive 12&quot;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368903','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Emporio Armani Caffè 9</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368906','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Home (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368842','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Lady</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368901','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Momentos 2015 / Vol. I Canciones Internacionales</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368905','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Music To Drive</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368902','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Piccadilly Records - End Of Year Sampler 2016</div><div class="disco-sub">CD, Comp, Ltd, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368909','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">13 Reasons Why (A Netflix Original Series Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368910','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">A Beautiful Now (Music From The Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368843','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Camera</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368908','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Cruise Control</div><div class="disco-sub">CD, Album, P/Mixed, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368914','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Don&#x27;t Come Back From The Moon</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368863','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Drive (Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368844','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Nite</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368912','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Twin Peaks (Limited Event Series Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368911','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Twin Peaks (Music From The Limited Event Series)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368913','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Windswept</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368845','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Black Walls</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368846','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Blue Girl</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368916','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">FutureSounds Volume 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368847','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">I&#x27;m On Fire</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368915','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Rough Trade Shops Counter Culture 17</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368850','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Closer To Grey</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368848','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Petals</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368851','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">The Sound Of Silence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368849','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Time Rider</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368917','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">After Dark 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368859','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">After Hours</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368865','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">After Hours (Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368864','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Blinding Lights</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368855','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Faded Now</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368853','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Famous Monsters</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368854','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Teacher</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368852','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Toy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368918','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Canton - Reference Check - Vol. 2</div><div class="disco-sub">CD, Comp, UHQ</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368919','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Canton Reference Check Vol.2</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368920','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Synthwave Experience (The Finest Selection Of Electronic Synthwave Music)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368922','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Sessun Songs Collection</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368921','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Sweet Serenade Vol. 5</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_368923','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">This Is New York Volume 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2018/05/10/beach-house-7-review/" target="_blank" rel="noopener">Beach House: 7 - Spectrum Culture</a></div><div class=feed-snippet>Almost from its inception as a subgenre, dream pop has been undergirded by a fundamental irony: music that supposedly captures the indefinite, ineffable drift of sleep has largely hewed rigidly close to a formula for nearly four decades. It’s a formula that Victoria Legrand and A</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/caribou-suddenly/" target="_blank" rel="noopener">Caribou – Suddenly – Album review - Loud And Quiet</a></div><div class=feed-snippet>Over the last decade, Dan Snaith has reached an omnipotence that’s felt like he’s never too far away from the studio or a live set. Dovetailing between Caribou and   Daphni  , his prolificity makes this album number six in 10 years, if you include   FabricLive93  . But with more </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/180633-chromatics-closer-to-grey.php" target="_blank" rel="noopener">AOTY Summary - Chromatics - Closer to Grey (User: 72/Critic: 79)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 72/100 (based on 2019 ratings) Critic Score: 79/100 (based on 14 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/closer-to-grey/chromatics" target="_blank" rel="noopener">Metacritic Summary - Chromatics - Closer to Grey (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 15 critic reviews Distribution: +14 ±15 -15</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/chromatics/closer-grey" target="_blank" rel="noopener">Chromatics: Closer to Grey - Music Review - No Ripcord</a></div><div class=feed-snippet>Chromatics   Closer to Grey     (Italians Do It Better)     It&#x27;s best to think of Chromatics&#x27; long-awaited sixth release,   Dear Tommy  , as an illusion. Instead of   Tommy  , now five years in the making and with no signs of it ever releasing, the Portland electro-pop purveyors </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2019/oct/04/chromatics-closer-to-grey-review-kill-for-love" target="_blank" rel="noopener">Chromatics: Closer to Grey review – darkly glamorous pop outsmarts imitators | Pop and rock | The Guardian</a></div><div class=feed-snippet>C  hromatics are among the decade’s defining musical architects – or at least its refitters, given their darkly glamorous update on 80s pop’s jewel tones and gothic inclinations. While they didn’t hit the commercial peaks of the bands they influenced with   their spots on the Dri</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/chromatics-closer-to-grey/" target="_blank" rel="noopener">Chromatics: Closer to Grey Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Across nearly 200 releases, L.A.-based producer Johnny Jewel’s Italians Do It Better label has perfected an unmistakable aesthetic. While the music ranges from abstract instrumentals to sugary synth-pop, the design of each record envisions its creators as would</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2019/10/album-review-chromatics-closer-to-grey/" target="_blank" rel="noopener">Album Review: Chromatics - Closer to Grey</a></div><div class=feed-snippet>The Lowdown:     Chromatics   are no strangers to theatrics — with multiple rumors of physically destroyed albums and re-recordings of them and a slow trickle of releases from a never-released sixth studio album called   Dear Tommy  . What’s being called the band’s seventh studio</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2019/10/08/chromatics-closer-to-grey-review/" target="_blank" rel="noopener">Chromatics: Closer to Grey - Spectrum Culture</a></div><div class=feed-snippet>It’s a tale as old as time: a beloved band promises a new album, but never actually delivers and the promise is broken. It comes in many forms: either in the form of sparse updates containing enough information to keep you strung along (  Chinese Democracy   is the famous example</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>slantmagazine.com</span></div><div class="feed-title"><a href="https://www.slantmagazine.com/music/review-chromatics-closer-to-grey-resplendently-charts-the-passage-of-time/" target="_blank" rel="noopener">Chromatics ‘Closer to Grey’ Review: The Album Resplendently Charts the Passage of Time</a></div><div class=feed-snippet>The Chromatics’s   Closer to Grey   begins with the sound of a ticking clock, gradually and ominously ramping up in intensity. That same sound closes the album on “Wishing Well,” a twinkling dream-pop ode to a “nowhere town.” Fans of the synth-pop band will know this clock sample</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/chromatics-closer-to-grey/" target="_blank" rel="noopener">Chromatics - Closer To Grey | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>Modern life is frantic, moving at a sickening pace. At times it can all feel a bit too much. Perhaps more than ever, people are in need of an escape, just a little bit of respite from the stresses that come with 21  st   century living. It may not have been their intention, but w</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/chromatics-closer-to-grey-album-review" target="_blank" rel="noopener">Chromatics&#x27; surprise return is as thrilling as we&#x27;ve come to expect | The Line of Best Fit</a></div><div class=feed-snippet>Kill for Love   and its predecessor   Night Drive   are about as influential as any albums in modern history, with their unique sound design building on the already-established noir-electro hallmark of their record label, Italians Do It Better, and spreading the resulting hybrid </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/3534-chromatics-kill-for-love.php" target="_blank" rel="noopener">AOTY Summary - Chromatics - Kill for Love (User: 78/Critic: 82)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 78/100 (based on 2012 ratings) Critic Score: 82/100 (based on 24 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/kill-for-love/chromatics" target="_blank" rel="noopener">Metacritic Summary - Chromatics - Kill for Love (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 18 critic reviews Distribution: +16 ±18 -18</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/chromatics/kill-love" target="_blank" rel="noopener">Chromatics: Kill for Love - Music Review - No Ripcord</a></div><div class=feed-snippet>Chromatics   Kill for Love     (Italians Do It Better)     True to form, Johnny Jewel, the quietly flamboyant   nostalgist   who turned Chromatics from punky Portland   also-rans   into a theoretical mix-tape of Italian House (the clue being in their label’s name) and New Wave (m</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/reviews-chromatics-13261-310937" target="_blank" rel="noopener">Chromatics - &#x27;Kill For Love&#x27;</a></div><div class=feed-snippet>NME Review:  This album is in-keeping with Jewel&#x27;s soundtrack work  Despite the ongoing output of his Italians Do It Better label, Johnny Jewel flipped into the mainstream with his contributions to the Drive soundtrack. Pairing his airy, windswept atmospherics with Nicolas Windin</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>entertainment.ie</span></div><div class="feed-title"><a href="https://entertainment.ie/music/chromatics-kill-for-love-176115/" target="_blank" rel="noopener">Chromatics - Kill For Love</a></div><div class=feed-snippet>Words:   Paul Page     When one of your songs features on the soundtrack of a movie that gains instant cult classic status, it is never going to hurt. And so it has proved for Chromatics -their presence on the soundtrack of the highly acclaimed 2011 film &#x27;Drive’ garnered them the</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>slantmagazine.com</span></div><div class="feed-title"><a href="https://www.slantmagazine.com/music/chromatics-kill-for-love/" target="_blank" rel="noopener">Review: Chromatics, Kill for Love - Slant Magazine</a></div><div class=feed-snippet>There’s a good reason “Hey Hey My My (Into the Black)” is the final track on Neil Young’s   Rust Never Sleeps  : From the desolate title to the staggering outro guitar work to the vacant air of end-of-an-era doomsaying, it’s the kind of song that sucks the air out of the room. It</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>tinymixtapes.com</span></div><div class="feed-title"><a href="https://www.tinymixtapes.com/music-review/chromatics-kill-love" target="_blank" rel="noopener">Chromatics - Kill For Love | Music Review | Tiny Mix Tapes</a></div><div class=feed-snippet>A night drive might sprawl, but you wouldn’t call it baggy. Chromatics’   Kill For Love   continues this shaped and shapely mood from 2007’s   Night Drive  , and further extends it to 90 minutes or so — but this doesn’t mean we find filler in place of (love) killer.  Rather, the </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-chromatics-kill-for-love/" target="_blank" rel="noopener">Album Review: Chromatics – Kill for Love – Beats Per Minute</a></div><div class=feed-snippet>[Italians Do It Better; 2012]     With each passing year, almost like clockwork, an album arrives on the scene that reaffirms how important atmosphere can be in elevating a collection of songs from merely good to unforgettable. Records such as The xx’s self-titled debut, Interpol</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>hhv-mag.com</span></div><div class="feed-title"><a href="https://www.hhv-mag.com/review/chromatics-kill-for-love/" target="_blank" rel="noopener">Chromatics – Kill For Love – HHV Mag</a></div><div class=feed-snippet>Chromatics - Kill For Love                                Update Required   					To play the media you will need to update your browser to a recent version.. 				        Eigentlich war Johnny Jewel für die musikalische Architektur zu Jedermanns Lieblingsfilm »Drive« angeheuert wo</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/chromatics-kill-for-love-97958" target="_blank" rel="noopener">Chromatics – Kill for Love | The Line of Best Fit</a></div><div class=feed-snippet>After a complete shift in sound and an almost total personnel overhaul, Portland-based Chromatics started foraging through the dreamy landscape of ‘80s Italo disco to build their own achingly romantic synth constructions, joining a budding Euro-synth scene revolving around the It</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/16452-kill-for-love/" target="_blank" rel="noopener">Chromatics: Kill for Love Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Chromatics formed in the Pacific Northwest as a rickety no-wave band more than a decade ago, but re-emerged in the mid-2000s with a revamped lineup and a new sound that nicely coincided with a resurgence of interest in the slow, dreamy, not-always-Italian dance</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2012/04/album-review-chromatics-kill-for-love/" target="_blank" rel="noopener">Album Review: Chromatics - Kill For Love</a></div><div class=feed-snippet>On   Kill for Love  , the   Chromatics  ‘ fourth full-length in over a decade of making music, the Portland troupe carves out a 90-minute jaunt that seemingly soundtracks the seedy underbelly of a Western metropolis. Equal parts desolate, morose, post-apocalyptic, enigmatic, glow</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/16954/reviews/4144796" target="_blank" rel="noopener">Album Review: Chromatics - Kill for Love / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>Fast forward.   Pause.   Rewind for five minutes.   Stop.   Fast forward some more... And so here we are, in a time defined as post-  Drive  , where the terms   Drive  -esque and Drivian are already driving me crazy; so I can’t imagine how maddening it must be for   Italian’s Do </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>bbc.co.uk</span></div><div class="feed-title"><a href="http://www.bbc.co.uk/music/reviews/pcnv/" target="_blank" rel="noopener">BBC - Music - Review of Chromatics - Kill for Love</a></div><div class=feed-snippet>BBC Review        A movie-length fourth LP from the Oregon outfit, and little short of breathtaking.              Alex Denney        2012                 On 2007’s Night Drive album, Oregon outfit   Chromatics  ’ jump from noisy no-wavers to synth-pop sophisticates was as bold as</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/deafheaven-ordinary_corrupt_human_love" target="_blank" rel="noopener">Deafheaven │ Exclaim!</a></div><div class=feed-snippet>For most, the relentless debate over where Deafheaven sit in the spectrum of black metal has already been exhausted. The short, most comprehensive answer? They do not fit neatly. For the last seven years, from the delicate elegance and sprawling narrative of their 2013 critical b</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2019/01/24/sharon-van-etten-remind-me-tomorrow-review/" target="_blank" rel="noopener">Sharon Van Etten: Remind Me Tomorrow - Spectrum Culture</a></div><div class=feed-snippet>Contemporary folk music leaves plenty of room for sonic experimentation, from anthemic rock to club-ready electronica. Even so, the stylistic leap heard on   Remind Me Tomorrow  , Sharon Van Etten’s first album in five years, is bewildering. Van Etten always enjoyed droning under</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>tinymixtapes.com</span></div><div class="feed-title"><a href="https://www.tinymixtapes.com/music-review/us-girls-half-free" target="_blank" rel="noopener">U.S. Girls - Half Free | Music Review | Tiny Mix Tapes</a></div><div class=feed-snippet>The year was 2013. I’m a dude falling out of love with Animal Collective and one who didn’t think 2012’s   GEM   was any good. I was an idiot (w/r/t the latter) and, on top of things, completely oblivious to an exciting new phase of U.S. Girls being teased out with an EP called  </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/xx/xx" target="_blank" rel="noopener">The xx: xx - Music Review - No Ripcord</a></div><div class=feed-snippet>XX: a combination of chromosomes, 20 in Roman numerals, a British WWII operation, a CSI episode? Think instead a young, stylish south-London quartet, alumni of the same high school as Hot Chip and Four Tet. The xx, though, are nothing similar to their fellow graduates—that is to </div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">2001</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Glass Candy,Johnny Jewel,Symmetry,Desire,Farah</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">electronic,synthpop,post-punk,indie,experimental</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 104 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">22</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.discogs.com/artist/415506" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://genius.com/artists/Chromatics" target="_blank" rel="noopener">Genius</a><a class="net-link" href="https://en.wikipedia.org/wiki/Chromatics_%28band%29" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Glass Candy</div><div class="similar-item">Johnny Jewel</div><div class="similar-item">Symmetry</div><div class="similar-item">Desire</div><div class="similar-item">Farah</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Chromatics</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"80833": {"lyrics": "Tomorrow will start over\r\nWhen today says goodnight\r\nMorning will forget\r\nAbout the ghost of last night\r\nIt's a quiet life\n\nIn a nowhere town\n\nWhere the arcade still glows\n\nWhen no one's around\n\n\n\nI drop a dime\n\nIn the wishing well\n\nWhere all things are new\n\nAnd a kiss never tells\n\nI'm doing time\n\nWhere dreams are for sale\n\nIn a room with a view\n\nAnd the bruises are blue\n\n\n\nIt's a quiet life\n\nIn a nowhere town\n\nWhere the arcade still glows\n\nWhen no one's around\n\n\n\nI drop a dime\n\nIn the wishing well\n\nWhere all things are new\n\nAnd a kiss never tells\n\nI'm doing time\n\nWhere dreams are for sale\n\nIn a room with a view\n\nAnd the bruises are blue\n\n\n\nI drop a dime\n\nIn the wishing well\n\nWhere all things are new\n\nAnd a kiss never tells\n\nI'm doing time\n\nWhere dreams are for sale\n\nIn a room with a view\n\nAnd the bruises are blue\n\n\n\nTomorrow will start over\n\nWhen today says goodnight\n\nMorning will forget\n\nAbout the ghost of last night", "source": "lyrics.ovh", "title": "Wishing Well", "album": "Closer to Grey"}, "80831": {"lyrics": "You could teach me to be cruel\r\nLike the way they tortured you\r\nTeach me to be cruel\r\nLike the way they tortured you\r\nIt's alright\n\nTwist the knife\n\nIt's alright\n\nTwist the knife\n\n\n\nYou disappear, disappear\n\nInto grey, run away, run away\n\nYou disappear, disappear\n\nInto grey, run away, run away\n\n\n\nYou can't let go of the past\n\nWhen each day feels like your last\n\nWe could try to play it straight\n\nBut sometimes love feels just like hate\n\nEvery time I close my eyes\n\nYou twist and turn your knife\n\n\n\nYou could teach me to be cruel\n\nLike the way they tortured you\n\nTeach me to be cruel\n\nLike the way they tortured you\n\n\n\nIt's alright\n\nTwist the knife\n\nIt's alright\n\nTwist the knife\n\n\n\nYou disappear, disappear\n\nInto grey, run away, run away\n\nYou disappear, disappear\n\nInto grey, run away, run away\n\n\n\nYou can't let go of the past\n\nWhen each day feels like your last\n\nWe could try to play it straight\n\nBut sometimes love feels just like hate\n\nEvery time I close my eyes\n\nYou twist and turn your knife\n\n\n\nYou could teach me to be cruel\n\nLike the way they tortured you\n\nTeach me to be cruel\n\nLike the way they tortured you\n\n\n\nIt's alright\n\nTwist the knife\n\nIt's alright\n\nTwist the knife", "source": "lyrics.ovh", "title": "Twist the Knife", "album": "Closer to Grey"}, "80835": {"lyrics": "Unlike the mole\r\nI'm not in a hole\r\nAnd I can't see anyway\r\nJust like a doll\r\nI'm one foot tall\r\nBut dolls can't see anyway\n\n\n\nThe frozen stare\n\nThe clothes and hair\n\nThese make me taste like a man\n\nTied to a door\n\nChained to a floor\n\nAn hourglass grain of sand\n\n\n\nLife in a sack\n\nIs coming back\n\nI'm like the clock\n\nI'm like the clock\n\nI'm like the clock\n\nOn the wall\n\nOn the wall\n\nOn the wall\n\nOn the wall\n\n\n\nSwim in the sea\n\nSwim inside me\n\nBut you can't swim far away\n\nI never grew\n\nCovered up by you\n\nAnd nothing grows anyway\n\nAnyway\n\nAnyway\n\nAnyway\n\n\n\nLife in a sack\n\nIs coming back\n\nI'm like the clock\n\nI'm like the clock\n\nI'm like the clock\n\nOn the wall\n\nOn the wall\n\nOn the wall\n\nOn the wall\n\n\n\nJust like a doll\n\nI'm one foot tall\n\nBut dolls can't see anyway\n\n\n\nThe frozen stare\n\nThe clothes and hair\n\nThese make me taste like a man\n\nTied to a door\n\nChained to a floor\n\nAn hourglass grain of sand\n\n\n\nLife in a sack\n\nIs coming back\n\nI'm like the clock\n\nI'm like the clock\n\nI'm like the clock\n\nOn the wall\n\nOn the wall\n\nOn the wall\n\nOn the wall", "source": "lyrics.ovh", "title": "On the Wall", "album": "Closer to Grey"}, "80827": {"lyrics": "I know you're no good, no\r\nBut I can't stay away from you\r\nI know you're no good, no\r\nBut I can't stay away from you\r\nThat's all we ever do\n\nThat's all we ever do, oh-oh\n\nThat's all we ever do\n\nThat's all we ever do, oh-oh\n\n\n\nEver do, ever do, ever do\n\nEver do, ever do, ever do\n\nEver do, ever do, ever do\n\nEver do, ever do, ever do\n\n\n\nWe sleep until the sun goes down\n\nWe watch the nightfall on the ground\n\nAnd are we all alone\n\n\n\nI know you're no good, no\n\nBut I can't stay away from you\n\nI know you're no good, no\n\nBut I can't stay away from you\n\n\n\nYou, you, you\n\nI can't stay away from you\n\nYou, you, you\n\nI can't stay away from you\n\n\n\nThey close their eyes and touch the flame\n\nWonder why\n\nSeeking shelter from the rain\n\nDon't you cry\n\n(Are we all alone?)\n\n\n\nTears like satin\n\nFelt before\n\nThirsty vampires\n\nCosting more\n\n(And are we all alone?)\n\n\n\nI know you're no good, no\n\nBut I can't stay away from you\n\nI know you're no good, no\n\nI can't stay away from you\n\n\n\nFrom you, from you\n\nI can't stay away from you\n\nFrom you, from you\n\nI can't stay away from you\n\nFrom you, from you\n\nOoh-ooh, ooh-ooh\n\nFrom you, from you\n\nOoh-ooh, ooh-ooh\n\n\n\nStay away, stay away, stay away\n\nStay away, stay away, stay away\n\nStay away, stay away, stay away\n\nStay away, stay away, stay away\n\nStay away, stay away, stay away\n\nStay away, stay away, stay away\n\n\n\nYou, you, you\n\nYou, you, you", "source": "lyrics.ovh", "title": "You’re No Good", "album": "Closer to Grey"}, "80832": {"lyrics": "Summer skin\r\nFaded now\r\nRhythm blocks the lights out\r\nIn a dream\r\nFever breaks\r\nReaching for the water\n\nYou say the world is raining colors\n\nI see you're standing close to grey\n\nYou say you'll never kiss another\n\nI see you're running far away\n\n\n\nSummer skin\n\nFaded now\n\nCan't seem to remember\n\nDays go by\n\nChasing nights\n\nNothing lasts forever\n\nYou say the world is raining colors\n\nI see you standing close to grey\n\nYou say you'll never kiss another\n\nI see you running far away\n\n\n\nSummer skin\n\nFaded now\n\nTouch the sound of silence\n\nHazel eyes\n\nFull of tears\n\nSearching for the summer\n\nYou say you'll never kiss another\n\nI see you standing close to grey", "source": "lyrics.ovh", "title": "Closer to Grey", "album": "Closer to Grey"}, "80830": {"lyrics": "I can rest again\r\nNow that the sky is grey\r\nIt hasn't rained here\r\nSince May\r\nI tried to move a mountain\n\nI'm waiting for it to fall\n\nI'm staring out the window\n\nWaiting for you to call\n\nYou won't\n\n\n\nI can breathe again\n\nNow that they've all gone home\n\nIt's been a long time\n\nSince I've been alone\n\n\n\nI tried to start a fire\n\nI'm waiting for it to burn\n\nMy luck has all been bad\n\nI'm waiting for it to turn\n\nIt won't\n\n\n\nYou can't see forever\n\nUnless it's far behind\n\nIf you close your eyes too long\n\nYou might one day go blind\n\n\n\nI tried to build a castle\n\nI think it's made of sand\n\nI'm flying around in circles\n\nLooking for a place to land\n\nBut I won't\n\n\n\nI think I'll stay a while\n\nNow that the winter's come\n\nIt's been a long time\n\nSince you've been gone\n\n\n\nI tried to move a mountain\n\nI'm waiting for it to fall\n\nI'm staring out the window\n\nWaiting for you to call\n\nYou won't", "source": "lyrics.ovh", "title": "Move a Mountain", "album": "Closer to Grey"}, "80834": {"lyrics": "Hello darkness, my old friend\r\nI've come to talk with you again\r\nBecause a vision softly creeping\r\nLeft its seeds while I was sleeping\r\nAnd the vision that was planted in my brain\r\nStill remains\n\nWithin the sound of silence\n\n\n\nIn restless dreams I walked alone\n\nNarrow streets of cobblestone\n\n'Neath the halo of a street lamp\n\nI turned my collar to the cold and damp\n\nWhen my eyes were stabbed by\n\nThe flash of a neon light\n\nThat split the night\n\nAnd touched the sound of silence\n\n\n\nAnd in the naked light I saw\n\nTen thousand people, maybe more\n\nPeople talking without speaking\n\nPeople hearing without listening\n\nPeople writing songs that voices never share\n\nAnd no one dared\n\nDisturb the sound of silence\n\n\n\n\"Fools\", said I, \"You do not know\n\nSilence like a cancer grows\n\nHear my words that I might teach you\n\nTake my arms that I might reach you\"\n\nBut my words, like silent raindrops, fell\n\nAnd echoed in the wells of silence\n\n\n\nAnd the people bowed and prayed\n\nTo the neon god they made\n\nAnd the sign flashed out its warning\n\nIn the words that it was forming\n\nAnd the sign said\n\n\"The words of the prophets are\n\nWritten on the subway walls\n\nAnd tenement halls\n\nAnd whispered in the sound of silence\"", "source": "lyrics.ovh", "title": "The Sound of Silence", "album": "Closer to Grey"}, "80828": {"lyrics": "Little girl, the world just wants to break you\r\nThey've come to dull that look inside your eye\r\nDon't you know it only makes you stronger?\r\nYou don't have to try to run and hide\r\nLittle boy, the world just wants to trick you\n\nCan't you see that look inside their eyes\n\nDon't you know that pain can make you stronger?\n\nYou don't have to buy into their lies\n\n\n\nGo\n\nGo\n\nGo\n\nGo\n\n\n\nLittle girl, the nights are getting longer\n\nCan't you hear the whispers in the hall?\n\nThey know that you're only getting stronger\n\nYou don't have to answer when they call\n\n\n\nLittle boy, the days are counting backwards\n\nCan't you read the writing on the wall?\n\nDon't you know that fear is what they offer?\n\nLove is there to catch you if you fall\n\n\n\nGo\n\nGo\n\nGo\n\nGo\n\nGo\n\nGo\n\nGo\n\nGo", "source": "lyrics.ovh", "title": "Whispers in the Hall", "album": "Closer to Grey"}, "80825": {"lyrics": "I see the clear waves in my dreams\r\nAt night you're lying next to me\r\nMy fingers running through your hair\r\nLike entries in your diary\r\nTouch red\n\nYou're cold as ice\n\nTouch blue\n\nThe taste of water\n\nTouch red\n\nInside your eyes\n\nTouch blue\n\nThe world needs color\n\n\n\nI feel the clear waves in my dreams\n\nI want the ocean in your arms\n\nThe beach is slipping through my hands\n\nYour eyes are painted like a doll's\n\n\n\nTouch red\n\nYou're cold as ice\n\nTouch blue\n\nThe taste of water\n\nTouch red\n\nBefore you're gone\n\nTouch blue\n\nThe world needs color", "source": "lyrics.ovh", "title": "Touch Red", "album": "Closer to Grey"}, "80829": {"lyrics": "Streetlights flicker just for me\r\nWake up, falling in a dream\r\nI hear a voice\r\nShe whispers secrets from the dead\r\n(Light as a feather)\n\nStreetlights flicker just for me\n\n(Nothing lasts forever)\n\nWake up, falling in a dream\n\n(I'm light as a feather)\n\nI hear a voice\n\n(Nothing lasts forever)\n\nShe whispers secrets from the dead\n\n\n\n(Light as a feather)\n\nStreetlights flicker just for me\n\n(Nothing lasts forever)\n\nWake up, falling in a dream\n\n(I'm light as a feather)\n\nI hear a voice\n\n(Nothing lasts forever)\n\nShe whispers secrets from the dead\n\n\n\n(Light as a feather)\n\nStreetlights flicker just for me\n\n(Nothing lasts forever)\n\nWake up, falling in a dream\n\n(I'm light as a feather)\n\nI hear a voice\n\n(Nothing lasts forever)\n\nShe whispers secrets from the dead\n\n\n\n(I'm light as a feather\n\nNothing lasts forever)\n\nShe whispers secrets from the dead\n\n(I'm light as a feather)\n\nSometimes it's better left unsaid\n\n\n\n(I'm light as a feather\n\nNothing lasts forever\n\nI'm light as a feather\n\nNothing lasts forever\n\nI'm light as a feather)", "source": "lyrics.ovh", "title": "Light as a Feather", "album": "Closer to Grey"}, "80809": {"lyrics": "The burning flame is flickering now\r\nI say walk with fire\r\nIt's the same dream every night\r\nDon't be scared it'll be alright\r\nAnd if you hold your thoughts too tight\n\nThey'll say you can't keep running from the sun\n\n\n\nThen morning comes and they're waking up\n\nDrinking blood from a paper cup\n\nIt's the same old dream we all had last night\n\nAnd they'll be there burning next to you\n\n\n\nIf you say your prayers tonight\n\nBe careful what you ask\n\nAnd if you lock your windows tight\n\nDaylight still peaks through cracks\n\n\n\nRunning from the sun", "source": "lyrics.ovh", "title": "Running From the Sun", "album": "Kill for Love"}, "80815": {"lyrics": "In a white room\r\nWhere the grass would grow\r\nAnd the music was slow\r\nAll the pleasure and pain washed away with the wind\r\nAnd babies are born\r\nAnd monsters are born\n\nMemories fade\n\nLike a thief in the night they try to put out the light\n\nWhen I look at the sky\n\nWell I wish I was gone\n\nBecause mother you're gone and father you're gone\n\nLover you're gone and other you're gone\n\n\n\nMother, father, lover\n\nHero, pleasure, other\n\nMother, father, lover\n\nHero, pleasure, other\n\n\n\nMothers are born\n\nFathers are born\n\nLovers are born\n\nOthers are born\n\n\n\nBut the thief in the night\n\nThey try to put out the light\n\nMemories fade\n\nAnd I wish I was gone\n\nBecause mother you're gone and father you're gone\n\nLover you're gone and other you're gone\n\nMother you're gone and father you're gone\n\nLover you're gone and other you're gone", "source": "lyrics.ovh", "title": "Back From the Grave", "album": "Kill for Love"}, "80820": {"lyrics": "Spent my life inside this room\r\nAnd disappeared some more each day\r\nSpent my life inside this room\r\nAnd disappeared some more each day\r\nThe screen stayed flashing in my mind (4x)\n\n\n\nSpent my life inside this room\n\nAnd disappeared some more each day\n\nSpent my life inside this room\n\nAnd disappeared some more each day\n\n\n\nI couldn't run away from you\n\nYou kept me hanging on the line\n\nI couldn't run away from you\n\nYou kept me hanging on the line\n\n\n\nI get so lonely all the time\n\nI try to find my way back home\n\n\n\nThese streets will never look the same\n\nMy broken heart erased your name\n\n\n\nThe screen stayed flashing in my mind (4x)\n\n\n\n...\n\n\n\nSpent my life inside this room\n\nAnd disappeared some more each day\n\n\n\nThese streets will never look the same\n\nMy broken heart erased your name\n\n\n\nThe screen stayed flashing in my mind (4x)", "source": "lyrics.ovh", "title": "These Streets Will Never Look the Same", "album": "Kill for Love"}, "80816": {"lyrics": "Baby\nYou're crying yourself to sleep again\nBaby\nHow could they do this to you\nBaby\nIt's all over your face tonight\n\nBaby\n\nIt's just a matter of time\n\n\n\nBaby\n\nCry yourself to sleep again\n\nBaby\n\nYou give it all away\n\nMaybe\n\nThis is the way it ends tonight\n\nBaby\n\nWe all cry alone\n\n\n\nBaby\n\nCry yourself to sleep again\n\nBaby\n\nThe past is your only friend tonight\n\nMaybe\n\nYour life is only a dream tonight\n\nBaby\n\nWe all cry alone", "source": "lyrics.ovh", "title": "A Matter of Time", "album": "Kill for Love"}, "80812": {"lyrics": "(Neil Young cover) \nMy my, hey hey\r\nRock and roll is here to stay\r\nIt's better to burn out than to fade away\r\nMy my, hey hey\n\n\n\nOut of the blue and into the black\n\nThey give you this, but you paid for that\n\nAnd once you're gone, you can never come back\n\nWhen you're out of the blue and into the black\n\n\n\nThe king is gone, but he's not forgotten\n\nThis is the story of Johnny Rotten\n\nIt's better to burn out than it is to rust\n\nThe king is gone but he's not forgotten\n\n\n\nHey hey, my my\n\nRock and roll can never die\n\nThere's more to the picture\n\nThan meets the eye\n\n\n\nHey hey, my my...", "source": "lyrics.ovh", "title": "Into the Black", "album": "Kill for Love"}, "80811": {"lyrics": "I don't know why\r\nI knocked at your door\r\nI don't know why\r\nbut i can't wait anymore\r\nit's like we're all frozen now\n\njust like ice in a glass\n\ni didn't come here for answers\n\ni just needed a laugh\n\n\n\nwhen you look deep inside yourself\n\nwell tell me what do you see\n\nconfusion of time again (?)\n\nor someplace frozen with me\n\n\n\nyou know love never turns out\n\nthe way we all plan\n\nbut the door is still open\n\nso give me your hand\n\ngive me your hand\n\ngive me your hand\n\n\n\ntime is stretching on\n\nand it keeps on repeating\n\nas the beat goes on\n\nour dreams have all vanished now\n\nwe really thought we could win\n\n\n\nbut the door is still open\n\nso come on in\n\nand give me your hand\n\ngive me your hand\n\ngive me your hand\n\ngive me your hand", "source": "lyrics.ovh", "title": "At Your Door", "album": "Kill for Love"}, "80823": {"lyrics": "Baby, when I first saw you,\r\nI knew you held the keys to my heart,\r\nand in the setting sun we flew away\r\nto a broken kind of paradise\r\nwhere time would stand still.\r\nYou are the black sky\n\nalways running from the sun.\n\n\n\nParalyzed, I dug a well deep inside.\n\nI kissed the tide,\n\nyou held the moon\n\nand carried the stars\n\nlike life was a memory\n\nand death just a possibility.\n\nYou are the black sky\n\nalways running from the sun.\n\nYou're always running from the sun.", "source": "lyrics.ovh", "title": "Birds of Paradise", "album": "Kill for Love"}, "80813": {"lyrics": "I watch the moon hang in the sky\r\nI feel the traffic rushing by\r\nFreight train engine in the night\r\nI'm still here waiting for you\r\nI watch the moon hang in the air\n\nI feel the cold breeze in my hair\n\nMy eyes blind by headlights glare\n\nI'm still here waiting for you\n\n\n\nI take the night train to sky\n\nRising up I close my eyes\n\nThe ground beneath me dead and dry\n\nI'm still here waiting for you\n\n\n\nBut I won't cry another tear\n\nFor all the pain we saw last year\n\nThe river thirsts for those who fear\n\nI'm still here waiting for you\n\n\n\nWe once walked these streets\n\nIn search for the unthinkable\n\nWe tried to be invisible\n\nIt only made us miserable\n\nI once lost it all\n\nIn a game that can't be won\n\nI took a chance and had to run\n\nThe river was the only one\n\nWill you leave it all behind\n\nWater Rushing through your mind\n\nThe river's thirst is so unkind\n\nBut I'm still here waiting for you", "source": "lyrics.ovh", "title": "The River", "album": "Kill for Love"}, "80821": {"lyrics": "I was always looking for lady\r\nBut baby you're so far away\r\nIf I could only call you my lady\r\nBaby I could be your man\r\nWise men they say\r\nOnly fools fall in love\n\nWhy do we fall in love\n\nBaby I just want you to come back\n\nAnd give us all something to do\n\nGive us all something to do\n\nIf you could only feel the flame\n\nFrom the candle I burn for you\n\nLady if you want me to come back\n\nI'll come running back to you\n\nBut baby if you ask me to come back\n\nYou've got to give me something to do", "source": "lyrics.ovh", "title": "Lady", "album": "Kill for Love"}, "80814": {"lyrics": "when the world changes to the place so cold\ni wonder if i could be your mirror\nthese days they that no man is an island\nbut when i dream of who we were i slip away\n\nlike the pages of the book i'd never get to write\n\non the eastside of the city\n\nwhere the ink is running dry\n\nand if you love me like you say\n\ntake this book and burn the page\n\nthe rain will wash away the ashes\n\nOn the eastside of my heart\n\n\n\ntomorrow when your eyes are growing old\n\nand your reflection starts to turn so cold\n\ni wonder if i could be your mirror\n\nand together we could crack and break forever\n\n\n\nlike the pages of the book i'd never get to write\n\non the eastside of the city\n\nwhere the ink is running dry\n\nand if you love me like you say\n\ntake this book and burn the page\n\nthe rain will wash away the ashes\n\nOn the eastside of my heart", "source": "lyrics.ovh", "title": "The Page", "album": "Kill for Love"}, "80818": {"lyrics": "Everybody's got a secret to hide\r\nEveryone is slipping backwards\r\nI drank the water and I felt alright\r\nI took a pill almost every night\r\nIn my mind I was waiting for change\r\nWhile the world just stayed the same\n\nEverybody's got a secret to hide\n\nEveryone is slipping backwards\n\n\n\nI can't remember if I like what I said\n\nI can't remember it went straight to my head\n\nI kept a bottle by the foot of the bed\n\nI put a pillow right on top of my head\n\nBut I killed for love\n\n\n\nEverybody's got a secret to hide\n\nEveryone is slipping backwards\n\nYou say you see it almost every time\n\nA little number counting back to nine\n\nI can't remember if I like what I said\n\nI can't remember it went straight to my head\n\nBut I killed for love", "source": "lyrics.ovh", "title": "Kill for Love", "album": "Kill for Love"}, "80819": {"lyrics": "candy\nplease don't let them in your heart\nbecause they'll try to put out every fire you start\n\ncandy\nyou can light the match again\n\nand as they try to run and hide\n\nwe'll burn down everything in sight\n\n\n\noh, candy\n\nyour touch is like a veil over my eyes\n\nand when we're driving in your car\n\ni could be anyone tonight\n\n\n\noh, candy\n\nplease don't let them in your heart\n\nbecause they'll try to steal that flame from in your eyes\n\n\n\noh, candy\n\noh, candy", "source": "lyrics.ovh", "title": "Candy", "album": "Kill for Love"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

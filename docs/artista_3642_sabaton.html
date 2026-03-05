@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabaton — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Sabaton</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><img src="/home/huan/gits/pollo/music-fuzzy/.content/artistas_img/Sabaton/image_1_unknown.jpg" alt="Sabaton" loading="lazy"></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Sabaton</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Sweden</strong></span><span class="meta-chip">est. <strong>1999</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>11</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">Power metal</span><span class="tag">heavy metal</span><span class="tag">metal</span><span class="tag">swedish</span><span class="tag">war metal</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/3o2dn2O0FCVsWDFSh8qxgG" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/user/Sabaton" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://www.last.fm/music/Sabaton" target="_blank" rel="noopener">Last.fm</a><a class="ext-link" href="https://sabaton.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://en.wikipedia.org/wiki/Sabaton_(band)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/39a31de6-763d-48b6-a45c-f7cfad58ffd8" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/580793" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Sabaton es una banda de power metal formada en Falun, Suecia. en 1999. El tema principal de las letras de la banda es la guerra, especialmente la Segunda Guerra Mundial. Esto se puede ver en el álbum Primo Victoria donde todas las canciones están inspiradas en alguna batalla histórica o guerra.</p><p>En cuanto a su música, practican un power metal duro (&quot;marcial&quot;) en el que el vocalista encaja a la perfección, gracias a su voz grave y ronca.</p><p>La banda tomó en 1999 su alineación actual.</p><p>Después de grabar las primeras canciones en el legendario estudio Abyss, el interés público por la banda creció rápidamente y Sabaton fue contactado por un par de sellos de grabación.</p><p>La banda decide firmar con un sello italiano que lanza el disco promocional &quot;Fist For Fight&quot; internacionalmente, con la intención de promocionar nuevas entregas.</p><p>Un año después de esas primeras grabaciones, Sabaton vuelve a Abyss, trabajando nuevamente con Tommy Tägtgren en el álbum debut de la banda: &quot;Metalizer&quot;.</p><p>Mientras esperaba el lanzamiento del álbum, Sabaton tocó por toda Suecia y, después de dos años esperando que el sello italiano sacara el álbum, deciden grabar uno nuevo, esta vez totalmente por su cuenta, sin el apoyo económico de un sello de grabación.</p><p>El ahora bastante enojado grupo vuelve a Abyss por tercera vez a grabar el álbum &quot;Primo Victoria&quot;, que resulta ser incluso más potente de lo esperado y rápidamente la banda se encuentra envuelta en negociaciones con varios sellos internacionales.</p><p>Con el disco finalmente en sus manos, Sabaton puede elegir los términos del contrato y, después de meses de negociaciones, la banda decide unirse a las filas de Black Lodge, la división de metal de Sound Pollution.</p><p>Su cuarto álbum tiene el nombre de Attero Dominatus, continúa el tema bélico de Primo Victoria con canciones como &quot;Back in Control&quot; (Guerra de las Malvinas), &quot;Attero Dominatus&quot; (rusos conquistando Berlín) o &quot;Angel&#x27;s Calling&quot; (guerra de trincheras durante la Primera Guerra Mundial) y fue lanzado en Europa el 28 de julio de 2006.</p><p>En el 2008 lanzan el albúm &quot;The Art of War&quot;, del cual destacan las canciones Ghost Division, 40:1 y Cliffs of  Gallipoli, y en el 2010 aparecen con un nuevo álbum, &quot;Coat of Atms&quot;.</p><p>Miembros:</p><p>* Joakim Brodén - Voz</p><p>* Rickard Sundén - Guitarra</p><p>* Oskar Montelius - Guitarra</p><p>* Pär Sundström - Bajo</p><p>* Daniel Mullback - Batería</p><p>* Daniel Mÿhr - Teclado</p><p>Discografia:</p><p>* 2002 - Fist for Fight</p><p>* 2005 - Primo Victoria</p><p>* 2006 - Attero Dominatus</p><p>* 2007 - Metalizer</p><p>* 2008 - The Art of War</p><p>* 2010 - Coat of Arms</p><p>* 2012 - Carolus Rex</p><p>Pagina oficial http://www.sabaton.net/ . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>1/158 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_531883','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Sabaton</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531884','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Fist For Fight</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531933','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Swedish Sampler At Midem 2005</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531885','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Primo Victoria</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531932','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Soundcheck #73</div><div class="disco-sub">CD, Album, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531931','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Sweden Rock Magazine # 27</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531886','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Attero Dominatus</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531934','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Large Compilation CD #13</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531937','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Let The Hammer Fall Vol. 49</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531938','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Soundcheck #85</div><div class="disco-sub">CD, Album, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531936','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Sweden Rock Magazine # 36</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531935','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Zero Tolerance</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531887','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Attero Dominatus &amp; Primo Victoria Sampler</div><div class="disco-sub">CD, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531940','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Masters Of Rock 2007</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531888','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Metalizer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531941','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Sweden Midem 2007</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531939','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Sweden Rock Festival CD 2007</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531889','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Cliffs Of Gallipoli</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531943','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Dynamit Vol. 61</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531947','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">I [Sony Ericsson Logo] Festivals</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531948','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Let The Hammer Fall Vol. 68</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531946','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Masters Of Rock 2008</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531949','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Metal-Train 2008</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531942','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Rock Tribune CD Sampler 76</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531950','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">RockHard presents Sweden Rock Festival</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531945','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Sweden Rock Magazine #52</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531890','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">The Art Of War</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531944','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Tribute To Steel - A Tribute To Warlock</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531953','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Boomtown Loves Sweden, A Fine Selection Of Dalecarlia Pop / Rock Tracks</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531952','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Festivaly 09</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531954','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Monsters Of Metal (The Ultimate Metal Compilation Vol. 7)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531951','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Sweden Rock Festival CD 2009</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531957','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Blast! Presents (10 Exclusive Tracks!)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531958','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Blast! Presents (10 Exclusive Tracks!)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531959','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Close-Up Magazine #121</div><div class="disco-sub">CD, Album, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531891','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Coat Of Arms</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531893','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Coat Of Arms</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531960','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Fear Candy 81</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531966','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Hear It! Volume 48</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531967','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Hellfest 2010</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531955','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Lauschangriff Volume 004</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531964','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Let The Hammer Fall Vol. 86</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531963','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Masters Of Rock 2010</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531956','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Maximum Metal Vol. 152</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531962','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Metal-Train 2010</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531961','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Rock Tribune 95 / Mei 2010 / Free CD Sampler</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531965','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Rockfabrik - This Place Rocks!</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531892','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Screaming Eagles</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531973','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Best Of Sweden Rock Festival</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531972','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Hear It! Volume 56</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531968','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Metal Hammer 10/2011</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531970','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Noizefest Vol. III</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531974','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Nuclear Blast (Clips Vol. 1)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531969','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Nuclear Blast Track Attack</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531894','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">World War Live (Battle Of The Baltic Sea)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531971','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">X-Mas 2011</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531977','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Attack Of The Metal Gods</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531976','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Blast! Presents (8 Exclusive Tracks!)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531897','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Carolus Rex</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531980','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Fear Candy 107</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531986','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Hear It! Volume 61</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531987','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Ignition</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531985','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Masters Of Rock 2012</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531981','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Metal Daze</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531978','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Metal Hammer 5/2012</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531982','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Metalheads, The Global Brotherhood</div><div class="disco-sub">CD, Comp + + B</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531895','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Metalus Hammerus Rex</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531988','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Monsters Of Metal (The Ultimate Metal Compilation Vol. 8)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531983','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">NoizeFest Vol. VI</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531979','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Nuclear Blast Wacken 2013</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531984','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Panzer Clash - Official Soundtrack</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531975','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Rock Tribune 115 - Free CD!</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531896','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Lion From The North</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531990','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">30 Jahre Rockfabrik Ludwigsburg</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531898','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">40:1 (Polish Version / Polska Wersja)</div><div class="disco-sub">CD, Single</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531989','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Blast! Presents: 8 Exklusive Tracks!</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531991','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Metal Train Compilation 2013</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531899','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Swedish Empire Live</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531995','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Blast! Presents (8 Exclusive Tracks!)</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532000','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">EMP Music Mag Sampler Vol. I</div><div class="disco-sub">CD, Comp, Smplr, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531998','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Fear Candy 133</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531997','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Future Shock</div><div class="disco-sub">CD, Comp, Pro</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531996','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Hear It! Volume 72</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531900','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Heroes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531999','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Le Sampler RockHard 143</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532004','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Live At Wacken 2013</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532003','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Masters Of Rock 2014</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531994','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Maximum Metal Vol. 194</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531992','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Metal Hammer 5/2014</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532005','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Monsters Of Metal (The Ultimate Metal Compilation Vol. 9)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532001','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Noizefest Vs Nuclear Blast</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531993','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Sound Of Music</div><div class="disco-sub">CD, MiniAlbum, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532002','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Summer Sampler 2014</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531922','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Svart Slang</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532006','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Battle Metal Vol. IX (Defenders Of The Wraith)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531901','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Live On The Sabaton Cruise 2014</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532007','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Nuclear Blast 2015 Summer Sampler</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531902','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Burn In Hell</div><div class="disco-sub">CD, Ltd, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532016','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Decades Of Destruction</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532009','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Guitar Heroes</div><div class="disco-sub">CD, EP, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531904','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Heroes On Tour</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531923','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Lauschangriff Volume 047</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532010','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Le Sampler RockHard 163</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532015','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Le Sampler RockHard 167</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532020','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Live At Wacken 2015</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532013','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Maximum Metal Vol. 220</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532011','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Metallian Metal Tracker Nº7</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532014','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Metalocalypse Now</div><div class="disco-sub">CD, MiniAlbum, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532021','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Monsters Of Metal (The Ultimate Metal Compilation Vol. 10)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532018','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Nuclear Blast 2016 Summer Sampler</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532019','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Nuclear Blast Attack !!!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532017','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Nuclear Blast Presents</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532012','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Rock Tribune #157!</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532008','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Rock Tribune 153</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531924','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Svenne Rubins största sanningar</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531903','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">The Last Stand</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532025','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">30 Years Of Nuclear Blast</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532023','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Hear It! Volume 86</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532024','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Masters Of Rock 2017</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532022','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">No Sleep &#x27;Til Summer</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531905','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Swedish Pagans</div><div class="disco-sub">CD, Single, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531926','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">All For Metal</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531927','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Forever Warriors</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531925','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Forever Warriors Forever United</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532026','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Rockwave Festival 2018 - The Metal Earthquake</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532027','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">War Is Upon Us</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531928','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">A Tribute To Judas Priest</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531907','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Bismarck</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532032','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Hear It! Volume 103</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532028','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Lauschangriff Vol. 74</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532030','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Le Sampler RockHard 199</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532029','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Maximum Metal Vol. 248</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532031','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Nuclear Blast 2019 Music Sampler</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531906','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">The Great War</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532033','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">A Tribute To Metallica</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531908','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">The Attack Of The Dead Men</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531911','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">20th Anniversary Show: Live at Wacken</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531912','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Christmas Truce</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531913','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Defence Of Moscow</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531909','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Kingdom Come</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532039','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Steel Commanders</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531910','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">The Great Show</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531914','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">The Royal Guard</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532034','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Le Sampler RockHard 229</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532035','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Le Sampler RockHard 236</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531915','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Symphony To End All Wars</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531917','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The War To End All Wars</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531916','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Weapons Of The Modern Age</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532040','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Weapons Of The Modern Age</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531919','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">1916</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531920','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Heroes Of The Great War</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532036','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Le Sampler RockHard 240</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531918','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Stories From The Western Front</div><div class="disco-sub">CD, EP, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531929','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">666 Grams Of Utter Shit</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_531930','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Of War And Flames</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532038','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">A Maximum Tribute To Iron Maiden</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_532037','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Le Sampler RockHard 268</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_531921','1',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Legends</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_531921"><div class="tl-header"><span class="tl-header-name">Legends</span><span class="tl-header-info">Metal</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Templars</span><span class="tl-dur">4:54</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Hordes of Khan</span><span class="tl-dur">3:43</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">A Tiger Among Dragons</span><span class="tl-dur">4:06</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Crossing The Rubicon</span><span class="tl-dur">3:29</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">I, Emperor</span><span class="tl-dur">4:15</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Maid Of Steel</span><span class="tl-dur">3:17</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Impaler</span><span class="tl-dur">4:44</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Lightning At The Gates</span><span class="tl-dur">4:12</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">The Duelist</span><span class="tl-dur">3:55</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">The Cycle Of Songs</span><span class="tl-dur">5:39</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Till Seger</span><span class="tl-dur">3:27</span></div></div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>1</span></div><div class="feed-item"><div class="feed-meta"><span>2026-03-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/1405136-sabaton-legends.php" target="_blank" rel="noopener">AOTY Summary - Sabaton - Legends (User: 64/Critic: 70)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 64/100 (based on 2025 ratings) Critic Score: 70/100 (based on 6 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Sweden</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1999</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Powerwolf,Civil War,Gloryhammer,Brothers of Metal,Beast in Black</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">Power metal,heavy metal,metal,swedish,war metal</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">1 tengo / 158 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">1</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/sabaton" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/sabaton/" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://instagram.com/sabatonofficial" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://www.youtube.com/user/Sabaton" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="https://sabaton.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://www.discogs.com/artist/580793" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://en.wikipedia.org/wiki/Sabaton_(band)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Powerwolf</div><div class="similar-item">Civil War</div><div class="similar-item">Gloryhammer</div><div class="similar-item">Brothers of Metal</div><div class="similar-item">Beast in Black</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Sabaton</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

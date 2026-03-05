@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDLES — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / IDLES</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><img src="/home/huan/gits/pollo/music-fuzzy/.content/artistas_img/IDLES/image_1_discogs.jpg" alt="IDLES" loading="lazy"></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">IDLES</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United Kingdom</strong></span><span class="meta-chip">est. <strong>2009</strong></span><span class="meta-chip"><strong>5</strong> álbumes en colección</span><span class="meta-chip"><strong>54</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">post-punk</span><span class="tag">Crank wave</span><span class="tag">post-hardcore</span><span class="tag">punk</span><span class="tag">noise rock</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/75mafsNqNE1WSEVxIKuY5C" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/channel/UCcbIxwjtSRip9MAYoJ30acw" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://www.last.fm/music/IDLES" target="_blank" rel="noopener">Last.fm</a><a class="ext-link" href="https://idlesband.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Idles_(banda)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/be465d4f-c28d-4ba1-94ab-ebaada7db8af" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/2890530" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Idles (escrito también IDLES) es una banda de rock inglesa, formada en Bristol en 2009.​ Su álbum debut Brutalism fue lanzado en 2017, con un gran reconocimiento de la crítica,​ mientras que Joy as an Act of Resistance apareció al año siguiente. Su último lanzamiento, Ultra Mono, salió al mercado en 2020.</p><p>La banda ha sido descrita como punk rock y relacionada con géneros similares como post-punk,​ indie rock, hardcore punk,​ y post-hardcore. El cantante Joe Talbot ha rechazado esas etiquetas. En 2017 dijo &quot;No somos una banda post-punk. Supongo que tenemos ese motorik, el ritmo que tienen algunas bandas post-punk, pero tenemos muchas canciones que no son así en absoluto.&quot;​ En un concierto en Manchester en 2018, dijo &quot;por última vez, no somos una puta banda punk&quot;. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>2/71 en Discogs · 5 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_175498','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Welcome</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175499','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Meat</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175501','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Divide &amp; Conquer</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175500','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Well Done</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_175502','1',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Brutalism</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_175502"><div class="tl-header"><span class="tl-header-name">Brutalism</span><span class="tl-header-info">post Punk · Balley Records</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Heel/Heal</span><span class="tl-dur">3:28</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Well Done</span><span class="tl-dur">2:57</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Mother</span><span class="tl-dur">3:27</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Date Night</span><span class="tl-dur">3:07</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Faith in the City</span><span class="tl-dur">2:36</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">1049 Gotho</span><span class="tl-dur">3:46</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Divide and Conquer</span><span class="tl-dur">3:24</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Rachel Khoo</span><span class="tl-dur">3:26</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Stendhal Syndrome</span><span class="tl-dur">2:24</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Exeter</span><span class="tl-dur">3:59</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Benzocaine</span><span class="tl-dur">2:38</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">White Privilege</span><span class="tl-dur">3:02</span></div><div class="tl-song " ><span class="tl-num">13</span><span class="tl-title">Slow Savage</span><span class="tl-dur">3:41</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_175533','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">La Route Du Rock - La Compilation 2017</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175504','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Mother</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175532','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Rock Tribune #166</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175503','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Stendhal Syndrome</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175545','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">17 Newcomers Supported By De Concert</div><div class="disco-sub">CD, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175543','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">2018.8</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175537','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">All Areas Volume 210</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175542','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Hostess Sampler 2018 Aug - Sep</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175506','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Joy As An Act Of Resistance</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175544','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">La Bande-son 2018</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175534','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">La Bande-son De L&#x27;été 2018 Volume 3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175538','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">La Bande-son De La Rentrée 2018</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175536','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Musik Zur Zeit CD 145 Spex No.382</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175535','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Musikexpress 09/18</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175546','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Rough Trade Shops Counter Culture 18</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175539','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Rough Trade Shops End Of The Road 2018</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175540','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">SLAM #100 1 Die Jubiläumsausgabe</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175505','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Samaritans</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175541','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">The Best Of 2018</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175507','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">A Beautiful Thing: Idles Live At Le Bataclan</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175549','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">All Areas Volume 224</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175548','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">La Bande-son De L&#x27;automne 2019 Volume 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175547','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">La Route Du Rock - La Compilation 2019</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175553','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Les Inrockuptibles Rock UK Vol. 3 - Années 2000</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175508','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Mercedes Marxist</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175517','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Metronomy Forever (Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175551','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Peaky Blinders (The Official Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175552','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Test Of Time</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175550','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Visions All Areas Rare Tracks 2019 / Vol. 1</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175557','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">All Areas Volume 233</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175554','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Atmospheres (Mojo Presents Post-Punk 2020)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175518','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Born In The Manor</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175513','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Crawler</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175558','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">La Bande-son 2020</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175555','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">La Bande-son De La Rentrée 2020</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175509','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Live At Ramsgate Music Hall</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175511','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Model Village</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175512','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Mr. Motivator</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175556','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Musikexpress 10/20</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175525','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">None Of Us Are Getting Out Of This Life Alive</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175519','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Switching On (Idles Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175510','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Ultra Mono</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175526','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Acts Of Resistance</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175559','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">All Areas Volume 245</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175521','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Aphelion Volume 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175527','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Dark Nights: Death Metal Soundtrack</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175528','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Epic Ten</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175520','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Midnight Flit (IDLES Midday Still At It Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175561','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Musikexpress 12/21</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175560','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Novembre 2021 - 15 Titres</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175562','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Rare Tracks 21</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175563','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">The Metallica Blacklist</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175524','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">The Problem Of Leisure: A Celebration Of Andy Gill &amp; Gang Of Four</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175522','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Heaven Is Here (IDLES Remix)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175564','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Songs Of War And Peace</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175530','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">The Atlas Underground Flood</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175529','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">UNTITLED &gt;&lt; DATABASE</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_175514','1',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Tangk</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_175514"><div class="tl-header"><span class="tl-header-name">Tangk</span><span class="tl-header-info">Unknown · Liberator Music  -  Partisan Records</span></div><div class="tl-song has-lyrics" data-song-id="67461"><span class="tl-num">1</span><span class="tl-title">IDEA 01</span><span class="tl-dur">3:38</span></div><div class="tl-song has-lyrics" data-song-id="67454"><span class="tl-num">2</span><span class="tl-title">Gift Horse</span><span class="tl-dur">4:09</span></div><div class="tl-song has-lyrics" data-song-id="67456"><span class="tl-num">3</span><span class="tl-title">POP POP POP</span><span class="tl-dur">4:16</span></div><div class="tl-song has-lyrics" data-song-id="67462"><span class="tl-num">4</span><span class="tl-title">Roy</span><span class="tl-dur">4:09</span></div><div class="tl-song has-lyrics" data-song-id="67453"><span class="tl-num">5</span><span class="tl-title">A Gospel</span><span class="tl-dur">3:45</span></div><div class="tl-song has-lyrics" data-song-id="67459"><span class="tl-num">6</span><span class="tl-title">Dancer</span><span class="tl-dur">3:09</span></div><div class="tl-song has-lyrics" data-song-id="67457"><span class="tl-num">7</span><span class="tl-title">Grace</span><span class="tl-dur">3:53</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Hall &amp; Oates</span><span class="tl-dur">2:23</span></div><div class="tl-song has-lyrics" data-song-id="67452"><span class="tl-num">9</span><span class="tl-title">Jungle</span><span class="tl-dur">4:11</span></div><div class="tl-song has-lyrics" data-song-id="67460"><span class="tl-num">10</span><span class="tl-title">Gratitude</span><span class="tl-dur">3:41</span></div><div class="tl-song has-lyrics" data-song-id="67455"><span class="tl-num">11</span><span class="tl-title">Monolith</span><span class="tl-dur">2:52</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_175565','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">All Areas Volume 269</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175523','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Everlasting Gaze</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175566','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Février 2024</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175515','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Grace</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175567','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Mixtape 2024</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175568','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">The Shape Of Punk To Come (A Chimerical Bombination In 12 Bursts)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175516','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Caught Stealing (The Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_175531','0',event)">
+  <div class="disco-year">2026</div>
+  <div><div class="disco-title">पर्वत (The Mountain)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/viagra-boys-viagr-aboys" target="_blank" rel="noopener">Viagra Boys - viagr aboys review • DIY Magazine</a></div><div class=feed-snippet>For the majority of   Viagra Boys  ’ existing audience, the main purpose of this fourth album is likely as fuel to further the outfit’s cult live presence, the Swedes having left a trail of angsty moshpit-inducing fervour across the globe for a decade now. Yet ‘viagr aboys’ makes</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/albums-of-the-week-troye-sivan-the-kooks-and-idles-a3925086.html" target="_blank" rel="noopener">Albums of the week: Troye Sivan, The Kooks and Idles | London Evening Standard | The Standard</a></div><div class=feed-snippet>Eversince his days as a successful YouTuber, candour has been Troye Sivan’s trump card. It’s this insistence on integrity that motivated the Johannesburg-born, Perth-raised singer to come out as gay via video in 2013.   The 23-year-old has upped the ante for this follow-up to his</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2021/jul/01/vince-staples-album-review" target="_blank" rel="noopener">Vince Staples: Vince Staples review – inventive rapper still walks own path | Vince Staples | The Guardian</a></div><div class=feed-snippet>V  ince Staples   currently occupies an intriguing and almost unique space within hip-hop. He’s become successful – big enough to get an endorsement deal with Sprite, to be asked for his grooming tips by GQ magazine, and that his fourth album comes bound up with the announcement </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/features/quick-takes-marchapril-2019" target="_blank" rel="noopener">Quick Takes (March/April 2019) - Music Feature - No Ripcord</a></div><div class=feed-snippet>By   No Ripcord Staff     Welcome to our latest installment of Quick Takes!     If you&#x27;ve been keeping track, or consider yourself a faithful reader of this feature, then, yes—we might&#x27;ve skipped last month. We sincerily apologize and I hope you missed us! There&#x27;s a simple explan</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>xsnoize.com</span></div><div class="feed-title"><a href="https://www.xsnoize.com/album-review-sleaford-mods-uk-grim/" target="_blank" rel="noopener">ALBUM REVIEW: Sleaford Mods - UK Grim</a></div><div class=feed-snippet>2023 is still relatively young, yet already it is proving to be a year of challenges. Ongoing war. Crippling inflation. Food bank dependency. Austerity hangover. Unparalleled energy prices. A rigid and unresponsive political class. Enduring post-Brexit lassitude and Division. Man</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/album/the-smile-a-light-for-attracting-attention-radiohead-thom-yorke-jonny-greenwood-3222308" target="_blank" rel="noopener">The Smile – ‘A Light For Attracting Attention’: Radiohead side-project soars</a></div><div class=feed-snippet>NME Review:  Thom Yorke, Jonny Greenwood and Sons Of Kemet’s Tom Skinner cut loose on this curious and energetic supergroup romp  “Don’t bore us – get to the chorus,” pines Thom Yorke on The Smile’s ‘A Light For Attracting Attention’ gem ‘Open The Floodgates’. “We want the good b</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/71845-idles-brutalism.php" target="_blank" rel="noopener">AOTY Summary - IDLES - Brutalism (User: 81/Critic: 86)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 81/100 (based on 2017 ratings) Critic Score: 86/100 (based on 10 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/brutalism/idles" target="_blank" rel="noopener">Metacritic Summary - IDLES - Brutalism (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 0 critic reviews Distribution: +6 ±6 -6</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/113593-idles-joy-as-an-act-of-resistance.php" target="_blank" rel="noopener">AOTY Summary - IDLES - Joy as an Act of Resistance. (User: 85/Critic: 88)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 85/100 (based on 2018 ratings) Critic Score: 88/100 (based on 35 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/joy-as-an-act-of-resistance/idles" target="_blank" rel="noopener">Metacritic Summary - IDLES - Joy as an Act of Resistance. (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 25 critic reviews Distribution: +24 ±25 -25</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/91895-idles-meat.php" target="_blank" rel="noopener">AOTY Summary - IDLES - MEAT (User: 70/Critic: 60)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 70/100 (based on 0 ratings) Critic Score: 60/100 (based on 1 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/419659-idles-crawler.php" target="_blank" rel="noopener">AOTY Summary - IDLES - CRAWLER (User: 75/Critic: 77)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 75/100 (based on 2021 ratings) Critic Score: 77/100 (based on 29 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>theartsdesk.com</span></div><div class="feed-title"><a href="https://www.theartsdesk.com/new-music/album-idles-crawler" target="_blank" rel="noopener">Album: Idles - Crawler review - moody bangers a-go-go</a></div><div class=feed-snippet>Album: Idles - Crawler |    reviews, news &amp; interviews                  Album: Idles - Crawler            Album: Idles - Crawler  Fourth album from Bristol alt-rock pummellers lets the shade bleed through  Wednesday, 10 November 2021              Floating away from domestic passi</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>metacritic.com</span></div><div class="feed-title"><a href="https://www.metacritic.com/music/crawler/idles" target="_blank" rel="noopener">Metacritic Summary - IDLES - CRAWLER (Score: 87)</a></div><div class=feed-snippet>Metacritic Score: 87/100 Based on 18 critic reviews Distribution: +18 ±18 -18</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/idles-crawler/" target="_blank" rel="noopener">Idles: Crawler Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Whether you considered Idles’ 2020 album Ultra Mono to be a voice of righteous rage and reason in the age of Trump and Brexit, or just more haughty, hectored hashtag activism for people who smugly share Occupy Democrats memes on Facebook, there’s one thing we c</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>loudandquiet.com</span></div><div class="feed-title"><a href="https://www.loudandquiet.com/reviews/idles-crawler/" target="_blank" rel="noopener">Idles - Crawler - Album Review - Loud And Quiet</a></div><div class=feed-snippet>A year on, and you get the feeling that the success of   Ultra Mono   has been a bit of a double-edged sword for   Idles  . On the one hand, it’s the record that has really put the band on the map. Still, a bigger platform often comes with more scrutiny, and a series of high-prof</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2021/11/23/idles-crawler-review/" target="_blank" rel="noopener">IDLES: Crawler - Spectrum Culture</a></div><div class=feed-snippet>IDLES: Crawler           From the start of their career, IDLES’ defining characteristic has been their sincerity. It’s what makes them stand out in the new wave of British post-punk; while their contemporaries sound more and more detached from the complexities of modern life, Joe</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-idles-crawler/" target="_blank" rel="noopener">Album Review: IDLES – Crawler – Beats Per Minute</a></div><div class=feed-snippet>[Partisan; 2021]     IDLES   released their third album   Ultra Mono   in September 2020, scoring their first UK Number 1 album, but attracting more criticism than ever for its punk pastiche sound and messaging. They seemed to be believing their own hype, and came out with a bunc</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>gigwise.com</span></div><div class="feed-title"><a href="https://www.gigwise.com/reviews/3413243/album-review--idles---crawler/" target="_blank" rel="noopener">Album Review: IDLES - CRAWLER | Gigwise | Gigwise</a></div><div class=feed-snippet>Post-punk has always been a genre that only vaguely fitted IDLES, used only because it was a convenient way to compare them to their contemporaries. In some ways, CRAWLER is the closest that the Bristol five-piece have come to the now-overused label, but the album is, at its core</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>thelineofbestfit.com</span></div><div class="feed-title"><a href="https://www.thelineofbestfit.com/reviews/albums/idles-crawler-album-review" target="_blank" rel="noopener">CRAWLER is IDLES at their most destructive and most intimate | The Line of Best Fit</a></div><div class=feed-snippet>CRAWLER   certainly offers that needed change, even from its first moments. Fans have come to expect tremendous gut-punches from IDLES openers, but “MTT 420 RR” abandons the band’s roaring rock machine for a textured, quietly buzzing introduction. It’s dark and dense, dissecting </div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/idles-crawler-album-review" target="_blank" rel="noopener">IDLES - CRAWLER review • DIY Magazine</a></div><div class=feed-snippet>IDLES   have had something of a rebirth, and there’s an argument to suggest they might have needed one. While   2018’s landmark second release ‘Joy As An Act Of Resistance’   triumphed with its barbed political wit and sepia-toned riffs,   last year’s ‘Ultra Mono’   leaned excess</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/idles-crawler/" target="_blank" rel="noopener">IDLES - Crawler | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>IDLES – Crawler                                                       Their most ambitious, most introspective, and most powerful to date.                                                      09 · 11 · 2021                                                      The boisterous and a</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>independent.co.uk</span></div><div class="feed-title"><a href="https://www.independent.co.uk/arts-entertainment/music/reviews/damon-albarn-review-idles-courtney-barnett-b1955198.html" target="_blank" rel="noopener">Album reviews: Damon Albarn, Courtney Barnett, Idles, Rod Stewart | The Independent</a></div><div class=feed-snippet>Damon Albarn   –   The Nearer the Fountain, More Pure the Stream Flows  ★★★  ☆  ☆  Is there any artist today quite so restless as Damon Albarn? We’ve witnessed his swaggering Blur frontman; his lascivious cartoon persona in Gorillaz; his melancholic lonely boy on debut solo recor</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/idles-crawler-review-album-joe-talbot-b965649.html" target="_blank" rel="noopener">IDLES - Crawler review: chart-toppers still sound pure battering ram | The Standard</a></div><div class=feed-snippet>The trouble with the brutalism of   punk   is that it doesn’t offer much wriggle room when a band wants to move forwards. And   IDLES   are moving quickly – this is the Bristol quintet’s fourth album in four and a half years, and their first since the semi-backlash surrounding th</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>kerrang.com</span></div><div class="feed-title"><a href="https://www.kerrang.com/album-review-idles-crawler" target="_blank" rel="noopener">Album review: IDLES – Crawler | Kerrang!</a></div><div class=feed-snippet>In the half a decade since Brutalism announced the arrival of something truly extraordinary,   IDLES   have established themselves as one of the UK’s most reliably provocative bands. Last year’s Ultra Mono hit a pinnacle of self-owned sloganeering and bursts of angry noise, neatl</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-05</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/album/idles-crawler-review-3089534" target="_blank" rel="noopener">IDLES – ‘Crawler’ review: an introspective, risk-taking leap forwards</a></div><div class=feed-snippet>NME Review:  The Bristol band&#x27;s fourth album is a course correction, one that dials down the aggression in favour of reflection  Though IDLES frontman Joe Talbot has been praised as an emotionally open and frank lyricist, we know little about the man himself. On the Bristol band’</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-03</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2024/02/15/idles-tangk-review/" target="_blank" rel="noopener">IDLES: TANGK - Spectrum Culture</a></div><div class=feed-snippet>IDLES: TANGK           What do you do when the thing you do best becomes less of an asset and more of a crutch? That’s the question that IDLES have been asking since at least 2020, when their third album   Ultra Mono   arrived to mixed reviews and questions as to whether their wh</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-03</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-idles-tangk/" target="_blank" rel="noopener">Album Review: IDLES – TANGK – Beats Per Minute</a></div><div class=feed-snippet>[Partisan; 2024]     Earlier this month, I half-joked on Twitter that   IDLES   might actually be the post-punk equivalent of Coldplay. And the damnedest thing happened not even a week later. The Bristolian rock colossus released   a video   for the song “Grace” featuring a deep </div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-03</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/idles-tangk/" target="_blank" rel="noopener">Idles: TANGK Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Joe Talbot treats love like a four-letter word—meant to be shouted, loudly, like a bludgeon to the head. “Look at the card I bought/It says ‘I love you,’” the Idles frontman barked on 2018’s Joy as an Act of Resistance. In the intervening years, his own life ex</div></div><div class="feed-item"><div class="feed-meta"><span>2025-06-03</span><span>exclaim.ca</span></div><div class="feed-title"><a href="https://exclaim.ca/music/article/idles-tangk-album-review" target="_blank" rel="noopener">IDLES Coalesce on the Fiery &#x27;TANGK&#x27; │ Exclaim!</a></div><div class=feed-snippet>There are two wolves inside of UK punks   IDLES   on their fifth album,   TANGK  . The sludgy, motorik rock band return after 2021’s Kenny Beats-produced   Crawler  , searching for “joy upon joy” across   TANGK  ’s whip-cracking 40 minutes.   Co-vocalist Joe Talbot is the more br</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United Kingdom</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">2009</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">HEAVY LUNGS,Viagra Boys,Soft Play,Shame,Fontaines D.C.</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">post-punk,Crank wave,post-hardcore,punk,noise rock</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">2 tengo / 71 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">10</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/idlesband" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/idlesband" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://www.instagram.com/idlesband" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://idlesband.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://www.discogs.com/artist/2890530" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://genius.com/artists/Idles" target="_blank" rel="noopener">Genius</a><a class="net-link" href="https://en.wikipedia.org/wiki/Idles" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">HEAVY LUNGS</div><div class="similar-item">Viagra Boys</div><div class="similar-item">Shame</div><div class="similar-item">Fontaines D.C.</div><div class="similar-item">Soft Play</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">IDLES</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"67462": {"lyrics": "If I pose enough threat\r\nIf I pull on the thread\r\nWill you try?\r\nIf I open the tear\r\nWith my best stare\r\nWill you buy?\n\n\n\nIf I smash down the walls\n\nIf I ignore your calls\n\nWill you believe?\n\nIf I choke out the sun\n\nIf I blister the hum\n\nWill you breathe?\n\n\n\nAm I almost there\n\nWith my death stare?\n\nWill you kneel?\n\nI am baby's breath\n\nI dance with death\n\nWill you kneel?\n\n\n\nI'm sorry for the things that I said\n\nI danced till my feet bled\n\nI'm never gonna die\n\nOoh, take the posers instead\n\nThe narcs, the fakes and the feds\n\nI'm gonna fly\n\n\n\nBaby, baby, baby\n\nBaby, baby, babe\n\nBaby, baby, baby\n\nI'm a smart man\n\nBut I'm dumb for you\n\n\n\nIf I see myself\n\nIf I give 'em hell\n\nWill you fly?\n\nIf I cut off the head\n\nOf the hand that fed\n\nAre you mine?\n\n\n\nIf I pummel and maim\n\nIf I piss up the drain\n\nWill you hear?\n\nIf I pull at your hair\n\nScream bloody air\n\nCome near\n\n\n\nIf I cut at the clef\n\nIf I rip at its neck\n\nWill you cheer?\n\nI am baby's breath\n\nI dance with death\n\nWill you kneel?\n\n\n\nI'm sorry for the things that I said\n\nI danced till my feet bled\n\nI'm never gonna die\n\nOoh, take the posers instead\n\nThe narcs, the fakes and the feds\n\nI'm gonna fly\n\n\n\nBaby, baby, baby\n\nBaby, baby, babe\n\nBaby, baby, baby\n\nI'm a smart man\n\nBut I'm dumb for you\n\n\n\nBabe, baby, baby\n\nI said, baby, baby, baby\n\nOh, whoa, whoa baby, baby, baby", "source": "lyrics.ovh", "title": "Roy", "album": "Tangk"}, "67456": {"lyrics": "Freudenfreude\r\nJoy on joy\r\nCheerleader\r\nHappy boy\r\nStrong like bull\r\nVulnerable\n\nKeep my people up\n\nThat's my tool\n\n\n\nFreudenfreude\n\nHappy boy\n\nTop seeder\n\nLucky coi\n\nHeat seeker of a missile smile\n\nDon't let pricks take your inch to a mile\n\n\n\nFreudenfreude\n\nBada bing\n\nShe's a freight train, man\n\nWatch her swing\n\nHoly water eyes\n\nSoft skin\n\nBricks and morter\n\nHorizon begins\n\nSunbeams, oh sunbeams like God from your face\n\nSu-sunbeams, oh sunbeams like God from your face\n\n\n\nGold sugar\n\nHues bright when the salt is purer\n\nHold tight\n\nHold me to the bunsen burner\n\nAnd let the waves crash in\n\nSunbeams, oh sunbeams like God from your face\n\nSu-sunbeams, oh sunbeams like God from your face\n\n\n\nFreudenfreude\n\nDopamine\n\nDance with time, my boy\n\nI'm a fiend\n\nWatch the night swing by\n\nHold the scene\n\nHold a flame, my boy\n\nI'm a dream\n\n\n\nFreudenfreude\n\nHot like fire\n\nDocile prophet puts a tune to my smile\n\nSend it up like smoke to the sky\n\nDrink my water till the river runs dry\n\n\n\nFreudenfreude\n\nSister's love\n\nHold the sword so I'm soft to the touch\n\nHold the phone, hold the clutch, watch me fly\n\nHold the mirror to my Mother's crying eyes\n\nSunbeams, oh sunbeams like God from your face\n\nSunbeams, oh sunbeams like God from your face", "source": "lyrics.ovh", "title": "POP POP POP", "album": "Tangk"}, "67454": {"lyrics": "Sinew exploding from chrome hooves\r\nWhere we're going we don't need glue\r\nCan he run in a tutu\r\nHe looks a little long in the old tooth\r\nWatch my steed go far\n\n\n\nLook at him go!\n\n\n\nMy steed sees how dreams are made\n\nHe's my dream like I just got paid\n\nNo joy ride fee it's free today\n\nWe don't care what the people say\n\n\n\nCause he moves like a generator\n\nHe puts the foor down and see you later\n\nSomebody call up the undertaker\n\nHanding out passes to meet your maker\n\n\n\nSee my steed go far\n\nLook at him go!\n\n\n\nMy baby she's so raw\n\nI givе her love and she givеs me more\n\nAsk us to kneel and bow to the floor\n\nMy baby she strong\n\nShe talk me straight when I'm doing wrong\n\nAsk us to sing your empire songs\n\nShe laugh tells you where I'm from\n\n\n\nMy baby she so great\n\nI wake up grateful every day\n\nMy baby is beautiful\n\nAll is love and love is all\n\n\n\nFuck the king\n\nHe ain't the king\n\n\n\nShe's the king\n\n\n\nLook at him go!", "source": "lyrics.ovh", "title": "Gift Horse", "album": "Tangk"}, "67455": {"lyrics": "Paroles de la chanson Monolith par Idles\r\nTell my boys I'll be back in spring\nI found myself my own king\nI took his crown, I took his ring\nWhat if you ignored the cost?\n\nFostered eyes and fostered loss\nMm-mm-mm-mm-mm-mm-mm, hm\nHold me like your own\nFostered pen, fostered bone\n\nTell all my girls I'll be gone\nMm-mm-mm-mm-mm-mm-mm\nWho needs wings when I hear you sing?\nMm-mm-mm-mm-mm-mm-mm", "source": "lyrics.ovh", "title": "Monolith", "album": "Tangk"}, "67461": {"lyrics": "Upside down house to a broken home\r\nSister's waving arms not even grown\r\nThere's a rag in a bucket, and your father couldn't pay his loans\r\nOr something\r\nYour uncle ran ten streets just to snatch his phone\r\nOr something\n\nYour mother swang like your life depended\n\nIt did\n\nThese are the things you lost in the fire\n\nOr something\n\nThese are the things you lost in the fire\n\n\n\nThe fire\n\nThe fire\n\nThe fire\n\nThe fire\n\nThe fire", "source": "lyrics.ovh", "title": "IDEA 01", "album": "Tangk"}, "67460": {"lyrics": "I was having visions of ten million ways to die\r\nI was having visions of ten people that might cry\r\nI forgot the path I'm on\r\nForgot to sing my song\r\nSo karma paid\r\nNow no righteous hand will hold the stories I have told\n\nSo I will say\n\n\n\nThat gratitude cuts through my veins\n\nI hold my hand up and I say\n\nThat gratitude cuts through my veins\n\nI hold my hand up and I'm awake\n\n\n\nMore old bloody murder from a bastard's old cake hole\n\nRipped-up cuticles and morons wistful\n\nAn acid to wash my soul\n\nDoomsayer's swords and lies for your lores\n\nHe crippled the mason's shake\n\nI'm soft to the core\n\nI'll die before bored\n\nHeld fingers does not a man make\n\n\n\nThat gratitude cuts through my veins\n\nI hold my hand up and I say\n\nThat gratitude cuts through my veins\n\nI hold my hand up and I'm awake\n\n\n\nHold my hands up\n\nAnd thank you\n\nGratitude\n\nHold my hands up", "source": "lyrics.ovh", "title": "Gratitude", "album": "Tangk"}, "67452": {"lyrics": "I found myself zip-tied\r\nMy boy's face was impaled\r\nWhere's your whippet, my man?\r\nWe need to step\r\nThat's prison, boy, not jail\n\nWild boars swarmed in droves\n\nI split the first one's wig\n\nI found myself\n\nUnderneath a Scotman's boot\n\nThey proceed to fill me in\n\n\n\nHe asked me for my name\n\nHe told me I was sick\n\nI lost myself again\n\nI lost myself again\n\n\n\nSam placed the choirboy's head\n\nOn the Bank of England's step\n\nHe raised his leg\n\nTo knight the poor man with his knee\n\nThat's where the story ends\n\n\n\nHe asked me for my name\n\nHe told me I was sick\n\nI lost myself again\n\nI lost myself again\n\nSave me from me, I'm\n\nI'm found, I'm found, I'm found\n\nSave me from me, I'm\n\nI'm found, I'm found, I'm found\n\n\n\nThere's dents in the carpet like poor Johnny's grief\n\nThere's ring marks and thin scars like lame sovereignty\n\nThere's tears in the curtain like cameos of how I bleed\n\nNo doiley will embrace my faults\n\nNo scratch card will take my name\n\nSmashed glass on the floor, all strewn like songbird seed\n\n\n\nHe asked me for my name\n\nHe told me I was sick\n\nI lost myself again\n\nI lost myself again\n\nSave me from me, I'm\n\nI'm found, I'm found, I'm found\n\nSave me from me, I'm\n\nI'm found, I'm found, I'm found", "source": "lyrics.ovh", "title": "Jungle", "album": "Tangk"}, "67453": {"lyrics": "Lay me down on the floor\r\nI'll take the news better\r\nI'm already torn\r\nIn the shadow of your home\r\nI can hear it in your tone\n\nDelete my number\n\nI'm no more\n\nIgnore my eyes, babe\n\nThey're just sore\n\nIn the shadow of your home\n\nI can hear it in your tone\n\n\n\nI wore your sweater\n\nYou didn't laugh\n\nI guess your girl was right\n\nWe weren't meant to last\n\nI know you better\n\nI'm your half\n\nJust tell me, darling\n\nAnd I'll be your past\n\n\n\nYou stole my Northy\n\nI didn't laugh\n\nI guess my girl was right\n\nWe weren't meant to last\n\nI know you better\n\nI'm your half\n\nJust tell me, darling\n\nAnd I'll be your past", "source": "lyrics.ovh", "title": "A Gospel", "album": "Tangk"}, "67457": {"lyrics": "Give me grace\r\nMake me pure\r\nWhen they're knocking at my door\r\nMake me safe\r\nAway from harm\r\nHold me in my brother's arms\n\nMake me pure\n\n\n\nI will not take\n\nWhen I fall\n\nBe the answer to my call\n\nWhen you need\n\nI will come\n\nI will wage his war is won\n\nMake me pure\n\n\n\nNo god, no king\n\nI said love is the thing\n\nNo crown, no ring\n\nI said love is the thing\n\nNo god, no king\n\nI said love is the thing\n\n\n\nGive me grace\n\nGive me light\n\nHold me up as I take flight\n\nMake me safe\n\nAway from harm\n\nPlease caress my swollen heart\n\nMake me pure\n\n\n\nI'll be your hands\n\nI'll be your spine\n\nI will hear your burdened cries\n\nI will give myself to you\n\n\n\nNo god, no king\n\nI said love is the thing\n\nNo crown, no ring\n\nI said love is the thing\n\nNo god, no king\n\nI said love is the thing", "source": "lyrics.ovh", "title": "Grace", "album": "Tangk"}, "67459": {"lyrics": "Hold the phone, hip to hip, cheek to cheek\r\nPush me away like I'm Lucifer, so to speak\r\nMy focus is on the cocoa butter running down your neck\r\nAnd the sweat\r\nFeet touch, brush hands, feather's ache\r\nWe can swing if you prefer\n\nSo to speak\n\nMy breath moves your hair in a round, at a glance\n\nLike a pirouette\n\nAnd the sweat\n\n\n\nI give myself to you\n\nAs long as you move\n\nOn the floor\n\n\n\nCollide us while we work it out\n\nDancers hip to hip, dancing cheek to cheek\n\nCollide us while we work it out\n\nDancers hip to hip, dancing cheek to cheek\n\nCollide us while we work it out\n\nDancers hip to hip, dancing cheek to cheek\n\nCollidе us while we work it out\n\nDance, oh dancе, go to dance!\n\nOh!\n\n\n\nShoulders back, chest out\n\nI'm poised like a god damn ape\n\nSo to speak\n\nI can taste the mood in my mouth\n\nLike particles of punch drunk love\n\nAnd the sweat\n\nBold moves, ice rink, lines cut\n\nFrom the moves they make\n\nSo to speak\n\nSomebody tell me where I go\n\nLike a god damn homing dove\n\nAnd the sweat\n\n\n\nI give myself to you\n\nAs long as we move\n\nOn the floor\n\n\n\nCollide us while we work it out\n\nDancers hip to hip, dancing cheek to cheek\n\nCollide us while we work it out\n\nDancers hip to hip, dancing cheek to cheek\n\nCollide us while we work it out\n\nDancers hip to hip, dancing cheek to cheek\n\nCollide us while we work it out\n\nDance, oh dance, go to dance!\n\n\n\nCut waves, make change\n\nCrop circles in my cage\n\nCut waves, make change\n\nCrop circles in my cage\n\nCut waves, make change (Collide us while we work it out)\n\nCrop circles in my cage\n\nI'm a dancer\n\nYou're a dancer\n\nLet's dance\n\nWoo!", "source": "lyrics.ovh", "title": "Dancer", "album": "Tangk"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

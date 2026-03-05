@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B12 — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / B12</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">B</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">B12</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United Kingdom</strong></span><span class="meta-chip">est. <strong>1990</strong></span><span class="meta-chip"><strong>12</strong> álbumes en colección</span><span class="meta-chip"><strong>150</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">idm</span><span class="tag">electronic</span><span class="tag">techno</span><span class="tag">ambient</span><span class="tag">Warp</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/69zCl5K7XeVrbgvwviLSzB" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://b12records.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/B12_(banda)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/fa187203-5d60-4e3d-9042-cac7de849649" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/2236" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Michael Golding y Steve Rutter conforman una de las parejas más reverenciadas en el panorama de la IDM británica gracias sobretodo a su proyecto B12.</p><p>Su discografía desarrollada a través de su propia plataforma B12 Recordings y sus pasos andados en Warp conforman una colección de discos clásicos del techno más cerebral con temas ya míticos como ese Scriptures incluido en el no menos mítico recopilatorio Artificial Intelligence II (también aparecieron en el primero pero bajo el alias Musicology).</p><p>Sus álbums Prelude Part 1, Electro-Soma y Time Tourist llegan en el que dicen es el mejor periodo de la electrónica supuestamente inteligente, es decir mediados de los 90’s, lo que les dota de cierto misticismo que agrandarán con el tiempo una vez espacien en el tiempo sus nuevas producciones.</p><p>Es en 2006 cuando vuelven a la vida del directo con una gira que les devuelve a España para probar el polvo del desierto de Monegros. Nunca tanta melancolía había creado tanta expectación. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>3/74 en Discogs · 12 en colección</span></div><div class="disco-grid"><div class="disco-item owned " onclick="toggleTL('tl_60358','1',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Electro-Soma</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_60358"><div class="tl-header"><span class="tl-header-name">Electro-Soma</span><span class="tl-header-info">Techno · TVT Records</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Soundtrack of Space</span><span class="tl-dur">4:04</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Hall of Mirrors</span><span class="tl-dur">6:38</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Mondrin</span><span class="tl-dur">6:42</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Obsessed</span><span class="tl-dur">5:48</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Bio Dimension</span><span class="tl-dur">5:53</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Basic Emotion</span><span class="tl-dur">4:51</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Metropolis</span><span class="tl-dur">4:56</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Obtuse</span><span class="tl-dur">7:22</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Telefone 529</span><span class="tl-dur">4:09</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Drift</span><span class="tl-dur">4:04</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Debris</span><span class="tl-dur">8:39</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Satori</span><span class="tl-dur">5:49</span></div><div class="tl-song " ><span class="tl-num">13</span><span class="tl-title">Static Emotion</span><span class="tl-dur">2:27</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_60357','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Prelude Part 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60398','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">The Age Of Trance (The New Generation Of Intelligent Dancemusic)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60396','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Volume Eight</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60401','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Afterburn (WaxTrax! Records &#x27;94 And Beyond)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60400','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Artificial Intelligence II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60399','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Warp Sampler: 1994</div><div class="disco-sub">CD, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60402','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Blech</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60387','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Reflections On Reflections</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60406','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Blech II: Blechsdöttir</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60404','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Global Technological Innovations - Unreleased II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60403','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Late Night Boulevard</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60359','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">TimeTourist</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60405','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Wax Trax! Records - Summer Swindle 1996</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60407','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Sensorama - The Ambient Collection 001</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_60360','1',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">3EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_60360"><div class="tl-header"><span class="tl-header-name">3EP</span><span class="tl-header-info">Electronic · Warp</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Dave Brubeck</span><span class="tl-dur">6:48</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Joe Morello, live.</span><span class="tl-dur">6:10</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Ron Carter</span><span class="tl-dur">7:52</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_60408','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Organised By Reel</div><div class="disco-sub">CD, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60395','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Ambient Soho</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60409','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Back To Mine</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60410','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Misch Masch</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60361','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">32 Lineup</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60388','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">I Do Not Exist</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60362','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Practopia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60363','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Slope</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60411','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Notorious Bay 2</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60367','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">B12 Records Archive Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60368','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">B12 Records Archive Volume 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60364','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Last Days Of Silence</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60366','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Last Days Of Silence (Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60365','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Last Days Of Silence Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60372','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">B12 Records Archive Volume 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60371','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">B12 Records Archive Volume 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60412','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">B12 Records Archive Volume 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60369','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">B12 Records Archive Volume 6</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60370','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">B12 Records Archive Volume 7</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60413','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Red</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60414','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Music Sans Frontiers</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60416','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">5 Years De:tuned</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60417','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Bleep Selects: 25 Years Of Warp</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60415','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Touched Two</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60389','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">AAS</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60374','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Bokide 325</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60418','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Mountain Electrics</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60373','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Orbiting Souls</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60390','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Touched Two (The Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_60376','1',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">All Abandon All</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_60376"><div class="tl-header"><span class="tl-header-name">All Abandon All</span><span class="tl-header-info">Ambient · Central Processing Unit</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Untold</span><span class="tl-dur">4:38</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Play With Me</span><span class="tl-dur">5:35</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Step Inside</span><span class="tl-dur">5:07</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Conektion</span><span class="tl-dur">4:35</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_60420','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Brainbox</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60378','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">BrokenUnBroken</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60377','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Deceased Unknown</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60419','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Touched 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60375','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Transient Life</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60384','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">(Electro-Soma) + (Electro-Soma II)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60382','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">An Eternal Flame</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60383','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">BrokenBroken</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60381','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Electro-Soma II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60379','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">In Vain</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60380','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">MindBender</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60391','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Remixed</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60421','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Ten Years Of I Love Acid</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60422','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Unboxed Brain</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60423','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Voiceless Z</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60425','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Balance 029</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60424','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Balkan Vinyl Allstars</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60392','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">FBA21 (Remixed)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60385','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Time Tourist Bonus Level 12&quot;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60393','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Unreleased 96​-​00</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60397','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">B12 / Funckarma Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60426','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">WXAXRXP</div><div class="disco-sub">CD, Comp, Ltd, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60386','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">MOA055</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60427','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">MOACD2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60428','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">MOACD5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60394','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">MOACD6</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60429','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Mind Maps</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_60430','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">V Ættir</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>6</span></div><div class="feed-item"><div class="feed-meta"><span>2026-03-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/58610-the-future-sound-of-london-dead-cities.php" target="_blank" rel="noopener">AOTY Summary - B12 - All Abandon All (User: 80/Critic: 81)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 80/100 (based on 1996 ratings) Critic Score: 81/100 (based on 7 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/88130-b12-last-days-of-silence.php" target="_blank" rel="noopener">AOTY Summary - B12 - Last Days of Silence (Critic: 60)</a></div><div class=feed-snippet>Album of the Year Scores: Critic Score: 60/100 (based on 2 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/88129-b12-time-tourist.php" target="_blank" rel="noopener">AOTY Summary - B12 - Time Tourist (User: 79/Critic: 80)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 79/100 (based on 0 ratings) Critic Score: 80/100 (based on 3 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/squarepusher-be-up-a-hello/" target="_blank" rel="noopener">Squarepusher: Be Up a Hello Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  The cultural cachet of the leftfield electronic music of the 1990s is higher now than it’s been in years. Aphex Twin headlines festivals; Autechre set the internet alight with radio appearances and DAT tapes of unreleased material; younger generations’ output i</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/squarepusher-be-up-a-hello-2644921032.html" target="_blank" rel="noopener">Squarepusher Proves IDM Is Still Fresh and Full of Possibilities on &#x27;Be Up a Hello&#x27; » PopMatters</a></div><div class=feed-snippet>Discussing nostalgia and Intelligent Dance Music (IDM) feels both laughable and unavoidable. Laughable because the genre is relentlessly forward-thinking, avant-garde for the sequencer-savvy who would probably loathe having their work relegated to a segment of VH1’s   I Love the </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-01</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/88128-b12-electro-soma.php" target="_blank" rel="noopener">AOTY Summary - B12 - Electro-Soma (User: 78/Critic: 100)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 78/100 (based on 0 ratings) Critic Score: 100/100 (based on 1 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United Kingdom</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1990</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Balil,The Black Dog,Musicology,Speedy J,Sun Electric</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">idm,electronic,techno,ambient,Warp</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Michael Golding &amp; Steve Rutter</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">3 tengo / 74 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">6</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">5</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="http://www.facebook.com/electrosoma" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="http://twitter.com/b12records" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="http://b12delsin.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://www.discogs.com/artist/2236" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="http://en.wikipedia.org/wiki/B12_(band)" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Balil</div><div class="similar-item">The Black Dog</div><div class="similar-item">Musicology</div><div class="similar-item">Speedy J</div><div class="similar-item">Sun Electric</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">B12</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"76979": {"lyrics": "2 ContributorsLow Pulse Lyrics[Intro: Alan Watts]\nIn the eyes\n\n[Verse 1]\nFrom a heart attack, where my armor at?\nFrom all these cigarettes, and bacon fat\nAnd shit\nStress tests my wishes of quttin' and makes it bad\nBut I guess these bodies weren't exactly made to last\nHate the past, so I do bad, to fuck up my future\nFumble maneuvers, ensure I fall in the sewers\nFried up, and skewered, finally tutored\nThe fish in my head, swim in schools\nBeen patient for too long, just to be given to wolves\nOkay then?\nIts no wonder imma mad man\nWhat if my words dont stick, just letters with them bad stamps\nBetter off in trash cans\nPut you in and smash it like Crash Band-\nIn these hedonistic age\nWe can either self upgrade\nOr just leave them like the plague\nSingin birds in a cage\n\nI am a lump, yes, Im only a lump\nAnd Im sitting here inside of my skull\n'trol my thought patterns from scatterin\nHole in my heartless chest cavity\nAppetite on a drive by,... cuz it's shot\nLife like on Wi-Fi, cuz thats all that we got\nIts no wonder all thats empty consumes me\nIts Gucci, Its routine, Im looking\nUp, up\n\n\n[Hook]\nUp and up and down and down\nLeft, right, left, right, B, A then start\n\nLow pulse\nSlow motion\nSlow motion\n\n[Bridge]\n\nBreathing needs excersize\nBreathe in those extra lies\nSlowly I creep in, with\nSlow motion sickness\n\n[Verse 2]\nFrom a broken heart, from an older spark\nThat died down in the colder parts, and now its solely art\nThis ain't Noah's ark, I guess I am a lone wolf\nYou give no regard, I guess I am my own fool\nLove coming up shorter than a Toad Stool\nIf you could see what you put my soul through\nYou don't have to love me, the way I love you\nI just wish you'd love yourself the way I love you\nI don't want you to suffer, so shit i'll do all the sufferin\nAnd maybe you'll be happy with some other man\nMy brain understand, but my chest don't\nAnd I think I need somebody else's I can rest on\nUsed to be the best at not getting attached, or\nOverall feelin that this shit didn't match up\nWhen opening was like liftin a hatch up\nBut shit done changed since my heart got snatched up\nSince pushing you away is lookin like my forte\nIll be missing you, like a stray to a court date\nIf thats the case, the gavel bangs\nYour path is made, we part our ways\nYou're a happy ray of sunshine\nI get no happy ending, thinkin we just gettin past our runtime\nIts a symphony of bittersweet overtones\nWould I be myself if I wasn't so alone?\nIts all i've known\nIm prone to cuttin through theatrics\nJust can't teach an old mutt new facets or aspects\nOf life\n\n\n[Outro]", "source": "Genius", "title": "Pulsar", "album": "B12 Records Archive, Volume 6"}, "76999": {"lyrics": "3 Contributors‎jane remover B2B kmoe @ friend fest LyricsPart I: Coi Leray - No More Parties\n\n[Intro: Coi Leray, Jane Remover, kmoe, ?]\n— Hi\nYeah\n— Hi, Jane!\nThey wan' eat off my plate (Eat off my plate, eat off my plate)\n— It's time for our set, so..\nThey wanna eat off me (Eat off me, eat off me)\n— I hope you brought all the awesome songs (I don't make music)\nWhen I had my vision, you couldn't see it (Couldn't see it)\n— Wait.. what?\nI'm off to better things\nI'm only doing shit that's gonna make me elevate\nOnly want people around that's gonna make me better\n\n[Verse 1: Coi Leray, Daria Morgendorffer, ?]\nBitch, pull up in that mhm\nIt's so mhm\nThey ask, \"how I get that ooh\"?\nI'm too busy getting this money, counting this chеddar (This song is fucking John)\nQuit music forever\nMy daddy let mе down, but I promise you\n\nPart II: leroy - 2on\n\n\n[Verse 1: Tinashe, Coi Leray, Bhad Bhabie]\nMan, I love to get on, I love to get 2 on (-pull up in that mhm, it's so mhm)\nWhen the drink be too strong, when the tree be- (They ask, how I get that ooh-)\nMan, I love to get on, I love to get 2 on (I'm too busy getting this money, counting this cheddar)\nWhen the drink be too strong, when the t- (Bye hoe-) (My daddy let me down, but I promise you-)\n\n[Drop: Tinashe]\nLove to get 2-, love to get 2-, love to get 2 on\nI love to get 2-, love to get 2-, love to get 2 on\nLove to get 2-, love to get 2-, love to get 2 on\nI love to get 2-, love to get 2-, love to get 2 on\nI love to get 2-, love to get 2-, love to get 2 on\nI love to get 2-, love to get 2-, love to get 2 on\nLove to get 2-, love to get 2-, love to get 2 on\nI love to get 2-, love to get 2-, love to-\n\n[Outro: Coi Leray]\nYeah\nThey wan' eat off my plate\nThey wanna eat off kmoe\nWhen I had my vision, you couldn't see it\nI'm— off—\n\nPart III: kmoe - gloves\n\n[Chorus: kmoe]\nIf you think you know the answer, don't ask me (Don't ask me)\nIf you feel like fucking drowning, don't tell me (Don't tell me)\nWhen you haven't seen yourself in a few weeks (A few weeks)\nWhen you're crying on your bedroom floor to me\n\n\n[Outro: kmoe]\nIf you think you know the answer, don't ask me (Don't ask me)\nIf you feel like fucking drowning, don't tell me (Don't tell me)\n\nPart IV: Nigo Chanel - Class\n\n[Intro: Nigo Chanel]\nShe think 'cause I'm Nigo Chanel I'ma buy her a bag\nWell, I guess you're right, she know I'ma pop that tag\nComin' in first, lil' boy, you comin' in last\nI said fuck school and dropped out of my class\nShe think 'cause I'm Nigo Chanel I'ma buy her a bag\nWell, I guess you're right, she know I'ma pop that tag\nComin' in first, lil' boy, you comin' in last\nI said fuck school and dropped out of my class\n\n[Breakdown: Nigo Chanel]\nShe think 'cause I'm Nigo Chanel I'ma buy her a bag\nWell, I guess you're right, she know I'ma pop that tag\nComin' in first, lil' boy, you comin' in last\nI said fuck school and dropped out of my class\n\n[Drop: Nigo Chanel]\nShe think 'cause I'm Nigo Chanel I'ma buy her a bag\nWell, I guess you're right, she know I'ma pop that tag\nComin' in first, lil' boy, you comin' in last\nI said fuck school and dropped out of my class\n\n\nPart V: Tinashe - 2 On / kmoe - SHATTER\n\n[Chorus: Tinashe]\nMan, I love to get on\nI love to get 2 on\nWhen the drink be too strong\nWhen the tree be way too strong\nGet faded, turn up, bruh\nPour it on up 'til I can't even think no more\nGet ratchet, go dumb then go more dumb then\nWe can keep it lit, let's roll\n\n[Outro: Tinashe]\nMan, I love to get on\nI love to get 2 on\nWhen the drink be too strong\nWhen the tree be way too strong\nGet faded, turn up, bruh\nPour it on up 'til I can't even think no more\nGet ratchet, go dumb then go more dumb then\nWe can keep it lit, let's roll\nDelto\nPart VI: Bhad Babie - Hi Bich / kmoe - a gerudo valley road trip\n\n[Chorus: Bhad Babie]\nWhite J's, white Porsche\nWhite wrist, white horse\nHi, bitch – hi, bitch\nHi, bitch – hi, bitch\nI do not sniff it or roll it (No)\nIt do not drip when I pour it (No)\nI do not run, I reload it (No, no)\nI do not save it, I throw it\nWhite J's, white Porsche\nWhite wrist, white horse\nHi, bitch – hi, bitch\nHi, bitch – hi, bitch\nI do not sniff it or roll it (No)\nIt do not drip when I pour it (No)\nI do not run, I reload it (No, no)\nI do not save it, I throw it\nWhite J's, white Porsche\nWhite wrist, white horse\nHi, bitch – hi, bitch\nHi, bitch – hi, bitch\nI do not sniff it or roll it (No)\nIt do not drip when I pour it (No)\nI do not run, I reload it (No, no)\nI do not save it, I throw—\n\nPart VII: ​Jane Remover - It’s a Vicious Cycle (demo)\n\n[Intro: Jane Remover]\nGo through this all the time\nGo through this all the time\nGo through this all the time\nGo through this all the time, ti-i-ime\n\n[Chorus: Jane Remover]\nGo through this all the time\nGo through this all the time\nGo through this all the time\nWait, you're not supposed to listening that song\nIt's not out yet\nDon't listen to it!\nPart VIII: AViT - ur the reason im this way / Jane Remover - It’s a Vicious Cycle (demo)\n\n[Intro: Jane Remover]\nGo through this all the time\nGo through this all the time\nGo through—\n\n[Chorus: AViT]\nI hate you, despise you\nYou're the reason I'm this way\nSu-su-suicidal, can't get up, no\nYou're the reason I'm this way\n\nPart IX: PinkPantheresss - Break It off / kmoe - 2267 / Lil Nas X - MONTERO (Call Me By Your Name)\n\n[Intro: PinkPantheresss, AViT]\nI'm numb to\nBut I'm so used to saying\nThe pain now\n\"I'm fine\"\nYou're the reason I'm this way\nAnd then something that you did to hurt me worse, it comes to me\nI hate you, despise you\nDespite (Those times)\nOne day I just wanna hear you say\n\"I like you\"\n\n[Verse 1: kmoe, Lil Nas X]\n​k-k-k-k-kmoe\nSpend my money when I want it, when I like it (When I like it)\nHe said, \"Who do all your art?\" I design it (I design it)\nAll my friends starting to change like the climate (Like the climate)\nAll these hoes riding my wave, I don't mind it (I don't mind it)\n(I don't mind it, yeah, I don't mind it)\nCocaine and drinkin' with your friends\nYou live in the dark, boy, I cannot pretend\nI'm not fazed, only here to sin\nIf Eve ain't in your garden, you know that you can\n\n[Verse 2: Lil Nas X]\nCall me when you want, call me when you need\nCall me in the morning, I'll be on the way\nCall me when you want, call me when you need\nCall me out by your name, I'll be on the way like\n\n[Breakdown: Lil Nas X]\nCall me when you want, call me when you need\nCall me in the morning, I'll be on the way\nCall me when you want, call me when you need\nCall me out by your name, I'll be on the way like\n\n[Outro: Lil Nas X]\nOh, call me by your name (Mmm, mmm, mmm)\nTell me you love me in private\nCall me by your name (Mmm, mmm, mmm)\nI do not care if you're lyin'\n\nPart X: Jane Remover & kmoe - homeswitcher\n\n[Instrumental]\n\nPart XI: Jane Remover - Movies for Guys (demo) / underscores - Spoiled little brat\n\n[Intro: Jane Remover]\nZero world\nOh\nWake up in a cast lying on the couch\n\n[Verse 1: Jane Remover]\nIn the same room, but you'd treat it like I'm outside\nAnd every move, I'd think, I'd shut it down, and\nIntimidating, mask it as a prowess (T— t— t— t—)\nAnd I can't eat just thinking about it\n\n[Breakdown: Jane Remover]\nI love you— love you—\nIt's either say nothing or say the wrong thing\nI'm a little crazy but still try to—\n(Call me, call me)\nDon't have my number? Well, that's your loss\nAnd I'm too tired to continue on\n\n[Chorus: Jane Remover]\nIt's either say nothing or say the wrong thing\n(Look at the mess)\nI'm a little crazy but still try to call me\n(And I can't take it)\nDon't have my number? Well that's your loss\n(That's your loss)\nAnd I'm too tired to continue on\n(Try to call me)\n\n[Outro: underscores]\nShu— u— u— u— u— u— u— u— u—\nListen up when I ta— a— a— a— a— a— a— a— a—\nI'm a spoiled little bra— a— a— a— a— a— a— a— a—\n\nPart XII: ​Jane Remover - PROTECTOR RMX 201BPM ★★★\n\n[Intro: funeral]\nI'm a protector so I'ma protect her\nSituation fucking crazy, it's making my head hurt\nLook at this the right way, you don't wanna get hurt\nYou've already settled down, you ain't tryna get hurt\nThink about it clearly, feelings over near me\nDevil on my shoulder so I know that you don't fear me\nIf you cry, I cry, like, can you hear me?\nI need you alive, mean John\nPart XIII: Justin Bieber - What Do You Mean / ?\n\n[Instrumental]\n\nPart XIV: tropes - a reason why + Paramore - Misery Business\n\n[Chorus: tropes]\nBitch\nI need more than a reason why\nLike why you left me out to dry tonight\nEvery day I stay right by your side\nIs another where I'm spiraling at night\nI need more than a reason why\nLike why you left me out to dry tonight\nEvery day I stay right by your side\nIs another where I'm spiraling at night\nThey dropped this shit for this f—\n\n[Verse: Paramore]\nWoah, I never meant to brag\nBut I got him where I want him now\nWoah, it was never my intention to brag\nTo steal it all away from you now\nBut God, does it feel so good\n'Cause I got him where I want him right now\nAnd if you could, then you know you would\n'Cause God, it just feels so—\n\nPart XV: ? / underscores - second hand embarrassment\n\n[Verse: ?]\n[?]\n\n[Outro: underscores]\nDon't talk if you're not gonna say much\nYou could have some— some— some— some—\nSome— some— some— some— some— some—\nSome— some— some— some— some— some—\nSome— some— some— some— some— some—\nSome— some— some— some— some— some—\nSome— some— some— some— some— some—\nSome— some— some— some— some— some—\n\nPart XVI: Porter Robinson - dullscythe / noki - Among Us Cypher / saturn - go white boy go\n\n[Intro: Noki]\nCut that nigga off, he so annoying\nLet his body bleed right in the storage\nThere's a killer, he's among us, think it's orange\nI'ma get that pussy nigga voted\nCut that nigga off, he so annoying\nLet his body bleed right in the storage\nThere's a killer, he's among us, think it's orange\nI'ma get that pussy nigga voted\n\n[Verse: saturn]\nBloody nose, think I messed up\nI'm the hero, you look like an extra\nYou took an L when you were next up\nI took a dub, onto the next one\nMy signal's lagging out, I think I lost connection\nWith all my bros, I really miss them\nI wrung my heart, they didn't listen\nThey really only wanted me for all the chicken\n\nPart XVII: Gerald - Your Great Great Great Granddaughter Has Passed Away\n\n[Intro: kmoe]\nWhat the fuck is up FriendFest!\n\n[Verse 1: Nick Jonas & Joe Jonas]\nOne day, when I came home at lunchtime\nI heard a Gerald\nWent out to the backyard to find out\nIf it was one of those rowdy boys\nStood there with my neighbor called Peter\nAnd a Flux Capacitor\n\n[Pre-Drop: Nick Jonas]\nHe told me he built a time machine\nLike one in a film I've seen, yeah\nGerald\n\n[Instrumental]\n\n[Verse 2: Nick Jonas & Joe Jonas]\nHe took me to the future in the flux thing\nAnd I saw everything\nBoy bands, and another one, and another one\nAnd another one\nGirls there with round hair like Star Wars\nFloat above the floor\n\n[Pre-Chorus: Nick Jonas]\nWe drove around in a time machine\nLike one in a film I've seen, yeah\n\n[Drop: Kesha]\nBecause your love, your love, your love is my drug\nYour love, your love, your love\nI said your love, your love, your love is my drug\nYour love, your love, your love\n\nPart XVIII: Ke$ha - Your Love Is My Drug (Jane Remover Remix)\n\n[Intro: Ke$ha, kmoe]\nWhat you've got, boy, is hard to find\nI think about it all the time\nAny Kesha fans in the house tonight?\nPut your hands in the air\nI'm all strung out, my heart is fried\nI just can't get you off my mind\n\n[Drop: Ke$ha]\nBecause yo—\nWhat you've got, boy, is hard to find\nI think about it all the time\nI'm all strung out, my heart is fried\nI just can't get you off my mind\nBecause your lo—\nWhat you've got, boy, is hard to find\nI think about it all the time\nI'm all strung out, my heart is fried\nI just can't get you off my mind\n\n[Verse: Kesha]\nBecause your love, your love, your love is my drug\nYour love, your love, your love\nI said your love, your love, your love is my drug\nYour love, your love, your love\nBecause your love, your love, your love is my drug\nYour love, your love, your love\nI said your love, your love, your love is my drug\nYour love, your love, your love\n\nPart XIX: Jane Remover - 52 blue mondays (kmoe edit)\n\n[Chorus: Jane Remover]\nDon't feel wanted, nor do I feel needed\nSaid you miss me, well, meet me at the deep end\nI feel like dying every season\nIt sound like lying when you mean it\nIf there's a cheat code, bitch, I'm cheating\nDon't have it easy, bitch, I need it\nI feel like dying every season\nIt sound like lying when you me— e— e— e—\n\nPart XX: kmoe - gloves / Drake - Tootsie Slide\n\n[Intro: kmoe]\nThis is my new song, it is called \"gloves\"\nShoutout to Drake for the feature on this one\n\n[Pre-Chorus: Drake]\nBlack leather glove, no sequins\nBuckles on the jacket, it's Alyx shit\nNike crossbody, got a piece in it\nGot a dance, but it's really on some street shit\nI'ma show you how to get it\n\n[Chorus: Drake]\nIt go right foot up, left foot, slide\nLeft foot up, right foot, slide\nBasically, I'm sayin' either way, we 'bout to slide, ayy\nCan't let this one slide, ayy\n\n[Post-Chorus: Drake]\nDon't you wanna dance with me? No?\nI could dance like Michael Jackson\nI could give you thug passion\nIt's a Thriller in the trap where we from\nBaby, don't you wanna dance with me? No?\nI could dance like Michael Jackson\nI could give you satisfaction\nAnd you know we out here every day with it\nI'ma show you how to get it\n\n[Outro: Drake]\nIt go right foot up, left foot, slide\nLeft foot up, right foot, slide\nBasically, I'm sayin', either way, we 'bout to slide, ayy\nCan't let this one slide, ayy\n\nPart XXI: kmoe - gloves (Jane Remover’s Cute Version)\n\n[Intro: kmoe]\nIf you think you know the answer, don't ask me (Don't ask me)\nIf you feel like fucking drowning, don't tell me (Don't tell me)\nWhen you haven't seen yourself in a few weeks (A few weeks)\nWhen you're crying on your bedroom floor to me\nIf you think you know the answer, don't ask me (Don't ask me)\nIf you feel like fucking drowning, don't tell me (Don't tell me)\nWhen you haven't seen yourself in a few weeks (A few weeks)\nWhen you're crying on your bedroom floor to me\n\n[Breakdown: kmoe]\nIf you think you know the answer, don't ask me (Don't ask me)\nIf you feel like fucking drowning, don't tell me (Don't tell me)\nWhen you haven't seen yourself in a few weeks (A few weeks)\nWhen you're crying on your bedroom floor to me\n\n[Verse: kmoe]\nWalking past the shadows, they crawl\nLamp posts and windows rattle\nChoking on the smoke-filled oxygen\nThey don't know where I've been\nTime falls in and out of place like that\nMove quick, cause you’ll—\nDon't think I should even try to end it like that\n\n[Outro: kmoe]\nWon't breathe when you fight back\n\nPart XXII: kmoe - gloves / ? - ? / heartstopmiami & sammy33 - toe tags (kmoe remix)\n\n[Intro: kmoe, ?]\nMoving through the halls, don't see anyone I wanna talk to\nI can't feel at all, friends won’t even care if I’m gone\n[?]\n\n[Drop: heartstopmiami]\nYeah, I ain't posted on the map, 'cause I'm a ghost\nPussy boy, let's stop the ca— a— a— p—\nYou're on my block, well then where the fuck you at?\nI got hella drugs, I got hella toe tags\nCall the choppa shawty, how it posted on my lap\nWe gon' do the race, we ain't even on the track\nI was only sixteen, posted with a strap\nToss it in the river and we dippin' out the ba— a— a— ck—\n\nPart XXIII: Avril Lavigne - What the Hell (kmoe remix)\n\n[Intro: Avril Lavigne, kmoe]\nYou say that I'm messin' with your head\nAvril Lavigne died and was replaced (Yeah, yeah, yeah, yeah)\nAll 'cause I was makin' out with your friend\n(Yeah, yeah, yeah, yeah)\nLove hurts, whether it's right or wrong\n(Yeah, yeah, yeah, yeah)\nI can't stop 'cause I'm havin' too much fun\n(Yeah, yeah, yeah, yeah)\n\n[Pre-Chorus: Avril Lavigne]\nYou're on your knees, begging, \"Please stay with me\"\nBut, honestly, I just need to be a little crazy\n\n[Chorus: Avril Lavigne]\nAll my life, I've been good, but now\nI'm thinking, \"What the hell?\"\nAll I want is to mess around\nAnd I don't really care about\nIf you love me, if you hate me\nYou can't save me, baby, baby\nAll my life, I've been good, but now\nWoah, what the hell?\n\n[Post-Chorus: Avril Lavigne]\nWhat?\nWhat?\nWhat? What the hell?\n\nPart XXIV: kmoe - Linoleum (demo) / Jane Remover - 52 blue mondays\n\n[Intro: kmoe]\nUhm, this is a new song\n\n[Verse: kmoe]\nBlood drips down my arms\nClean it off the linoleum floor before you leave tonight\nIf I'm not misremembering\nYou should've been on your way out of here six and a half years ago\nBut soon you'll understand\nWhat it means to be alone inside your own head\nAnd what'll you become?\nWhen you realise the circle never ends\n\n[Instrumental]\n\n[Outro: ​Jane Remover]\nI feel like dying every season\nIt sound like lying when you mean—\n\nPart XXV: Justin Bieber & Nicki Minaj - Beauty & A Beat / Jane Remover - cartridge\n\n[Verse: Jane Remover]\nI'm not tired but I'll sleep to make my parents happy\nThey'll eat their words and wipe their mouths using a dirty napkin\nAnd it won't matter what they say once I start doing taxes\nAnd even when I'm not at school I'll always have to mask it\nMight overstimulate with shows to stop thinking of passing\nGet lost in cartridges and screens so I can smile and laugh I think\nI'll run away but never leave my room so there's no baggage\nTrust me, I don't need reminding, hide my things from the past\nIf that's not what you wanted then I shouldn't say that\nNext time I think I'll be quiet, didn't mean to make you mad\nIt's just like yesterday but yesterday I wasn't as sad\nI'm not a pest at least I hope I'm not, tell me if you're mad\nLosing my mind over a tweet that makes me think of my dad\nI know I'm not what he wanted, I know he can't try again\nSorry I'm not what you wanted, I know you can't try—\n\nPart XXVI: kmoe - ?\n\n[Intro: Jane Remover, kmoe]\nThis is the last song bye!\n\n[Verse: kmoe]\n[?]", "source": "Genius", "title": "Experimental Music", "album": "B12 Records Archive, Volume 6"}, "77061": {"lyrics": "1 ContributorONE Lyrics[Verse 1]\nLet’s Go 新しいはじまり 描く BIG DREAM\n固い絆歩む道 With my team\n切り開く未来先は険しい\n迷わずに進む確かなこの自信\nYeah 昇り上がるトップ\nNo matter what they say\n立ち向かう まるで野獣\n幕開けのサイン\n気付けあげる揺るぎない俺達の時代\n\n[Chorus]\nOh 1分1秒一瞬も見逃せない\nここから Let’s Groove\nBreak Through and be the only one\nFrom the top of the first page\n果てのない Last day\nOh Let’s do it. It’s how we move?\n\n[Verse 2]\n立ち止まる事はない\n過去を振り返るつもりもない\n行く先はいつも危険が多すぎるけど\n何を言われたっていい\nそう立ち向かうから\n(Let’s do it Let’s do it)\nNo one can stop us now\n\n\n[Chorus]\n1分1秒一瞬も見逃せない\nここから Let’s Groove\nBreak Through and be the only one\nFrom the top of the first page\n果てのない Last day\nOh Let’s do it. It’s how we move?\n\n[Bridge]\n見たことない驚くような 場所へ\nきっと連れて行くから\n変わりはじめる　新しい風のように\n次のページめくり\n\n[Chorus]\n1分1秒一瞬も見逃せない\nここから Let’s Groove\nBreak Through and be the only one\nFrom the top of the first page\n果てのない Last day\nOh Let’s do it. It’s how we move?", "source": "Genius", "title": "One", "album": "Last Days of Silence"}, "77019": {"lyrics": "28 ContributorsBad Boy Street Lyrics[Intro : Demarco & Booba]\nYeah\nYeah, yeah\nDemarco\nYeah\nRude boy town (Rude boy town)\nBad boy town\nOfficers strapped\nKill me nah\n\n[Refrain : Demarco]\nIn a rude boy town, in a bad boy street\nDa tops dem strapper and a free da police\nBoy violate and amentate de beast\nTops dem strapper and a free da police\nI saw dem rolling, de mandem bowling\nDem will take you slowly, cah dem fear na rude boy\nI saw dem rolling, de mandem bowling\nDem will take you slowly, cah dem fear na rude boy\n\n[Couplet 1 : Booba]\nFatwa sur les balances, leurs chicots sur les phalanges\nTatoué comme les triades, j'pars en musical Jihad\nArmé comme un G.I, comme T.I\nRien ne peut nous arrêter, violent comme l'histoire l'a été\nJe m'éteindrai en brillant, t'extermine en riant,\nDisque de diamant, lourd est le bilan j'ai de fidèles clients\nBakel City ma patrie\nParlons peu, coupe ton portable, enlève la puce et la batterie\n\n\n[Pont 1 : Demarco]\nYeah\nForvige me'a people, dem se detta de Liz\nDem ods drugs out, dem wit de guns and Liz\nDe war and violence, mi say dats officers\nWa-wat for wyle and peace\n\n[Refrain : Demarco]\nIn a rude boy town, in a bad boy street\nDa tops dem strapper and a free da police\nBoy violate and amentate de beast\nTops dem strapper and a free da police\nI saw dem rolling, de mandem bowling\nDem will take you slowly, cah dem fear na rude boy\nI saw dem rolling, de mandem bowling\nDem will take you slowly, cah dem fear na rude boy\n\n[Couplet 2 : Booba]\nJ'suis sur l'avenue, OK. J'regarde les keufs défiler\nRoule un joint d'seum, dans la foulée, OK\nHors-de-portée, mort de rire, sans remord\nQuand j'écoute les menaces de mort des forces de l'ordre\nNos vies n'ont pas de prix, les leurs ne sont pas trop chères\nNous lions et dos argentés, eux cochons et phacochères\nJ'ai vu cette blanche, gros cul p'tites hanches\nJe pense qu'elle va prendre cher, j'aime comment elle se déhanche\nCoup de sifflet tacle à la ge-gor direct\nLes tchoins en redemandent, elles kiffent le double décimètre\nRéfléchir avant d'agir, c'est vrai je devrais m'y mettre\nJ'aime aller en boîte de nuit avec mon 9mm\n\n\n[Refrain : Demarco]\nIn a rude boy town, in a bad boy street\nDa tops dem strapper and a free da police\nBoy violate and amentate de beast\nTops dem strapper and a free da police\nI saw dem rolling, de mandem bowling\nDem will take you slowly, cah dem fear na rude boy\nI saw dem rolling, de mandem bowling\nDem will take you slowly, cah dem fear na rude boy\n\n[Couplet 3 : Booba]\nGrosse paire de couilles, toujours prêt à tirer cartouche\nJ'baise en solo, j'suis partout sauf dans les partouzes\nSmith & Wesson fait partie du staff\nMa couronne sur le ter-ter, j'fais l'taff comme Ronny Turiaf\nOn est moins chers que les Farcs\nMon département n'arrive plus à compter les shlags\nJ'suis un sale négro car maman a épousé un black\nOccupe-toi des verres et de la glace, je ramène le Jack (le Jack)\n\n[Pont 2 : Demarco]\nHold yourself and don't lose\nIf you feel you untouchable sa Life , you abuse it\nNeva right or wrong road, de shot will get you\nAnd you, so de lamb road me choose it\n\n\n[Refrain : Demarco]\nIn a rude boy town, in a bad boy street\nDa tops dem strapper and a free da police\nBoy violate and amentate de beast\nTops dem strapper and a free da police\nI saw dem rolling, de mandem bowling\nDem will take you slowly, cah dem fear na rude boy\nI saw dem rolling, de mandem bowling\nDem will take you slowly, cah dem fear na rude boy\n\n[Outro : Booba]\n9.2\n1.0.0 moins 8, Z double 0\nAnimalsons\nYeah\nBad Boy Street\nBakel City Gang, biatch !\nB2O\nIziMarco, 92izi", "source": "Genius", "title": "Colloid", "album": "B12 Records Archive, Volume 1"}, "77029": {"lyrics": "3 ContributorsEmpty Mind LyricsHey…\nU know my empty mind\nU know my empty mind…mind?\n感じる Rhythm & Music Oh, party night\nずっと踊っていたくてけどTime will go\nキミのせいでキミのせいで\n僕の心Why?　I don’t know what to do\n\nどうしようもないほどBaby探すYour figure\nI’ missing U Oh my lady\nこのまま　このまま　過ぎていくの？\n\nまるでつかの間の夢みたい\nだけど夢じゃない\nU know my, U know my empty mind?\n振り向けばキミがいるみたい\nだけどキミじゃない\n‘Cause I’m…　’Cause I’m missing you…\nU know my love?　きっと\nU know my heart?　キミは\nU know my love?　知らない\nU know my heart?　Because my empty mind…\n\nPartyが終わって　All alone\n転がるGlassは　Maybe seems like me\nキミ以外は　キミ以外は\n僕の心Why? I don’t wanna yeah\n\n\n想いを繰り返すほどBabyあの時間は\nI’ missing U Oh my lady\n戻って来ないの？\n\nまるでつかの間の夢みたい\nだけど夢じゃない\nU know my, U know my empty mind?\n振り向けばキミがいるみたい\nだけどキミじゃない\n‘Cause I’m…　’Cause I’m missing you…\nU know my love?　きっと\nU know my heart?　キミは\nU know my love?　知らない\nU know my heart?　Because my empty mind…\n\nD’ you know, baby?\nD’ you know, baby?\nIn my heart　締めつけるMusic\n思い出すよ　to the touch\n重なり合う　to the feeling\nこの胸　your sight\nI’m on your side\n惑わせるyour smile\nHa,　忘れられないよ\nThis empty mind, c’mon\n\n\n声を聴かせてBabyもう一度踊ってBaby\n僕の隣にきてよBaby\nBecause of my empty mind…\n\nBaby won’t you say you love me?\nSo empty mind\n\nまるでつかの間の夢みたい\nだけど夢じゃない\nU know my, U know my empty mind?\n振り向けばキミがいるみたい\nだけどキミじゃない\n‘Cause I’m…　’Cause I’m missing you…\nU know my love?　きっと\nU know my heart?　キミは\nU know my love?　知らない\nU know my heart?　Because my empty mind…\n\nU know my love? U know my heart?\nU know my love? U know my heart?\nBecause my empty mind", "source": "Genius", "title": "Ming", "album": "B12 Records Archive, Volume 1"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

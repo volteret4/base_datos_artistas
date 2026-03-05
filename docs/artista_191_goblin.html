@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goblin — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Goblin</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">G</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Goblin</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Italy</strong></span><span class="meta-chip">est. <strong>1972</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>12</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">Progressive rock</span><span class="tag">Soundtrack</span><span class="tag">experimental</span><span class="tag">italian</span><span class="tag">electronic</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/0ceEvbf4gmN9my4kriQVfm" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://orangegoblinofficial.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Goblin_(banda)" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/fcd5caac-6344-40ea-942a-5c4bac5e615f" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/98228" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>A finales de la década de los 60 aparece una banda llamada Il Retrato Di Dorian Gray, formada por Claudio Simonetti, el joven hijo de un famoso pianista y director de orquesta, Enrico Simonetti. Además de Claudio, quien se hizo cargo de los teclados, en el grupo estaban Walter Martino (batería), Máximo Giorgi (bajo y vocales), Luciano Regoli (vocalista principal) y los guitarristas Fernando Fera y Roberto Gardin. La banda romana tuvo mucho éxito, pues fue uno de los primeros grupos que tocó rock con influencias sinfónicas, experimentando tanto con los sonidos como con los formatos, creando composiciones que eran más suites que canciones. En 1971, tras una numerosa serie de conciertos, la banda se desintegra tras un último concierto en el Festival de Caracalla.</p><p>Dos años después, Simonetti y dos amigos, Máximo Morante y Giancarlo Sorbello para encontrarse con Eddie Offord, a la sazón el famoso productor de YES. Offord quedó tan impresionado con la música de los italianos que se comprometió a producirles su primer álbum cuando regresara de la gira de Yes en Estados Unidos. Mientras tanto, el trío hizo traer al bajista Fabio Pignatello y al baterista Carlo Bordini y contrataron al vocalista inglés Clive Haynes. A esta formación la bautizaron con el nombre de Oliver. En América, Yes la estaba pasando tan bien que decidieron extender la gira unos cuantos meses más, mientras en Inglaterra Oliver se preparaban, componían y ensayaban esperando ansiosamente el regreso del productor. Pero el tiempo pasaba, y el dinero se acababa, y Offord no regresaba, hasta que, amargamente decepcionados, tuvieron que regresar a Italia cuando se les agotaron los recursos económicos.</p><p>En 1974 se forma Cherry Five, con la misma formación de Oliver, excepto por el cambio de Haynes (quien se quedó en Londres) por Tony Tartani, y consiguen su primer contrato para grabar un álbum (1975), cantado en inglés.</p><p>Un año más, y un nuevo cambio de nombre: Goblin. Este nuevo nombre probó ser más afortunado, pues ese mismo año graban &quot;Profondo Rosso&quot; el soundtrack la película homónima de Dario Argento, un álbum oscuro que bastó para catapultarlos a la fama. En 1976 Agostino Maragnolo reemplaza a Martino en la batería, se suma Maurizio Guarini para apoyar el trabajo de Simonetti, y el grupo saca &quot;Roller&quot;, un trabajo más encaminado hacia el progresivo-fusión, seguido de dos soundtracks más, &quot;Perchè Si Uccidono&quot; (1976) y &quot;Suspiria&quot; (1977), que muchos consideran su mejor trabajo. Más adelante vendrían &quot;La Via Della Droga&quot; (1977), &quot;Il Fantastico Viaggio Del Bagarozzo Mark&quot; (1978), &quot;Zombi&quot; (1978) otro álbum aclamado, y finalmente, &quot;Tenebre&quot; (1982), su última grabación. Estos dos también son bandas sonoras de sendas películas, una de George Rromero y la otra del mismo Argento.</p><p>En la música de Goblin se nota enseguida la influencia evidente de ELP, matizada con toques de jazz y blues, sonidos de fusión en los que fueron pioneros, y donde rápidamente fueron imitados. El desarrollo de su estilo es bastante complicado pues los músicos de Goblin se vieron involucrados en muchos proyectos previos y simultáneos, que sin duda los enriquecieron en experiencia e ideas. Además de su crear a Cherry Five e Il Ritratto Di Dorian Gray, Simonetti y Martino también formaron una oscura banda llamada Seconda Generazione. También, en coexistencia con Goblin, los mismos músicos grabaron un soundtrack bajo el nombre de Reale Impero Britannico, acompañados de Tony Tartani. Agostino Maragnolo fue el baterista de FLEA antes de entrar en Goblin.  . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>3/153 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_192569','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Gamma</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192520','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Profondo Rosso</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192519','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Profondo Rosso (Colonna Sonora Originale Del Film)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192518','0',event)">
+  <div class="disco-year">1975</div>
+  <div><div class="disco-title">Profondo Rosso / Sky&#x27;s Motor-Bike</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192524','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Chi?</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192521','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Roller</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192522','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Roller</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192523','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Suspiria (Musiche Dalla Colonna Sonora Originale Del Film)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_192525','1',event)">
+  <div class="disco-year">1977</div>
+  <div><div class="disco-title">Suspiria</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_192525"><div class="tl-header"><span class="tl-header-name">Suspiria</span><span class="tl-header-info">Soundtrack · Cinevox</span></div><div class="tl-song has-lyrics" data-song-id="70282"><span class="tl-num">1</span><span class="tl-title">Suspiria</span><span class="tl-dur">6:02</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Witch</span><span class="tl-dur">3:13</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Opening the Sighs</span><span class="tl-dur">0:34</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Sighs</span><span class="tl-dur">5:18</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Markos</span><span class="tl-dur">4:07</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Black Forest / Blind Concert (original edit)</span><span class="tl-dur">12:35</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Death Valzer</span><span class="tl-dur">1:53</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Suspiria (Celesta &amp; Bells)</span><span class="tl-dur">1:36</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Suspiria (Narration)</span><span class="tl-dur">1:50</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Suspiria (Intro)</span><span class="tl-dur">0:34</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Markos (Alternate version)</span><span class="tl-dur">4:11</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Suspiria (Alternate take)</span><span class="tl-dur">3:50</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_192527','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">Il Fantastico Viaggio Del &quot;Bagarozzo&quot; Mark</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192526','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">Yell</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192528','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">Zombi (Colonna Sonora Originale Del Film)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192530','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Amo Non Amo (I Love You I Love You Not)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192529','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Greatest Hits</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192531','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Patrick (Colonna Sonora Originale Del Film)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192532','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">Squadra Antigangsters (Colonna Sonora Originale Del Film)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192533','0',event)">
+  <div class="disco-year">1979</div>
+  <div><div class="disco-title">ゾンビ = Zombi</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192535','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Contamination (Colonna Sonora Originale Del Film)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192534','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">I Films Di Dario Argento</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192610','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">I Supergruppi Vol.2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192570','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Romance Sound Like</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192611','0',event)">
+  <div class="disco-year">1981</div>
+  <div><div class="disco-title">Lo Squalo - L&#x27;Esorcista E Altri Film Della Paura</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192571','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Ti Stringerò</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192572','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Ti Stringerò</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192536','0',event)">
+  <div class="disco-year">1982</div>
+  <div><div class="disco-title">Volo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192537','0',event)">
+  <div class="disco-year">1983</div>
+  <div><div class="disco-title">Notturno (Colonna Sonora Originale Del Film)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192612','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Superclassifica (Tutte Le Canzoni Al 1&#x27; Posto Nella Hit Parade Dal &#x27;70 Al &#x27;79 In Edizione Originale)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192613','0',event)">
+  <div class="disco-year">1985</div>
+  <div><div class="disco-title">Phenomena (Original Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192614','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Argento Vivo</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192615','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Horror World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192616','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Argento Vivo 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192573','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Bloodstar</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192538','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Zombi - Tenebre (Colonne Sonore Originali Dei Film)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192574','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">Cinema Graffiti 70&#x27;s</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192575','0',event)">
+  <div class="disco-year">1991</div>
+  <div><div class="disco-title">L&#x27;Album Di Successi Degli Anni &#x27;80</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192617','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Fantafestival Vol. 4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192618','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Ultimo Tango A Parigi</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192539','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Their Hits, Rare Tracks &amp; Outtakes Collection 1975-1989</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192619','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Mo&#x27;Plen 2000 (Acid Hip Tracks From Italian Cocktails !)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192576','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Profondo Rosso - The Album</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192543','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Buio Omega (The Complete Original Motion Picture Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192540','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Eccitante! Goblin = エキサイト・ゴブリン (The Original Motion Picture Soundtrack Recording)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192542','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">La Chiesa (The Original Motion Picture Soundtrack Recording)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192541','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Phenomena (The Complete Original Instrumental Sound Track Album)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_192577','1',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Suspiria</div><div class="disco-sub">CD, Maxi, Ltd, Num</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="tracklist-panel" id="tl_192577"><div class="tl-header"><span class="tl-header-name">Suspiria</span><span class="tl-header-info">Soundtrack · Cinevox</span></div><div class="tl-song has-lyrics" data-song-id="70282"><span class="tl-num">1</span><span class="tl-title">Suspiria</span><span class="tl-dur">6:02</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Witch</span><span class="tl-dur">3:13</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Opening the Sighs</span><span class="tl-dur">0:34</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Sighs</span><span class="tl-dur">5:18</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Markos</span><span class="tl-dur">4:07</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Black Forest / Blind Concert (original edit)</span><span class="tl-dur">12:35</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Death Valzer</span><span class="tl-dur">1:53</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Suspiria (Celesta &amp; Bells)</span><span class="tl-dur">1:36</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Suspiria (Narration)</span><span class="tl-dur">1:50</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Suspiria (Intro)</span><span class="tl-dur">0:34</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Markos (Alternate version)</span><span class="tl-dur">4:11</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Suspiria (Alternate take)</span><span class="tl-dur">3:50</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_192578','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">The Cult Files: Re-Opened</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192664','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">X Terror Files 2</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192620','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Beretta 70</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192545','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Goblin Volume III 1978-1984 - Hits, Rare Tracks &amp; Outtakes</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192579','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Italian Horror Showcase</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192546','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">La Via Della Droga</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192580','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Le Più Belle Canzoni Di: Nada</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192581','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Sci-Fi&#x27;s Greatest Hits Vol. 2: The Dark Side</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192582','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Symphonic Holocaust</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192547','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Original Remixes Collection - Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192544','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Volume II 1975-1980 - Hits, Rare Tracks &amp; Outtakes</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192621','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Easy Tempo Vol.9 (The Ultimate Cinematic Compendium)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192548','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Goblin Volume IV - Hits, Rare Tracks &amp; Outtakes</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192583','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">A History Of Horror From Nosferatu To The Sixth Sense</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192622','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Jazz Around The Funk Part 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192549','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Non Ho Sonno</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192623','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Roma Violenta (La Cinevox Si Incazza)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192550','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">The Fantastic Journey In The Best Of Goblin</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192551','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">In Lounge</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192584','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Rain Of A Thousand Flames</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192624','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Constant Elevation: The &#x27;Say Word&#x27; Mix</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192627','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Luna</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192626','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Neve</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192625','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">The Cornerstone Player 037</div><div class="disco-sub">CD, Comp, P/Mixed + CD, Enh, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192585','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Fuck... I&#x27;m Dead Vs. Engorged</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192586','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Virus 124</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192630','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Canzoni Per Le Vacanze</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192665','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Disco Rotic II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192589','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Disco Undead</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192587','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Louis XIV&#x27;s Love Trance</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192631','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Nova Fait Son Cinéma</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192628','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Senza Parole</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192632','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Shaun Of The Dead (Music From The Motion Picture)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192629','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Sulle Ali Della Musica</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192588','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">The Dark Secret</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192590','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Volucris Avis Dirae-Arum</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192634','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Il Pop Sono Io</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192633','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Poliziotteschi Graffiti</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192635','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">Radio Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192636','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Movie Gold</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192641','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Dario Argento</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192553','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Gamma</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192639','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">I Suoni Del Buio</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192637','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Italia Violenta Volume 1 - The Best Music Of The Italian&#x27;s Police Movie</div><div class="disco-sub">CD, Comp, Box</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192640','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Justice Xmas Mix</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192666','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Rvng Prsnts Mx5</div><div class="disco-sub">CD, Comp, Mixed, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192552','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">The Fantastic Voyage Of Goblin The Sweet Sound Of Hell</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192638','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Tomas Milian - The Tough Bandit, The Rough Cop And The Filthy Rat In Italian Cinema</div><div class="disco-sub">CD, Comp, Boo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192642','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Ballarono Una Sola Estate - Anni Settanta</div><div class="disco-sub">CD, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192554','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Goblin Hell (The Very Best Of Goblin Vol. 2)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192643','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">LateNightTales</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192645','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Art Of Sleeping</div><div class="disco-sub">CD, Album, Comp, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192647','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Fabric 49</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192591','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Movie Ruiners</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192646','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Season Of The Witch</div><div class="disco-sub">CD, Comp, Mixtape</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192667','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Best Of</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192644','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Venerdì 13 - Una Compilation Da Urlo!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192567','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Weekend At Bernie&#x27;s</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192592','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">City Of The Living Nightmare</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192593','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Macabre Rampages And Splatter Savages</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192648','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Turntable Wax Museum</div><div class="disco-sub">CD, Comp, Mixtape, P/Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192649','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Italia Noir : Criminal Mood</div><div class="disco-sub">CD, Comp, Mono, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192594','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Revisiting Obscure Film Music Volume 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192650','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Rocheman&#x27;s Meat Shop</div><div class="disco-sub">CD, Comp, Mixed, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192651','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Ciak Music Brivido Italiano</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192595','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Revisiting Obscure Film Music Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192596','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Terrordrome (A Trip In Deep Red Horror)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192652','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Un Boss In Salotto (Origina Soundtrack)</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192555','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Beyond The Darkness</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192568','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Dirty Money - Compilation Vol.1</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192597','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Brand New Furies</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192653','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Cinevox 5</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192557','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Four Of A Kind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192598','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Nostra Signora Delle Tenebre</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192556','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">The Ultimate Collection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192559','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Austinato</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192668','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Dawn Of The Dead</div><div class="disco-sub">CD, Ltd, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192599','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Fury On Wheels</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192558','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Live 1978</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192560','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">The Bloodstained Shadow</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192601','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Chansons Pour L&#x27;oreille Gauche</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192600','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Un&#x27;Ombra Nell&#x27;Ombra (&#x27;Ring Of Darkness&#x27;)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192561','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Fearless (37513 Zombie Ave.)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192602','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">George A. Romero&#x27;s Dawn Of The Dead</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192654','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Princess</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192562','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Suspiria / Dawn Of The Dead (Live In Austin)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_192655','1',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Suspiria</div><div class="disco-sub">CD, Album, M/Print, RE + 2xCD, Album, RE</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="tracklist-panel" id="tl_192655"><div class="tl-header"><span class="tl-header-name">Suspiria</span><span class="tl-header-info">Soundtrack · Cinevox</span></div><div class="tl-song has-lyrics" data-song-id="70282"><span class="tl-num">1</span><span class="tl-title">Suspiria</span><span class="tl-dur">6:02</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Witch</span><span class="tl-dur">3:13</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Opening the Sighs</span><span class="tl-dur">0:34</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Sighs</span><span class="tl-dur">5:18</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Markos</span><span class="tl-dur">4:07</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Black Forest / Blind Concert (original edit)</span><span class="tl-dur">12:35</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Death Valzer</span><span class="tl-dur">1:53</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Suspiria (Celesta &amp; Bells)</span><span class="tl-dur">1:36</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Suspiria (Narration)</span><span class="tl-dur">1:50</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Suspiria (Intro)</span><span class="tl-dur">0:34</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Markos (Alternate version)</span><span class="tl-dur">4:11</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Suspiria (Alternate take)</span><span class="tl-dur">3:50</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_192657','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">A Mixed Tape Made By John Carpenter, Cody Carpenter, &amp; Daniel Davies</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192604','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Amahiru</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192656','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Dawn Of The Dead</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192563','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Profondo Rosso</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192603','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Transmogrification</div><div class="disco-sub">CD, Album, Dig</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192605','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Paura (A Collection Of Italian Horror Sounds From The Cam Sugar Archive)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192607','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Days Of Terror</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192606','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Lighthouse Pathetic</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192564','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Virus (Apocalipsis Canibal)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192608','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Giorgio Gaslini For Dario Argento</div><div class="disco-sub">CD</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192565','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Rarities (Film Versions &amp; Alternates)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192566','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Squadra Antimafia</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192658','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Die Aufregendsten Melodien Aus Den Filmen Argentos</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192609','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">The World Of Nature</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192659','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Virus (L&#x27;Inferno Dei Morti Viventi)</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192669','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Dario Argento: Giallo Allegro</div><div class="disco-sub">CD, Comp, Ltd, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192663','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Films In Musica</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192660','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Rough Trade Mix</div><div class="disco-sub">CD, Comp, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192662','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Written in Blood Vol. 2: The A Capella Scream</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192661','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Written in Blood Vol.1: Classic, Unreleased, Unused and Out-of-Print Romantically Macabre Soundtrack Music</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_192670','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Zombi / Patrick (Colonna Sonora Originale Del Film)</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>30</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/ty-segall-possession/" target="_blank" rel="noopener">Ty Segall: Possession Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Ty Segall might have been getting ahead of himself last year when he told an interviewer he was trying to slow down. “I love being prolific, but sometimes it lessens the whole thing, I feel like, which isn’t what I would like,” he said. “So, I’m actually trying</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2025/06/04/ty-segall-possession-review/" target="_blank" rel="noopener">Ty Segall: Possession - Spectrum Culture</a></div><div class=feed-snippet>There are certain acts that are loud as hell even when they’re not trying to be. Blue Cheer could turn the air into sludge. Pete Townshend could strum an acoustic guitar and be heard two towns over. California garage rocker Ty Segall can be included in this rare list. His ultra-p</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/m83-digital-shades-vol-2-2640436321.html" target="_blank" rel="noopener">M83&#x27;s Ambitious But Inert &#x27;Digital Shades Vol. 2&#x27; Underwhelms » PopMatters</a></div><div class=feed-snippet>In the weeks leading up to Anthony Gonzalez’s sequel to his 2007 ambient collection   Digital Shades Vol. 1  , the M83 mastermind dropped a trio of stunning videos helmed by director Bertrand Mandico — better known for his deliriously erotic 2018 debut feature   Wild Boys   (  Le</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>clashmusic.com</span></div><div class="feed-title"><a href="https://www.clashmusic.com/reviews/viagra-boys-viagr-aboys/" target="_blank" rel="noopener">Viagra Boys - Viagr Aboys | Reviews | Clash Magazine Music News, Reviews &amp; Interviews</a></div><div class=feed-snippet>“I’m a man that’s made of meat / You’re on the internet looking at feet.”     That line, from the opening track ‘Man Made of Meat’, might as well be mission statement — and perfectly sets the tone for their latest album, ‘Viagr aboys’. Absurd, visceral, and uncomfortably honest, </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>factmag.com</span></div><div class="feed-title"><a href="https://www.factmag.com/2014/05/30/swans-to-be-kind-review/" target="_blank" rel="noopener">To Be Kind - Fact Magazine</a></div><div class=feed-snippet>Available on:   Mute / Young God     With   The Seer  , there was a feeling that the “rope to the sky” had been climbed to its last twist. A reminder that rock music still has the capacity to be incredible, Swans’ 2012 epic left the impression that band leader Michael Gira had re</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/kim-gordon-the-collective/" target="_blank" rel="noopener">Kim Gordon: The Collective Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  Kim Gordon, like everyone, is addicted to her phone. Her vicious and brilliant second solo album, The Collective, shares its name with a painting she exhibited at New York’s 303 Gallery last year; 27 iPhone-sized holes had been punched out the canvas, each gap </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>noripcord.com</span></div><div class="feed-title"><a href="http://www.noripcord.com/reviews/music/mogwai/rave-tapes" target="_blank" rel="noopener">Mogwai: Rave Tapes - Music Review - No Ripcord</a></div><div class=feed-snippet>Mogwai   Rave Tapes     (Sub Pop)     The future may have sounded like   Rave Tapes   thirty years ago.      As a child, I remember being entranced by the now-primitive notion of the future, which was often an electrifying and colorfully robust world that was heavily populated by</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2013/09/album-review-chelsea-wolfe-pain-is-beauty/" target="_blank" rel="noopener">Album Review: Chelsea Wolfe  Pain Is Beauty</a></div><div class=feed-snippet>In the wake of   Chelsea Wolfe’  s 2012 wave of tranquil folk known as   U  nknown Rooms: A Collection of Acoustic Songs  , and the noisier, doom-drenched   Apokolypsis   the year prior, fans were left reeling by the broody subject matter they were lured into exploring — feelings</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2013/05/daft-punk-random-access-memories-columbia/" target="_blank" rel="noopener">Daft Punk, &#x27;Random Access Memories&#x27; (Columbia) - SPIN</a></div><div class=feed-snippet>8     SPIN Rating:   8 of 10  Release Date:   May 21, 2013  Label:   Columbia        So the album opens like an overture to a Siegfried &amp; Roy revue: smoke machines and lasers, spandex and glitter, roller-skaters and fire-breathers, blown-back hair, gold lamé, rhinestones, dancers</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/sunn-o-monoliths-and-dimensions-album-review/" target="_blank" rel="noopener">Sunn O))) — Monoliths And Dimensions | The Quietus</a></div><div class=feed-snippet>Such is the extent to which apocalyptic dread appears to be infecting the music industry as the first decade of the twenty-first century draws to a close, end-is-nigh rants appear a mere step away. Yet how oddly apt would it be if the folk to temporarily save us from the black cl</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/the-flaming-lips-oczy-mlody-review-1943711" target="_blank" rel="noopener">The Flaming Lips - &#x27;Oczy Mlody&#x27; Review - NME</a></div><div class=feed-snippet>NME Review:  Future funk, psychedelic krautrock, goblin pop and, for real, loads more  Glancing at Wayne Coyne’s psych rock CV,  you’d think he was trying to throw the interview. Previous employment? Human hamster. Massive-handed romantic.  Nun puppeteer. Nudism advisor to Miley </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/14497/reviews/4137292-" target="_blank" rel="noopener">Album Review: Tobacco - Fucked Up Friends / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>As a reviewer, it’s generally a bad idea to lay all your cards on the table during your first paragraph, as without a few aces up your rolled up sleeves, your audience tends to lose interest somewhat. And I can bet that even as I sweat out a few lines to tell you that I think thi</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>spin.com</span></div><div class="feed-title"><a href="https://www.spin.com/2015/04/review-tyler-the-creator-cherry-bomb/" target="_blank" rel="noopener">Review: Tyler, the Creator, &#x27;Cherry Bomb&#x27;</a></div><div class=feed-snippet>6     SPIN Rating:   6 of 10  Release Date:   April 13, 2015  Label:   Odd Future        “I don’t like to follow the rules / And that’s just who I am,”   Tyler Okonma   plaintively states on “DEATHCAMP,” the opener to his fourth LP,   Cherry Bomb.   It might seem like a redundant</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>popmatters.com</span></div><div class="feed-title"><a href="https://www.popmatters.com/192422-tyler-the-creator-cherry-bomb-2495540686.html" target="_blank" rel="noopener">Tyler, The Creator: Cherry Bomb » PopMatters</a></div><div class=feed-snippet>Everyone has an opinion of rap crew OFWGKTA (“Odd Future Wolf Gang Kill Them All”, usually shortened to Odd Future), or, more accurately,   had   an opinion of them. At this point, Odd Future’s members and supporting players have grown progressively distant from each other with e</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2015/apr/13/tyler-the-creator-cherry-bomb-album-review" target="_blank" rel="noopener">Tyler, the Creator: Cherry Bomb review – fizzy sonics and a splurge of ideas | Odd Future | The Guardian</a></div><div class=feed-snippet>I  t’s a good time for   Odd Future   fans.   Earl Sweatshirt  ’s new album just dropped,   Frank Ocean’  s follow-up to Channel Orange is imminent and there’s even   a Golf Wang app  : “Tyler and his brain without restrictions and bullshit for $5 a month,” as the latter has been</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/20493-cherry-bomb/" target="_blank" rel="noopener">Tyler, the Creator: Cherry Bomb Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  In a recent appearance on &quot;Tavis Smiley&quot;, Smiley asked the now-24-year-old Tyler, the Creator to describe himself. He replied with a candid, perhaps-practiced monologue: &quot;I’m very bright. I’m smart. I’m annoying and obnoxious. I’m very creative and borderline g</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2015/04/album-review-tyler-the-creator-cherry-bomb/" target="_blank" rel="noopener">Album Review: Tyler, the Creator - Cherry Bomb</a></div><div class=feed-snippet>Even if they seemed to come out of nowhere, one good look at   Tyler, the Creator   and the rest of hip-hop collective Odd Future Wolf Gang Kill Them All let you know they wouldn’t be a secret for long. If you could get past the devilish vulgarity, it was easy to see a legitimate</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>spectrumculture.com</span></div><div class="feed-title"><a href="https://spectrumculture.com/2021/07/14/tyler-the-creator-call-me-if-you-get-lost-review/" target="_blank" rel="noopener">Tyler, the Creator: Call Me If You Get Lost - Spectrum Culture</a></div><div class=feed-snippet>Here’s something new: a mixtape that thinks it’s an album, rather than the other way around. Even though it’s hosted by DJ Drama and explicitly posits itself as an heir to his   Gangsta Grillz   series,   Call Me When You Get Lost   has been promoted and advertised as Tyler, the </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>nme.com</span></div><div class="feed-title"><a href="https://www.nme.com/reviews/album/tyler-the-creator-call-me-if-you-get-lost-review-2979669" target="_blank" rel="noopener">Tyler, the Creator – &#x27;Call Me If You Get Lost&#x27; review: a love letter to rap</a></div><div class=feed-snippet>NME Review:  The iconoclast confronts cancel culture, his own controversial past and the notion of personal growth on a kaleidoscopic record that reaffirms his greatness  “I came a long way from my past,” Tyler, the Creator raps on ‘MANIFESTO’, the defiant standout from his sixth</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>standard.co.uk</span></div><div class="feed-title"><a href="https://www.standard.co.uk/culture/music/tyler-the-creator-call-me-if-you-get-lost-review-b942582.html" target="_blank" rel="noopener">Tyler, the Creator - Call Me If You Get Lost review: multi-layered and fascinating as ever | The Standard</a></div><div class=feed-snippet>Tyler, “The Creator” Okonma’s first two albums were called Goblin and Wolf but the   LA   rapper   and producer has mainly been a troll over the years, with no line too offensive to be uttered by his low, nihilistic voice. He was banned from entering the UK by the Home Office in </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>diymag.com</span></div><div class="feed-title"><a href="https://diymag.com/review/album/tyler-the-creator-call-me-if-you-get-lost-album-review" target="_blank" rel="noopener">Tyler, The Creator - Call Me If You Get Lost review • DIY Magazine</a></div><div class=feed-snippet>When   Tyler, the Creator   released   ‘IGOR’,   the only question he’d left unanswered is where he’d go next. It felt like the culmination of a redemptive arc for him; over the span of a decade, he’d gone from gleefully courting controversy in the early days of Odd Future’s succ</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>beatsperminute.com</span></div><div class="feed-title"><a href="https://beatsperminute.com/album-review-tyler-the-creator-call-me-if-you-get-lost/" target="_blank" rel="noopener">Album Review: Tyler, the Creator – Call Me If You Get Lost – Beats Per Minute</a></div><div class=feed-snippet>[Columbia; 2021]     In the span of a decade, the ringleaders of upstart California posse Odd Future have taken over the world of music. Between Frank Ocean, Earl Sweatshirt, and   Tyler, the Creator  , the rap collective has dominated in just about every avenue possible for them</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>pastemagazine.com</span></div><div class="feed-title"><a href="https://www.pastemagazine.com/article/call-me-if-you-get-lost-album-review" target="_blank" rel="noopener">Tyler, The Creator: &#x27;Call Me If You Get Lost&#x27; Album Review</a></div><div class=feed-snippet>When Tyler, The Creator stepped onto the Grammys stage in early 2020 to collect his Best Rap Album award for 2019’s   IGOR  , the air outside Staples Center was solemn, the crowd inside mostly unaware of the tragedy that had occurred up north off the freeway in Calabasas mere hou</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>gigwise.com</span></div><div class="feed-title"><a href="https://www.gigwise.com/reviews/3400267/album-review--tyler--the-creator---call-me-if-you-get-lost/" target="_blank" rel="noopener">Album Review: Tyler, The Creator - Call Me If You Get Lost | Gigwise | Gigwise</a></div><div class=feed-snippet>Each track in itself is complex, creative and multifaceted enough to deserve a full review  Tyler, the Creator has always done whatever he has wanted to do. For the rapper who spent most part of his early career being a provocateur, broke through with a song accompanied by a vide</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>independent.co.uk</span></div><div class="feed-title"><a href="https://www.independent.co.uk/arts-entertainment/music/reviews/tyler-the-creator-review-call-me-if-you-get-lost-b1872660.html" target="_blank" rel="noopener">Tyler, the Creator review – Call Me If You Get Lost: Seamless album feels like the apotheosis of his past works | The Independent</a></div><div class=feed-snippet>“I don’t even like using the word ‘bitch’,” Tyler, the Creator grumbles on the outro for “Corso”. “It just sounded cool.” On   Call Me If You Get Los  t, the California rapper’s sixth album, he offers a glimpse at yet another side of his multifaceted persona. This time, it’s Tyle</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2021/jun/25/tyler-the-creator-call-me-if-you-get-lost-review" target="_blank" rel="noopener">Tyler, the Creator: Call Me If You Get Lost review – the most glorious mess | Tyler, the Creator | The Guardian</a></div><div class=feed-snippet>E  arlier this week, Billie Eilish was obliged to   issue an apology  , after an eight-year-old video of the singer emerged, featuring her mouthing along to a racial slur in Tyler, the Creator’s Fish, in a lyric that is also about date rape. It had provoked the kind of bad-faith </div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>thequietus.com</span></div><div class="feed-title"><a href="https://thequietus.com/quietus-reviews/tyler-the-creator-goblin-review/" target="_blank" rel="noopener">Tyler The Creator — Goblin | The Quietus</a></div><div class=feed-snippet>Our friend and writer for   The Stool Pigeon   and this organ Kev Kharas recently went to interview Tyler The Creator. The mewling twit (Mr Creator not the Boy Kharas) threw such a passive-aggressive fit at having to do what his English label XL had flown him in from America to d</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>consequence.net</span></div><div class="feed-title"><a href="https://consequence.net/2011/05/album-review-tyler-the-creator-goblin-2/" target="_blank" rel="noopener">Album Review: Tyler, the Creator - Goblin</a></div><div class=feed-snippet>What kid is ever cured after their second appointment with a therapist? It’s a process that takes a lifetime of introspection, honesty, and, most importantly, a willingness to accept change into your life.   Tyler, the Creator   has made some small steps in the doctor’s office al</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>drownedinsound.com</span></div><div class="feed-title"><a href="https://drownedinsound.com/releases/16222/reviews/4142662" target="_blank" rel="noopener">Album Review: Tyler, the Creator - Goblin / Releases / Releases // Drowned In Sound</a></div><div class=feed-snippet>“  I’m fucking radical… I’m muthafucking radical.  ”      Depends on your definition of the word, really.   Goblin   isn’t a radical departure from any hip hop preceding its release – one can hear echoes of myriad artists/producers past and present in its DNA (Mobb Deep, Wu-Tang,</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-02</span><span>theguardian.com</span></div><div class="feed-title"><a href="https://www.theguardian.com/music/2011/may/19/tyler-the-creator-goblin-review" target="_blank" rel="noopener">Tyler, the Creator: Goblin – review | Odd Future | The Guardian</a></div><div class=feed-snippet>L  ast week was an interesting one for controversy in hip-hop. Fox News&#x27;s feeble attempt to present Common&#x27;s invitation to the White House as a threat to the republic because the thoughtful rapper was once rude about the police seemed irrelevant in light of the online debate simu</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Italy</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1972</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Claudio Simonetti,Fabio Frizzi,John Carpenter,John Harrison,John Carpenter &amp; Ala</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">Progressive rock,Soundtrack,experimental,italian,electronic</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">3 tengo / 153 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">30</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">1</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/goblinofficialpage" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/GoblinBand" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://www.instagram.com/goblinofficial/" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://www.discogs.com/artist/98228" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://www.imdb.com/name/nm0006102/" target="_blank" rel="noopener">IMDb</a><a class="net-link" href="https://en.wikipedia.org/wiki/Goblin_%28band%29" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Claudio Simonetti</div><div class="similar-item">Fabio Frizzi</div><div class="similar-item">John Carpenter</div><div class="similar-item">John Harrison</div><div class="similar-item">Premiata Forneria Marconi</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Goblin</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"70282": {"lyrics": "5 ContributorsSuspiria LyricsLa la la lalalalala la la la lalalalala\nOOOOOOOAAWAWAHWAGAOHAASKAGAJGH...\nWITCH", "source": "Genius", "title": "Suspiria", "album": "Suspiria"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

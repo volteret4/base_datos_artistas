@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leif — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Leif</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">L</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Leif</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Finland</strong></span><span class="meta-chip">est. <strong>1944</strong></span><span class="meta-chip"><strong>2</strong> álbumes en colección</span><span class="meta-chip"><strong>15</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">techno</span><span class="tag">minimal</span><span class="tag">House</span><span class="tag">dub</span><span class="tag">ambient</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/3jzXlBF2157k4exx7idecs" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://leifsounds.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Leif_Segerstam" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/b1255bc8-4e89-4061-bc01-2b7000b4b85f" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/99757" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>There are at least four artists who use the name Leif.</p><p>1. UK-Based Techno / House / Downtempo producer Leif Knowles, who co-runs the vinyl label UntilMyHeartStops and has released many EPs on other labels since 2003.  He has released three albums so far: Dinas Oleu (2013), Taraxacum (2015) and Loom Dream (2019). Leif&#x27;s Website.</p><p>2. New York City producer and rapper Leif (currently recording under the name Le1f is an artist currently creating a sound born from tropical punk, American club musics (Bmore, Vogue, etc), world music (Soukous, Baile Funk, etc), and experimental sound. Leif&#x27;s Myspace</p><p>3. Based in Manchester, &#x27;Leif&#x27; produces the ideas and songs of singer/songwriter Jules. Influenced by 60/70&#x27;s songwriting the band concentrates on producing honest emotional songs with intense passion and strong melodies. Combining styles as diverse as Nick Drake, Wilco, Pink Floyd and The Beatles makes for a blend of eclectic songs which are easy to relate to. Their debut album is called &#x27;Twist of fortune&#x27;.</p><p>Leif formed originally as a 4 piece band in 2003 where they decided to begin work on an album in 2004. The recording, mastering and mixing of the album was completed by September 2005 featuring some new and old friends of the band to whom they are indebted and very grateful. The mixing and production on the album was done at loonyville Manchester and mastered by studio masters international. Then after design and print they finally released the album in March 2006.  Leif&#x27;s website</p><p>4. A indie rock band from Uppsala, Sweden 1999-2002, who played hits such as &quot;En ful liten pojke&quot; and &quot;TV-spel&quot;. They recorded two demos, which can be downloaded from http://www.archive.org/details/Precis_som_soul and http://www.archive.org/details/i_vantan_pa_brevbararen. Some of the members have moved on to He is watching over us, lofiprojektet and Mikaela. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>2/45 en Discogs · 2 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_336590','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Trucker Hit-Festival</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336591','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Santa Monika</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336592','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Folky Acoustic Music In Digital Times</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336581','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Mindtours 06</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336582','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Bar Mousson - Закаты Мартина Ландерса</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336583','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Club And Home Entertainment Vol. 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336576','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">I Don&#x27;t Know About This Sean Guy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336580','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">My New Things EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336593','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Nine Hundred</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336562','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Commonplace EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336563','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Customer Services E.P.</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336577','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">I Smile</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336584','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Moon Harbour Inhouse Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336597','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Android Lubricated Tech-Funk</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336564','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Benrhos Dubs</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336585','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">City Lights Vol.2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336594','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Flumo Unmixed Edition 001 - Infinite Deep</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336596','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Micromix-v157</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336595','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">The Whole Wired World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336602','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Coast 2 Coast</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336598','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Monazite</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336601','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Remixes EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336600','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Scatterblog - Real Music For Hustlers</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336578','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Sex, Drugs And Sausage Rolls</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336599','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">The Best Of Thinner</div><div class="disco-sub">CD, Comp, Promo</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336587','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Klamauk° 003</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336586','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Step To This</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336588','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Ten Years Of Moon Harbour</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336566','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">So Long E.P.</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336565','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">The Beast / Almost Invisible</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336603','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Channel Zoo Compilation 001</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336568','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Dinas Oleu</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336567','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Each Day Made New EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336605','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Lost &amp; Found EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336604','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Ten Years After EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336579','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Meanwhile In Ridgewood EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336569','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Taraxacum</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336570','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Macro Beat</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336589','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Fabriclive 94</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336571','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">July V / Shoulders Back</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_336572','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Bluebird / Number 13</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_336573','1',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Loom Dream</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_336573"><div class="tl-header"><span class="tl-header-name">Loom Dream</span><span class="tl-header-info">Ambient Techno · Whities</span></div><div class="tl-song has-lyrics" data-song-id="66876"><span class="tl-num">1</span><span class="tl-title">Yarrow</span><span class="tl-dur">7:04</span></div><div class="tl-song has-lyrics" data-song-id="66874"><span class="tl-num">2</span><span class="tl-title">Borage</span><span class="tl-dur">4:12</span></div><div class="tl-song has-lyrics" data-song-id="66878"><span class="tl-num">3</span><span class="tl-title">Myrtus</span><span class="tl-dur">5:27</span></div><div class="tl-song has-lyrics" data-song-id="66873"><span class="tl-num">4</span><span class="tl-title">Mimosa</span><span class="tl-dur">7:35</span></div><div class="tl-song has-lyrics" data-song-id="66875"><span class="tl-num">5</span><span class="tl-title">Rosa</span><span class="tl-dur">5:54</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Pteridium</span><span class="tl-dur">3:51</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_336606','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Quinze</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_336574','1',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">9 Airs</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_336574"><div class="tl-header"><span class="tl-header-name">9 Airs</span><span class="tl-header-info">Downtempo · AD 93</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Seven Hour Flight to Nowhere</span><span class="tl-dur">5:02</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Hold Gem Cut</span><span class="tl-dur">2:41</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Hiding in Plain Sight</span><span class="tl-dur">3:53</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Looking Inside to See How It Works</span><span class="tl-dur">1:37</span></div><div class="tl-song has-lyrics" data-song-id="66867"><span class="tl-num">5</span><span class="tl-title">Low D</span><span class="tl-dur">5:41</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Emotional Risk Assessment</span><span class="tl-dur">6:34</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Every Weather</span><span class="tl-dur">5:42</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Wake Up Now</span><span class="tl-dur">3:27</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Tapping on a Hollow Body</span><span class="tl-dur">4:27</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_336575','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Collide</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>2</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/160088-leif-loom-dream.php" target="_blank" rel="noopener">AOTY Summary - Leif - Loom Dream (User: 74/Critic: 74)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 74/100 (based on 0 ratings) Critic Score: 74/100 (based on 3 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/431564-leif-9-airs.php" target="_blank" rel="noopener">AOTY Summary - Leif - 9 Airs (User: 70/Critic: 73)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 70/100 (based on 0 ratings) Critic Score: 73/100 (based on 1 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Finland</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1944</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Anthony Naples,DJ Python,Nicolas Jaar,Efdemin,Tammo Hesselink</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">techno,minimal,House,dub,ambient</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">2 tengo / 45 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">2</span></div><div class="info-row"><span class="info-key">Letras disponibles</span><span class="info-val">6</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/leifsounds" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://leifsounds.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://soundcloud.com/leifsounds" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/99757" target="_blank" rel="noopener">Discogs</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Anthony Naples</div><div class="similar-item">DJ Python</div><div class="similar-item">Nicolas Jaar</div><div class="similar-item">Efdemin</div><div class="similar-item">Tammo Hesselink</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Leif</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={"66875": {"lyrics": "7 ContributorsGumet Rosa Lyrics[Letra de \"Gumet Rosa\" feat. iseekarlo]\n\n[Intro: Leïti Sene]\nIseekarlo de lo meu personal\nYeah\n(Woo)\nYeah, yeah, yeah-yeah-yeah (Woo)\nYeah, yeah (Yeah), eh\n\n[Estribillo: Leïti Sene]\n¿Y Tienes sed? Pues yo tengo sueño (Yeah), eh\nSe va a quedar, pero uno a cada lado, eh\nNo voy a follar, no te pongas tonta, eh\nNo soy de piedra, no te equivoques, eh\nNo va parar hasta que la empotre, eh\nLa estampé, la dejé de goma, eh\nMama me dice que las ame a todas, eh\nEs lo que he fet, vull el gumet rosa, ja, yeah\n\n[Verso: Leïti Sene]\nCari, salte de aquí, te voy a preñar\nNi me lo pienso, estoy por ti\nEchamos un gol\nPago las facturas 'el móvil\nEs navidad\nPíntate una sosi (Eh-yeah), bitch Saint Laurent\nY no se pasen de tolis (Tolis, yeah), no sois na'\nEstamos dancing, molestáis (Skrrt)\nNo me llegáis\nCon los Trankis a lo zombie, no veo na'\nDame un beso, bonita\nEs que me voy, yeah\nFuck it, no tengo remedio\nDime que volverás pronto (Dime que volverás; woo)\nVoy por ti en nave donde estés\n\n\n[Estribillo: Leïti Sene]\n¿Gordi, tienes sed? Pues yo tengo sueño, eh\nSe va a quedar, pero uno a cada lado, eh\nNo voy a follar, no te pongas tonta, eh\nNo soy de piedra, no te equivoques (Yeah), eh (Woo)\nNo va parar hasta que la-que la empotre (Yeah), eh\nLa estampé, la dejé de goma (Yeah), eh\nMama me dice que las ame a todas (Woo), eh\nEs lo que he fet, vull el gumet rosa, eh (El gumet), yeah-eh\n\n[Outro: Leïti Sene]\n(Hasta que la empotre) Que la empotre\n(La estampé, la dejé de goma, eh)\n(Mama me dice que las ame a todas) Las ame a todas\n(Es lo que he fet, vull el gumet rosa) El gumet rosa (Yeah)", "source": "Genius", "title": "Rosa", "album": "Loom Dream"}, "66876": {"lyrics": "3 ContributorsYardcow LyricsCome on down to our best years\nWe'll sell tickets but wait in line\nYou can't tell us we're good enough\n\nStep right up to our swell cars\nSit right down in our back rooms\nIt's not over 'til you go\n\nIn a month we'll leave this place\nLeave the trash on the stairs\nBe the bright boys with bright eyes\n\nHey, hey, hey, hey this is all right\nThank God I'm here\nHey, hey, hey, hey this is all right\nThank God I'm here\n\nSilver guitars and plastic stars\nAnd movies\nStarring roles and supermodels\nAnd passports\nA house in the hills and trips\nTo rehab yearby\nBut keys to your house is the one\nThing they'll never give me", "source": "Genius", "title": "Yarrow", "album": "Loom Dream"}, "66873": {"lyrics": "17 ContributorsLifestyle Lyrics[Chorus: LunchMoney Lewis & Yo Gotti]\nJesus from the ghetto, nigga, so am I\nI'm like God to you niggas\nI said Jesus from the ghetto, nigga, so am I\nI'm like God to you niggas\nThat's my lifestyle\nLifestyle, nigga white\nGirl, white power, white cloud , iced out\nThat's my lifestyle, lifestyle, lifestyle\nThat's my lifestyle\nI'm like God to you niggas\n\n[Verse 1: Yo Gotti]\nWe go bricks, all white bricks\nCocaine music man, I'm on that same shit\nJust put a hunnid fifty on my same wrist\nI used to whip-whip-whip-whip-whip with Tip\nFuck around got residue on my Patek\nFucked around and got pulled over, tail light out in the Vette\nRidin' dirty and if they search, I know I'm headed to the feds\nOnce they ask me for license and registration you know I fled (I'm outta here)\nNigga talkin' 'bout front 'em something, he outta here\nFor next nigga try owe me somethin' just hear me loud and clear\nDon't do credit or finances, strip clubs, I don't do dances\nJust throw my money up and watch it come down on the dancers\nPut my money up so I can double up with Hector\nIf he ain't no hustler, he ain't get no money, I don't respect it\nAll that tough shit gon' get you killed nigga\nAnd that ra-ra talkin' how I'm built nigga\n\n\n[Chorus: LunchMoney Lewis & Yo Gotti]\nJesus from the ghetto, nigga, so am I\nI'm like God to you niggas\nI said Jesus from the ghetto, nigga, so am I\nI'm like God to you niggas\nThat's my lifestyle\nLifestyle, nigga white\nGirl, white power, white cloud , iced out\nThat's my lifestyle, lifestyle, lifestyle\nThat's my lifestyle\nI'm like God to you niggas\n\n[Verse 2: Yo Gotti]\nDough boy of the century, I'm God to the hood\nI just parked a half a million dollar car in the hood\nI sell crack to my community, tryna get on\nSometimes I think about that shit like was I wrong?\nGod bless the trap and hallelujah to the kitchen\nBless the chef that came before me and fuck the ones who owe me\nThis my gift from God and it my talent\nNow I'm talkin' dope on Jimmy Fallon\nMan I live the life these niggas kill for\nTrill nigga on the billboard\nI just robbed the AM more\nI just killed the Louis store\nI'm like God to these niggas\nSo gangster, I get money, still gon' ra on these niggas\nFuck it, ski mask, ski mask, ski mask\nThe kitchen like a slope, I'm bakin' up a ski batch\nGave the wrong nigga money, I'ma make these streets mad\nI'm a walkin' blessing, I get everybody bags nigga\n\n\n[Chorus: LunchMoney Lewis & Yo Gotti]\nJesus from the ghetto, nigga, so am I\nI'm like God to you niggas\nI said Jesus from the ghetto, nigga, so am I\nI'm like God to you niggas\nThat's my lifestyle\nLifestyle, nigga white\nGirl, white power, white cloud , iced out\nThat's my lifestyle, lifestyle, lifestyle\nThat's my lifestyle\nI'm like God to you niggas", "source": "Genius", "title": "Mimosa", "album": "Loom Dream"}, "66878": {"lyrics": "1 ContributorLife Ain’t Been Fair to Us Lyrics[Chorus]\nLife ain't been fair to us (Mmm, yeah)\nI see the light but I... can’t adjust\nAnd sometimes it's hard to trust\n'Cause life ain’t been fair to us\n\n[Verse]\nSignin' fucked up deals\nJust to pay bills\nDon't feel like myself anymore\nFucking hate being ignored\nJust wanna hop in a Aventador", "source": "Genius", "title": "Myrtus", "album": "Loom Dream"}, "66874": {"lyrics": "10 ContributorsLei Áurea Lyrics[Letra de \"Lei Áurea\"]\n\n[Intro: MC Poze do Rodo]\nPai nosso que estás no céu\nSantificado seja o Teu nome\nVem a nós o Vosso reino\nSeja feita a Sua vontade\nAqui na terra, como no céu\nO pão nosso de cada dia nos dai hoje\nPerdoe as nossas dívidas\nAssim como nós perdoamos nossos devedores\n(Pode deixar, irmão)\nNão nos deixe cair na tentação\nMas nos livre de todos nosso' mal'\nPois Teu reino é o poder\nA honra e a glória para todo e sempre\nAmém, graças a Deus (Amém)\n\n[Verso 1: Borges]\nAlguém me acorda desse pesadelo\nCento e onze tiros acertam um preto\nMenor jogado com corpo no beco\nNossa pele faz nós já nascer suspeito\nÁgatha, Duda, Kauan e João Pedro\nUns dizem que só quem morre é traficante\nGuerra licenciada pelo Estado\nFavela alimenta sua fome de sangue\nDurmo sem saber se vou acordar\nRecuar no morro nunca foi marcar\nTentam impedir a gente de sonhar\nQuem não conhece, o que sobra é julgar\nExplica que o herói é quem mata\nE o vilão é quem te deu chuteira\nPerde seu pai em meio a 80 tiros\nCresce na sombra de uma mãe solteira\nOlhos de ódio reluzem saudade\nLei Áurea liberta, não traz igualdade\nCasa que habitava felicidade\nHoje só resta frieza e maldade\nNão acredito em conto de fardas\nNão acredito em conto de fadas\nVingança hoje é sobreviver\nA paz aqui já não vale de nada\n\n\n[Refrão: Borges]\nGenocídio, homicídio, mais morador que bandido\nMuitas famílias chorando, sempre falam que é envolvido\nGenocídio, homicídio, mais morador que bandido\nMuitas famílias chorando, sempre falam que é envolvido\n(A chapa esquentou)\n\n[Verso 2: Borges]\nSó que o moleque não tem nada a ver\nSó que não tem pra onde ele correr\nBom dia de hoje é tapa na cara\nMais um dia pra sua família sofrer\nQuem disse que a escravidão acabou?\nQuem disse que o mundo vai mudar?\nQuem disse que o boy quer ver nós no topo?\nQuem disse que temos que te agradar?\nMais um pro Estado e menos um do nosso\nMeu povo clama e pede justiça\nRio de Jane' pior que a Síria\nCanto o que vejo, não é apologia\n\n[Refrão: Borges]\n(A chapa esquentou)\nGenocídio, homicídio, mais morador que bandido\nMuitas famílias chorando, sempre falam que é envolvido\nGenocídio, homicídio, mais morador que bandido\nMuitas famílias chorando, sempre falam que é envolvido\n\n\n[Saída: Borges]\nLei Áurea liberta, mas não traz a igualdade\nTudo normal por aqui, fé\nTudo normal por aqui", "source": "Genius", "title": "Borage", "album": "Loom Dream"}, "66867": {"lyrics": "1 ContributorLow Life LyricsLocked up inside this tiny room\nTo swell the hatred against myself\nFrustrated thoughts make me so sure\nAll those demons beat me dead\n\nAnd I will hitchhike on a nowhere ride to hell\nI'm as low as a man can go\n\nLow life\nNo one knows me anymore\nLow life\nCan't stay on track for long\nLow life\nHere's the rock bottom I didn't find before\nLow life\nBut the mask of self-loathe spurs me on\n\nNo one can ever bring me down\nCause I will do it by myself\nUnder my charming core's a guy\nWho cannot cope with anyone\n\nThe glory and fame are just a few yards away from me\nNot ready to take the step\n\nHave I gone too far?\nIs it healthy anymore?\nHave I gone too far?", "source": "Genius", "title": "Low D", "album": "9 Airs"}};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

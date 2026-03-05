@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dave Pike — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Dave Pike</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><div class="hero-art-placeholder">D</div></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Dave Pike</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>United States</strong></span><span class="meta-chip">est. <strong>1991</strong></span><span class="meta-chip"><strong>1</strong> álbumes en colección</span><span class="meta-chip"><strong>8</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">jazz</span><span class="tag">Vibraphone</span><span class="tag">latin jazz</span><span class="tag">latin</span><span class="tag">jazz vibraphone</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/64Qwp26Lb2beXJzBs0qBpl" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://davepike.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Dave_Matthews_Band" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/d3b8fe27-fb57-4256-b8a9-df8586929103" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/18121" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Su verdadero nombre es David Samuel Pike. Nace en Detroit, Michigan, el 23 de marzo de 1938. El vibrafonista, Dave Pike inició sus estudios a los ocho años, tocando primero la batería y después el vibráfono, instrumento con el que desarrollaría su carrera profesional. Debutó a mediados de los años cincuenta, formando parte de los grupos del pianista, Elmo Hope, y del contrabajista, Curtis Counce. Con una bien ganada reputación entre sus colegas, en 1957 emprendió una larga y fructífera colaboración con el el pianista Paúl Bley, con el que obtuvo el reconocimiento del publico y de la critica especializada.</p><p>Cuando finalizó su colaboración con Bley, Dave Pike la inició con Dexter Gordon y Harold Land, antes de que formara, en 1961, su propio grupo, cosa que hizo junto al flautista, Herbie Mann y que permaneció unido hasta 1964. Participó en 1968 en el Festival de jazz de Berlín, vivió cinco años en Europa donde formó su propio cuarteto con músicos alemanes. Antes de volver a los Estados Unidos formó parte del proyecto de bigband europeo mas importante de aquélla época, cuando se unió a la de Kenny Clarke y Francis Boland. De vuelta a los Estados Unidos, reorganizó su grupo con el que actuó con mucha frecuencia en el sur de California. Pionero del vibráfono amplificado, Dave Pike pertenece a una generación de solistas que trató con éxito en los sesenta, de renovar el lenguaje del vibráfono en el jazz, dominado desde hacia mas de una década por el extraordinario maestro, Milt Jackson.</p><p>Su discografía como líder, no es demasiada extensa y comienza en 1961 cuando graba para el sello &quot;Portrait&quot; el disco &quot;Pike&#x27;s Peak&quot;, aunque su disco mas celebrado, es el grabado en 1986 para &quot;Criss Cross&quot; titulado &quot;Pike&#x27;s Groove&quot;</p><p>Fuente: http://www.apoloybaco.com/davepikebiografia.htm</p><p>. User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>0/148 en Discogs · 1 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_308628','0',event)">
+  <div class="disco-year">1961</div>
+  <div><div class="disco-title">It&#x27;s Time For Dave Pike</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308653','0',event)">
+  <div class="disco-year">1961</div>
+  <div><div class="disco-title">The Music Of Herbie Mann</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308630','0',event)">
+  <div class="disco-year">1962</div>
+  <div><div class="disco-title">Bossa Nova Carnival</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308655','0',event)">
+  <div class="disco-year">1962</div>
+  <div><div class="disco-title">Brazil, Bossa Nova &amp; Blues</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308629','0',event)">
+  <div class="disco-year">1962</div>
+  <div><div class="disco-title">La Bamba</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308654','0',event)">
+  <div class="disco-year">1962</div>
+  <div><div class="disco-title">The Compositions Of Tadd Dameron</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308631','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">As Long As He Needs Me</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308656','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">Herbie Mann Returns To The Village Gate</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308657','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">High Life!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308632','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">Limbo Carnival</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308658','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">Live At Newport</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308633','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">Plays The Jazz Version Of Oliver!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308725','0',event)">
+  <div class="disco-year">1963</div>
+  <div><div class="disco-title">The Broadway Scene (Played By America&#x27;s Greatest Jazzmen</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308659','0',event)">
+  <div class="disco-year">1964</div>
+  <div><div class="disco-title">Manhattan Latin (The Sensous Rhythms Of Spanish Harlem)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308661','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">Latin Mann (Afro To Bossa To Blues)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308660','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">My Kinda Groove</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308662','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">Standing Ovation At Newport</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308663','0',event)">
+  <div class="disco-year">1965</div>
+  <div><div class="disco-title">The Roar Of The Greasepaint- The Smell Of The Crowd</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308634','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Jazz For The Jet Set</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308665','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Monday Night At The Village Gate</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308636','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Sunny / Sweet Tater Pie</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308664','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">Today!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308635','0',event)">
+  <div class="disco-year">1966</div>
+  <div><div class="disco-title">You&#x27;ve Got Your Troubles / Jet Set</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308666','0',event)">
+  <div class="disco-year">1967</div>
+  <div><div class="disco-title">The Beat Goes On</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308668','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">All Smiles</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308667','0',event)">
+  <div class="disco-year">1968</div>
+  <div><div class="disco-title">Quiet Nights</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308670','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Four Reasons</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308652','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Got The Feelin&#x27;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308671','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Harpadelic</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308669','0',event)">
+  <div class="disco-year">1969</div>
+  <div><div class="disco-title">Noisy Silence — Gentle Noise</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308675','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">At The Montreux Jazz Festival</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308673','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Born Free: The 12. German Jazz Festival</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308726','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Fill Your Head With Jazz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308672','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Infra-Red</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308674','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Live At The Philharmonie</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308676','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">Remembering ‘70</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308677','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">The Best Of Herbie Mann</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308637','0',event)">
+  <div class="disco-year">1970</div>
+  <div><div class="disco-title">The Doors Of Perception</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308678','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Album</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308680','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Ossiach Live</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308679','0',event)">
+  <div class="disco-year">1971</div>
+  <div><div class="disco-title">Zurich Jazz Festival 1970</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308681','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">Salomão</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308682','0',event)">
+  <div class="disco-year">1972</div>
+  <div><div class="disco-title">The Evolution Of Mann</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308683','0',event)">
+  <div class="disco-year">1973</div>
+  <div><div class="disco-title">Stop My Brain!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308638','0',event)">
+  <div class="disco-year">1976</div>
+  <div><div class="disco-title">Times Out Of Mind</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308639','0',event)">
+  <div class="disco-year">1978</div>
+  <div><div class="disco-title">On A Gentle Note</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308640','0',event)">
+  <div class="disco-year">1980</div>
+  <div><div class="disco-title">Let The Minstrels Play On</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308641','0',event)">
+  <div class="disco-year">1984</div>
+  <div><div class="disco-title">Moon Bird</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308642','0',event)">
+  <div class="disco-year">1986</div>
+  <div><div class="disco-title">Pike&#x27;s Groove</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308727','0',event)">
+  <div class="disco-year">1987</div>
+  <div><div class="disco-title">Jazz Dance 4 (Kicks!)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308728','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Dance The Latin Groove</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308643','0',event)">
+  <div class="disco-year">1988</div>
+  <div><div class="disco-title">Pike&#x27;s Peak</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308644','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Bluebird</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308684','0',event)">
+  <div class="disco-year">1989</div>
+  <div><div class="disco-title">Jazz-Club • Vibraphone</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308685','0',event)">
+  <div class="disco-year">1990</div>
+  <div><div class="disco-title">Latin Jazz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308686','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">Mellow-dy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308645','0',event)">
+  <div class="disco-year">1992</div>
+  <div><div class="disco-title">North Sea Jazz Sessions - Volume 4</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308687','0',event)">
+  <div class="disco-year">1993</div>
+  <div><div class="disco-title">Happy Samba - The Best Of Louis Van Dyke And Friends</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308729','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Mojo Club Presents  Dancefloor Jazz Vol. Three (Work To Do)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308689','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">Talkin&#x27; Jazz Volume 2 (More Themes From The Black Forest)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308688','0',event)">
+  <div class="disco-year">1994</div>
+  <div><div class="disco-title">The Meltdown! - 8 Finely Matured Jazz-Funk Tracks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308732','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Blessed Blackness (The Second Coming</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308730','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Out Of The Cool 6 / Jazzin&#x27;</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308731','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">Rare Tunes Chapter One &quot;From Latin... To Jazz Dance&quot;</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308690','0',event)">
+  <div class="disco-year">1995</div>
+  <div><div class="disco-title">The Soul Of Jazz Volume 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308691','0',event)">
+  <div class="disco-year">1996</div>
+  <div><div class="disco-title">Coolin&#x27; - A Soul Jazz Journey</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308735','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Let The Minstrels Play On</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308734','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Mojo Club Presents Dancefloor Jazz Volume Six (Summer In The City)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308692','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">Skin And Bones</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308733','0',event)">
+  <div class="disco-year">1997</div>
+  <div><div class="disco-title">What&#x27;s The Word?!? Diggin&#x27; In The Crates</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308646','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Bophead</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308736','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Diggin&#x27; Deeper - The Roots Of Acid Jazz</div><div class="disco-sub">CD, Comp, RE + CD, Comp, RE + CD, Comp, RE + Box,</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308738','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Diggin&#x27; Deeper 3 - The Roots Of Acid Jazz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308739','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">No Categories: A Ubiquity Compilation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308693','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Piano Player</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308737','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">Relax With Summer Jazz</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308773','0',event)">
+  <div class="disco-year">1998</div>
+  <div><div class="disco-title">The Basic Principles Of Sound - Music For The Modern Listener Volume 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308696','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">All Business</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308740','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Bebop</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308742','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Brazilian Horizons, Volume 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308694','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Do The Bossa Nova With Herbie Mann / My Kinda Groove</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308774','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Jazz Planet The Best Of Evening Music</div><div class="disco-sub">CD, Comp, Unofficial</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308695','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">Jazz Samba Vol. 2 - The Finest In Samba And Bossa Nova</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308741','0',event)">
+  <div class="disco-year">1999</div>
+  <div><div class="disco-title">The Best Of Latin Jazz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308700','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Between Or Beyond The Black Forest 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308697','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Bossa Nova</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308699','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Bossa Nova</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308647','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Carnavals</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308745','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Havana Café</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308749','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Latin Dance Party Volume 2 (1960&#x27;s Boogaloo)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308744','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Latin Jazz</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308747','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Mojo Club - Dancefloor Jazz Vol. 9 (Never Felt So Free)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308649','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Peligroso</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308746','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">The Bossa Nova Exciting Jazz Samba Rhythms - Vol. 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308648','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">The New Latinaires #9</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308748','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">The New Latinaires 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308698','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Viva Cubop 2 - Dance The Afro-Cuban Way</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308743','0',event)">
+  <div class="disco-year">2000</div>
+  <div><div class="disco-title">Yet Mo&#x27; Mod Jazz</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308750','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Happy Hour Jazz</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308751','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Jazz Lounge III: In A Latin Mood</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308703','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Mastered The Art</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308704','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Mastered The Art</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308702','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Mathar / Regards From Freddie Horowitz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308701','0',event)">
+  <div class="disco-year">2001</div>
+  <div><div class="disco-title">Plays Roar Of The Greasepaint - The Smell Of The Crowd / Today!</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308755','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Batucada 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308754','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Happy Feelings - Der Ultimative Splash 10 Jubiläumsmix</div><div class="disco-sub">CD, Comp, Promo, Smplr</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308753','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Kings &amp; Queens Of Cool</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308705','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Mushroom Jazz 4</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308752','0',event)">
+  <div class="disco-year">2002</div>
+  <div><div class="disco-title">Salty &amp; Oh So Summer</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308760','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Asian Lounge Vol. 2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308757','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Brazilian Atmosphere With Planet 3rd</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308707','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Psychedelic Jazz (The Best Mindblowing Spaced-Out Jazz Grooves)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308706','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Psychedelic Jazz - 16 Smoking Tunes</div><div class="disco-sub">CD, Comp, Promo, Car</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308759','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Leopard Lounge Swinging Lounge Tunes From The Atlantic And Warner Vaults</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308758','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">The Rare Tunes Collection &quot;From Latin... To Jazz Dance&quot; - Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308756','0',event)">
+  <div class="disco-year">2003</div>
+  <div><div class="disco-title">Viva Cubop 3: The Essential Latin &amp; Afro-Cuban Jazz Collection</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308761','0',event)">
+  <div class="disco-year">2004</div>
+  <div><div class="disco-title">Latin Verve Sounds</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308762','0',event)">
+  <div class="disco-year">2005</div>
+  <div><div class="disco-title">The No.1 Ibiza Chillout Album</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308710','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">10th Anniversary</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308763','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Dining Room Music For Happy Living</div><div class="disco-sub">CD, Album, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308711','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Exotic Jazz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308709','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Metro&#x27;s Midnight Music - Rare Jazz Tracks From The Dutch NOS Radio Show 1970 - 75</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308708','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">Soul Jazz</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308764','0',event)">
+  <div class="disco-year">2006</div>
+  <div><div class="disco-title">須永辰緒の夜ジャズ ~ Jazz Allnighters ~ No.3</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308712','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Great Vibes!</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308713','0',event)">
+  <div class="disco-year">2007</div>
+  <div><div class="disco-title">Talkin&#x27; Jazz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308716','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">15 Years Of West Coast Cool</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308714','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Latin Jazz</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308715','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Sampled!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308765','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Smooth Grooves</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308650','0',event)">
+  <div class="disco-year">2008</div>
+  <div><div class="disco-title">Solemn Meditation</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308717','0',event)">
+  <div class="disco-year">2009</div>
+  <div><div class="disco-title">Jazz Supreme Modal Blue Sketches</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308718','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Night And Day</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308720','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Ornithology</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308719','0',event)">
+  <div class="disco-year">2010</div>
+  <div><div class="disco-title">Psychedelic Jazz Guitar</div><div class="disco-sub">CD, Comp, RM</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308766','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Bossa Nova Brasilia Bossa Nova USA</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308767','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Soho Scene &#x27;63</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308651','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Three Classics Albums</div><div class="disco-sub">CD, Comp, RE, 2 C</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308721','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Empathy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308768','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Jazz Dance Fusion</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308769','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Lounge Psychedelique (The Best Of Lounge &amp; Exotica 1954-2022)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308722','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Sippin&#x27; At Bells</div><div class="disco-sub">CD, Album, Comp, Ltd</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308723','0',event)">
+  <div class="disco-year">2025</div>
+  <div><div class="disco-title">Spiritual Jazz 17 Saba / MPS</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308771','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Der Ultimate Schweppes-Mix - Schweppes Party Academy</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308775','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Funk Around The World</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308772','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Groovy Organ Funk</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308724','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Mojo Club Presents Dancefloor Jazz</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_308770','0',event)">
+  <div class="disco-year"></div>
+  <div><div class="disco-title">Out Of The Cool 6 / Magic Acid</div><div class="disco-sub">CD, Comp, Ltd, Met</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>1</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/91139-dave-pike-jazz-for-the-jet-set.php" target="_blank" rel="noopener">AOTY Summary - Dave Pike - Jazz for the Jet Set (User: 61/Critic: 60)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 61/100 (based on 0 ratings) Critic Score: 60/100 (based on 1 reviews)</div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">United States</span></div><div class="info-row"><span class="info-key">Fundación</span><span class="info-val">1991</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Cal Tjader,Jimmy Smith,Willie Bobo,Charles Earland,Boogaloo Joe Jones</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">jazz,Vibraphone,latin jazz,latin,jazz vibraphone</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">David Samuel Pike</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">0 tengo / 148 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">1</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.discogs.com/artist/18121" target="_blank" rel="noopener">Discogs</a><a class="net-link" href="https://en.wikipedia.org/wiki/Dave_Pike" target="_blank" rel="noopener">Wikipedia</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Cal Tjader</div><div class="similar-item">Jimmy Smith</div><div class="similar-item">Dave Pike Set</div><div class="similar-item">Charles Earland</div><div class="similar-item">Shirley Scott</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Dave Pike</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>

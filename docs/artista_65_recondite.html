@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recondite — Mi Biblioteca Musical</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#111110;--surface2:#1a1a17;--gold:#c9a84c;--gold-dim:#7a6230;--gold-bg:rgba(201,168,76,0.08);--cream:#f0e8d5;--cream-dim:#8a8070;--green:#4caf7d;--red:#c94c4c;--text:#e8e0cc;--border:#2a2a25;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4;}
+a{color:inherit;text-decoration:none;}
+.nav{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;position:sticky;top:0;background:rgba(10,10,8,.95);backdrop-filter:blur(8px);z-index:100;}
+.back-btn{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:7px 14px;transition:all .2s;}
+.back-btn:hover{background:var(--gold-bg);}
+.nav-breadcrumb{color:var(--cream-dim);font-size:12px;}
+.hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+@media(max-width:700px){.hero{grid-template-columns:1fr;}}
+.hero-art{background:var(--surface);position:relative;overflow:hidden;min-height:300px;}
+.hero-art img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block;}
+.hero-art-placeholder{width:100%;height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:5rem;color:var(--gold-dim);font-style:italic;}
+.hero-info{padding:40px 50px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.artist-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.artist-name{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1;letter-spacing:-1px;}
+.artist-meta-row{display:flex;flex-wrap:wrap;gap:16px;}
+.meta-chip{font-size:12px;color:var(--cream-dim);}
+.meta-chip strong{color:var(--cream);}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:3px 10px;background:var(--gold-bg);border:1px solid var(--gold-dim);font-size:10px;color:var(--gold);letter-spacing:1px;}
+.links-row{display:flex;flex-wrap:wrap;gap:6px;}
+.ext-link{padding:5px 12px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.ext-link:hover{border-color:var(--gold);color:var(--gold);}
+.content{max-width:1280px;margin:0 auto;padding:50px 40px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:start;}
+@media(max-width:960px){.content{grid-template-columns:1fr;}}
+.section{margin-bottom:48px;}
+.section-title{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);position:relative;display:flex;justify-content:space-between;align-items:center;}
+.section-title::after{content:'';position:absolute;bottom:-1px;left:0;width:40px;height:1px;background:var(--gold);}
+.section-title span{font-size:11px;color:var(--cream-dim);letter-spacing:1px;font-weight:normal;}
+.bio-text{font-size:13px;line-height:1.85;color:var(--cream-dim);}
+.bio-text p{margin-bottom:.9em;}
+/* DISCOGRAPHY */
+.disco-grid{display:flex;flex-direction:column;}
+.disco-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.disco-item:hover{background:rgba(201,168,76,.04);padding-left:6px;}
+.disco-item.no-panel{cursor:default;}
+.disco-year{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-dim);font-weight:700;text-align:right;}
+.disco-title{font-size:.9rem;font-weight:700;margin-bottom:3px;}
+.disco-item.owned .disco-title{color:var(--cream);font-family:'Playfair Display',serif;}
+.disco-item:not(.owned) .disco-title{color:var(--cream-dim);opacity:.55;}
+.disco-sub{font-size:10px;color:var(--cream-dim);letter-spacing:.5px;}
+.disco-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+.disco-badge{font-size:9px;letter-spacing:1px;padding:2px 7px;border:1px solid;white-space:nowrap;}
+.badge-owned{border-color:var(--green);color:var(--green);background:rgba(76,175,125,.08);}
+.badge-missing{border-color:var(--border);color:var(--cream-dim);opacity:.5;}
+.badge-type{border-color:var(--gold-dim);color:var(--gold-dim);}
+/* TRACKLIST */
+.tracklist-panel{display:none;background:var(--surface);border-top:1px solid var(--border);}
+.tracklist-panel.open{display:block;}
+.tl-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.tl-header-name{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--cream);font-style:italic;}
+.tl-header-info{font-size:10px;color:var(--cream-dim);}
+.tl-song{display:grid;grid-template-columns:28px 1fr 52px;gap:10px;align-items:center;padding:8px 18px;border-bottom:1px solid rgba(42,42,37,.4);font-size:12px;transition:background .1s;}
+.tl-song:last-child{border-bottom:none;}
+.tl-song.has-lyrics{cursor:pointer;}
+.tl-song.has-lyrics:hover{background:rgba(201,168,76,.07);}
+.tl-song.has-lyrics .tl-title::after{content:'  ♪';color:var(--gold-dim);font-size:10px;}
+.tl-num{color:var(--gold-dim);text-align:right;font-size:11px;}
+.tl-title{color:var(--cream-dim);}
+.tl-dur{color:var(--cream-dim);text-align:right;font-size:11px;}
+/* LYRICS MODAL */
+.lyrics-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;overflow-y:auto;padding:40px 20px;}
+.lyrics-modal.open{display:flex;align-items:flex-start;justify-content:center;}
+.lyrics-box{background:var(--surface);border:1px solid var(--border);max-width:640px;width:100%;padding:40px;margin-top:20px;}
+.lyrics-close{float:right;background:none;border:1px solid var(--border);color:var(--cream-dim);font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.lyrics-close:hover{border-color:var(--gold);color:var(--gold);}
+.lyrics-song-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:4px;font-weight:700;clear:both;padding-top:8px;}
+.lyrics-artist{font-size:11px;color:var(--gold);margin-bottom:24px;letter-spacing:1px;}
+.lyrics-body{font-size:13px;line-height:2;color:var(--cream-dim);white-space:pre-wrap;}
+.lyrics-source{font-size:10px;color:var(--cream-dim);margin-top:16px;letter-spacing:1px;opacity:.5;}
+/* FEEDS */
+.feed-item{padding:16px 0;border-bottom:1px solid var(--border);}
+.feed-meta{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:5px;display:flex;gap:12px;}
+.feed-title{font-size:13px;color:var(--cream);margin-bottom:5px;line-height:1.4;}
+.feed-title a:hover{color:var(--gold);}
+.feed-snippet{font-size:11px;color:var(--cream-dim);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+/* SIDEBAR */
+.sidebar-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:14px;}
+.sidebar-card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.info-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:10px;}
+.info-row:last-child{border-bottom:none;}
+.info-key{color:var(--cream-dim);flex-shrink:0;}
+.info-val{color:var(--cream);text-align:right;word-break:break-all;font-size:11px;}
+.info-val a{color:var(--gold);}
+.score-display{text-align:center;padding:6px 0;}
+.score-big{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:var(--gold);line-height:1;}
+.score-label{font-size:10px;color:var(--cream-dim);letter-spacing:2px;margin-top:4px;}
+.chart-entry{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.chart-entry:last-child{border-bottom:none;}
+.chart-pos{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);font-weight:700;}
+.chart-name{color:var(--cream-dim);font-size:10px;letter-spacing:.5px;}
+.chart-title-txt{color:var(--cream-dim);font-size:11px;margin-top:2px;}
+.networks-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.net-link{padding:4px 9px;border:1px solid var(--border);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cream-dim);transition:all .2s;}
+.net-link:hover{border-color:var(--gold);color:var(--gold);}
+.similar-list{display:flex;flex-direction:column;gap:5px;}
+.similar-item{padding:7px 12px;background:var(--surface2);font-size:12px;color:var(--cream-dim);border-left:2px solid var(--border);transition:all .2s;}
+.similar-item:hover{border-color:var(--gold);color:var(--cream);}
+</style>
+
+</head>
+<body>
+<nav class="nav">
+  <a class="back-btn" href="index.html">← Inicio</a>
+  <span class="nav-breadcrumb">Artistas / Recondite</span>
+</nav>
+<div class="hero">
+  <div class="hero-art"><img src="/home/huan/gits/pollo/music-fuzzy/.content/artistas_img/Recondite/image_1_unknown.jpg" alt="Recondite" loading="lazy"></div>
+  <div class="hero-info">
+    <div class="artist-label">Artista</div>
+    <h1 class="artist-name">Recondite</h1>
+    <div class='artist-meta-row'><span class="meta-chip"><strong>Berlin</strong></span><span class="meta-chip"><strong>11</strong> álbumes en colección</span><span class="meta-chip"><strong>86</strong> canciones</span></div>
+    <div class="tags-row"><span class="tag">techno</span><span class="tag">House</span><span class="tag">electronic</span><span class="tag">acid house</span><span class="tag">Acid</span></div>
+    <div class='links-row'><a class="ext-link" href="https://open.spotify.com/artist/1doQgXssRfKnLx70adszbK" target="_blank" rel="noopener">Spotify</a><a class="ext-link" href="https://www.youtube.com/channel/UCsXvY1UIH6CG5-RNAy9kUxw" target="_blank" rel="noopener">YouTube</a><a class="ext-link" href="https://recondite-music.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><a class="ext-link" href="https://es.wikipedia.org/wiki/Recondite" target="_blank" rel="noopener">Wikipedia</a><a class="ext-link" href="https://musicbrainz.org/artist/54152285-386d-4681-8054-fb9c02cecbad" target="_blank" rel="noopener">MusicBrainz</a><a class="ext-link" href="https://www.discogs.com/artist/2120212" target="_blank" rel="noopener">Discogs</a></div>
+  </div>
+</div>
+<div class="content">
+  <main>
+    <div class='section'><div class='section-title'>Biografía</div><div class='bio-text'><p>Recondite es el alias del alemán Lorenz Brunner, productor que destaca por su sensibilidad hacia el lado más profundo, melancólico e intimista de la electrónica. Coleccionista y melómano declarado, Brunner ha empezado a producir recientemente, desde hace sólo tres años. Aun así, es ya considerado como uno de los artistas más sólidos de la escena de Berlín, y su calidad y versatilidad le colocan por delante de muchos otros músicos con discografías mucho más extensas que la suya.</p><p>Recondite inauguró Plangent Records en 2011 como plataforma para lanzar sus propias producciones, de forma muy limitada. Sus 3 EPs de deep house ultra-delicado publicados ese mismo año llamaron la atención de Scuba, que acabó incluyendo uno de sus temas (“Backcbone”) en el mix que entregó para la serie Dj Kicks. “On Acid”, su primer álbum, que reúne experimentos minimalistas con el sintetizador Roland 303, fue publicado en 2012 por Acid Test, y un año después el EP “EC10” (Dystopian) obtuvo una notable repercusión. Uno de los temas del disco, “Cleric”, fue pinchado en clubs y festivales por DJ&#x27;s como Dixon o Marcel Dettmann.</p><p>“Hinterland”, su segundo álbum, publicado en el prestigioso sello americano Ghostly International, está inspirado en el ecosistema de Bavaria, la región de Alemania donde Lorenz pasó su infancia. Se trata de un disco de techno y house lento, de texturas heladas y desoladoras como el paisaje que evoca su título, y que incluso contiene varias grabaciones de campo realizadas durante sus últimas visitas a la zona. . User-contributed text is available under the Creative Commons By-SA License; additional terms may apply.</p></div></div>
+    <div class="section"><div class="section-title">Discografía <span>11/84 en Discogs · 11 en colección</span></div><div class="disco-grid"><div class="disco-item  no-panel" onclick="toggleTL('tl_168868','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">DJ-Kicks</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168812','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Plangent #001</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168813','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Plangent #002</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168814','0',event)">
+  <div class="disco-year">2011</div>
+  <div><div class="disco-title">Plangent #003</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168817','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">DRGN / Wist 365</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168816','1',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">On Acid</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168816"><div class="tl-header"><span class="tl-header-name">On Acid</span><span class="tl-header-info">Electronic · Acid Test</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Petrichor</span><span class="tl-dur">4:03</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Tie In</span><span class="tl-dur">9:41</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Felicity</span><span class="tl-dur">5:38</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Petrichor (Tin Man remix)</span><span class="tl-dur">7:53</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Harbinger</span><span class="tl-dur">8:08</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Sultry</span><span class="tl-dur">6:23</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Jaded</span><span class="tl-dur">6:45</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Jaded (Scuba remix)</span><span class="tl-dur">5:57</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168815','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">Plangent #004</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168845','0',event)">
+  <div class="disco-year">2012</div>
+  <div><div class="disco-title">The Hope (Recondite Remixes)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168818','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">EC10</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168863','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Groove 142 / CD 51</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168869','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Groove 145 / CD 54</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168847','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Heartbreaker EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168820','1',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Hinterland</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168820"><div class="tl-header"><span class="tl-header-name">Hinterland</span><span class="tl-header-info">Downtempo · Ghostly International</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Rise</span><span class="tl-dur">2:41</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Leafs</span><span class="tl-dur">5:12</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Still</span><span class="tl-dur">4:00</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Riant</span><span class="tl-dur">5:20</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Stems</span><span class="tl-dur">7:17</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Floe</span><span class="tl-dur">2:39</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Abscondence</span><span class="tl-dur">6:33</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Clouded</span><span class="tl-dur">7:31</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Fey</span><span class="tl-dur">4:37</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">The Fade</span><span class="tl-dur">3:47</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Grove</span><span class="tl-dur">4:17</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168870','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Kern Vol. 02</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168846','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168864','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Renaissance: The Mix Collection</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168821','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Shift 003</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168819','0',event)">
+  <div class="disco-year">2013</div>
+  <div><div class="disco-title">Waldluft</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168875','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Blue Lagoon Soundtrack 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168825','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Caldera / DRGN2</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168873','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Coming Home</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168849','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Creep Remixes EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168871','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Dark Was The Night</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168877','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Enjoy The Silence Vol.3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168826','1',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Iffy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168826"><div class="tl-header"><span class="tl-header-name">Iffy</span><span class="tl-header-info">Electronic · Innervisions</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Baro</span><span class="tl-dur">5:55</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Levo</span><span class="tl-dur">4:42</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Tame</span><span class="tl-dur">4:34</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Garbo</span><span class="tl-dur">5:36</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Buteo</span><span class="tl-dur">5:53</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Duolo</span><span class="tl-dur">5:27</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Konter</span><span class="tl-dur">5:11</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Steady</span><span class="tl-dur">3:54</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Glint</span><span class="tl-dur">5:17</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Jim Jams</span><span class="tl-dur">4:06</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168850','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Iron / Verse Remixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168824','1',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Levo EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168824"><div class="tl-header"><span class="tl-header-name">Levo EP</span><span class="tl-header-info">Deep House · Innervisions</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Levo (club edit)</span><span class="tl-dur">6:14</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Garbo (12&quot; version)</span><span class="tl-dur">6:50</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168876','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Läuft. Weiter!</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168874','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Mind &amp; Body 11 - Yoga / Pilates</div><div class="disco-sub">CD, Album</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168823','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Nadsat EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168866','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Permanent Vacation 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168822','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Psy EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168865','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Soliloquy</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168848','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Strange Days</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168872','0',event)">
+  <div class="disco-year">2014</div>
+  <div><div class="disco-title">Summer Of Phenix</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168879','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">About:Berlin Vol:9</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168852','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">EX Club Mixes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168880','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Fabric 80</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168854','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Faze DJ Set #40</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168878','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Groove DJ Mix</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168881','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Kontor Sunset Chill 2015</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168829','1',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Limber / Undulate</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168829"><div class="tl-header"><span class="tl-header-name">Limber / Undulate</span><span class="tl-header-info">Electronic · Acid Test</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Limber</span><span class="tl-dur">6:25</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Undulate</span><span class="tl-dur">6:03</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Undulate (Lawrence dub version)</span><span class="tl-dur">6:34</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Undulate (Lawrence remix)</span><span class="tl-dur">7:05</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168853','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Magazine 131.</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168882','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Miami 2015</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168851','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Mix For Tsugi</div><div class="disco-sub">CD, Comp, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168827','1',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Placid</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168827"><div class="tl-header"><span class="tl-header-name">Placid</span><span class="tl-header-info">Electronic · Acid Test</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Compel</span><span class="tl-dur">6:08</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Ley</span><span class="tl-dur">6:39</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Pass Up</span><span class="tl-dur">4:35</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Undulate</span><span class="tl-dur">5:54</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Nifty</span><span class="tl-dur">6:40</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Sequenze</span><span class="tl-dur">5:40</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Placid</span><span class="tl-dur">5:18</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Subdue</span><span class="tl-dur">5:20</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Pages</span><span class="tl-dur">5:36</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Poised</span><span class="tl-dur">6:37</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168828','0',event)">
+  <div class="disco-year">2015</div>
+  <div><div class="disco-title">Think Twice</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168886','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">A Dystopian Journey</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168831','1',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Corvus</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168831"><div class="tl-header"><span class="tl-header-name">Corvus</span><span class="tl-header-info">Techno · Ghostly International US</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Capable</span><span class="tl-dur">7:16</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Kauz</span><span class="tl-dur">6:53</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Corvus</span><span class="tl-dur">7:11</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Huibu</span><span class="tl-dur">4:14</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Capable (Ricardo Donoso Clemency version)</span><span class="tl-dur">6:11</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168883','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Live In Montreal (Stereo)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168830','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Osa EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168832','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Phalanx</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168887','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Plangent Compilation Vol. 1</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168885','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">Realm Of Consciousness Pt. I</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168884','0',event)">
+  <div class="disco-year">2016</div>
+  <div><div class="disco-title">The Young Pope (Original Soundtrack)</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168862','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Black Phillip</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168888','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Realm Of Consciousness Pt. II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168855','0',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">The Triad Remix Versions</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168833','1',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Theater II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168833"><div class="tl-header"><span class="tl-header-name">Theater II</span><span class="tl-header-info">Electronic · Dystopian Germany</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Theater II</span><span class="tl-dur">6:59</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Thorn</span><span class="tl-dur">5:24</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Humid Green Haze</span><span class="tl-dur">3:51</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Sol</span><span class="tl-dur">5:50</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Scoop</span><span class="tl-dur">5:11</span></div></div><div class="disco-item owned " onclick="toggleTL('tl_168834','1',event)">
+  <div class="disco-year">2017</div>
+  <div><div class="disco-title">Update</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168834"><div class="tl-header"><span class="tl-header-name">Update</span><span class="tl-header-info">Electronic · Hotflush Recordings</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Wist 365</span><span class="tl-dur">8:57</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">DRGN</span><span class="tl-dur">6:53</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Caldera</span><span class="tl-dur">8:53</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">DRGN 2</span><span class="tl-dur">7:10</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Phalanx</span><span class="tl-dur">5:07</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Warg</span><span class="tl-dur">7:01</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">The Hope (Recondite’s Nocturnal Car Ride)</span><span class="tl-dur">6:56</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">The Hope (Recondite’s Morning Promenade)</span><span class="tl-dur">6:55</span></div></div><div class="disco-item owned " onclick="toggleTL('tl_168835','1',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Daemmerlicht</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168835"><div class="tl-header"><span class="tl-header-name">Daemmerlicht</span><span class="tl-header-info">Ambient · Plangent Records</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Daemmerlicht</span><span class="tl-dur">4:11</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Durch den Hohlweg</span><span class="tl-dur">7:28</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Lichtung</span><span class="tl-dur">5:24</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Hoehlenlichter</span><span class="tl-dur">4:09</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Der Steinmetz</span><span class="tl-dur">3:05</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Von der Kanzel</span><span class="tl-dur">3:31</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Am Tag danach</span><span class="tl-dur">4:31</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Im Holz</span><span class="tl-dur">3:32</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Im Regen</span><span class="tl-dur">2:08</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Am Sonntag</span><span class="tl-dur">4:28</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Unten</span><span class="tl-dur">4:51</span></div><div class="tl-song " ><span class="tl-num">12</span><span class="tl-title">Immer da</span><span class="tl-dur">4:48</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168889','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Fabric 97</div><div class="disco-sub">CD, Mixed</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168867','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Groove 171 / CD 80</div><div class="disco-sub">CD, Comp</div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span><span class="disco-badge badge-type">RELEASE</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168856','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Midnight Juggernaut EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168857','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Plangent#10</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168836','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Rainmaker EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168890','0',event)">
+  <div class="disco-year">2018</div>
+  <div><div class="disco-title">Realm Of Consciousness Pt. III</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168837','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Daemmerlicht Remixes EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168891','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Realm Of Consciousness Pt. IV</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168838','0',event)">
+  <div class="disco-year">2019</div>
+  <div><div class="disco-title">Silk</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item owned " onclick="toggleTL('tl_168840','1',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Dwell</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-owned">EN COLECCIÓN</span></div>
+</div><div class="tracklist-panel" id="tl_168840"><div class="tl-header"><span class="tl-header-name">Dwell</span><span class="tl-header-info">Electronic · Ghostly International</span></div><div class="tl-song " ><span class="tl-num">1</span><span class="tl-title">Dwell</span><span class="tl-dur">6:25</span></div><div class="tl-song " ><span class="tl-num">2</span><span class="tl-title">Nobilia</span><span class="tl-dur">3:41</span></div><div class="tl-song " ><span class="tl-num">3</span><span class="tl-title">Black Letter</span><span class="tl-dur">5:44</span></div><div class="tl-song " ><span class="tl-num">4</span><span class="tl-title">Interlude 1</span><span class="tl-dur">2:49</span></div><div class="tl-song " ><span class="tl-num">5</span><span class="tl-title">Mirror Games</span><span class="tl-dur">6:13</span></div><div class="tl-song " ><span class="tl-num">6</span><span class="tl-title">Cure</span><span class="tl-dur">5:09</span></div><div class="tl-song " ><span class="tl-num">7</span><span class="tl-title">Interlude 2</span><span class="tl-dur">2:57</span></div><div class="tl-song " ><span class="tl-num">8</span><span class="tl-title">Surface</span><span class="tl-dur">4:56</span></div><div class="tl-song " ><span class="tl-num">9</span><span class="tl-title">Moon Pearl</span><span class="tl-dur">6:32</span></div><div class="tl-song " ><span class="tl-num">10</span><span class="tl-title">Wire Threat</span><span class="tl-dur">6:07</span></div><div class="tl-song " ><span class="tl-num">11</span><span class="tl-title">Equal</span><span class="tl-dur">5:39</span></div></div><div class="disco-item  no-panel" onclick="toggleTL('tl_168858','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Mannigfaltig Remixes Part II</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168839','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Plangent#012</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168859','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">The Triad - Ambient Versions</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168892','0',event)">
+  <div class="disco-year">2020</div>
+  <div><div class="disco-title">Unity</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168841','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Bird EP</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168893','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Realm Of Consciousness Pt. V</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168860','0',event)">
+  <div class="disco-year">2021</div>
+  <div><div class="disco-title">Reboot</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168842','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Taum</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168894','0',event)">
+  <div class="disco-year">2022</div>
+  <div><div class="disco-title">Unity Pt. 3</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168861','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">Radiant</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168843','0',event)">
+  <div class="disco-year">2023</div>
+  <div><div class="disco-title">The Dystopian Episodes</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168844','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Indifferent</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div><div class="disco-item  no-panel" onclick="toggleTL('tl_168895','0',event)">
+  <div class="disco-year">2024</div>
+  <div><div class="disco-title">Lisbon #GU46</div><div class="disco-sub"></div></div>
+  <div class="disco-badges"><span class="disco-badge badge-missing">no tengo</span></div>
+</div></div></div>
+    <div class="section"><div class="section-title">Noticias y feeds <span>2</span></div><div class="feed-item"><div class="feed-meta"><span>2025-08-05</span><span>albumoftheyear.org</span></div><div class="feed-title"><a href="https://www.albumoftheyear.org/album/43435-recondite-placid.php" target="_blank" rel="noopener">AOTY Summary - Recondite - Placid (User: 71/Critic: 54)</a></div><div class=feed-snippet>Album of the Year Scores: User Score: 71/100 (based on 0 ratings) Critic Score: 54/100 (based on 1 reviews)</div></div><div class="feed-item"><div class="feed-meta"><span>2025-08-04</span><span>pitchfork.com</span></div><div class="feed-title"><a href="https://pitchfork.com/reviews/albums/daniel-avery-song-for-alpha/" target="_blank" rel="noopener">Daniel Avery: Song for Alpha Album Review | Pitchfork</a></div><div class=feed-snippet>Pitchfork Review:  A lot has changed for Daniel Avery since 2012, when his mix album for Fabric pushed him beyond his residency at the London club. Fabriclive 66 struck a chord in the dance-music community with its omnivorous, no-nonsense selections. Featuring crowdpleasers like </div></div></div>
+  </main>
+  <aside>
+    <div class="sidebar-card"><div class="sidebar-card-title">Información</div><div class="info-row"><span class="info-key">Origen</span><span class="info-val">Berlin</span></div><div class="info-row"><span class="info-key">Alias</span><span class="info-val">Dominik Eulberg,Woo York,Mind Against,Christian Löffler,Efdemin</span></div><div class="info-row"><span class="info-key">Miembro de</span><span class="info-val">techno,House,electronic,acid house,Acid</span></div><div class="info-row"><span class="info-key">Nombre real</span><span class="info-val">Lorenz Brunner</span></div><div class="info-row"><span class="info-key">Discografía Discogs</span><span class="info-val">11 tengo / 84 total</span></div><div class="info-row"><span class="info-key">Feeds / noticias</span><span class="info-val">2</span></div></div>
+    
+    
+    <div class="sidebar-card"><div class="sidebar-card-title">Redes y plataformas</div><div class="networks-grid"><a class="net-link" href="https://www.facebook.com/ReconditeMusic" target="_blank" rel="noopener">Facebook</a><a class="net-link" href="https://twitter.com/_Recondite_" target="_blank" rel="noopener">Twitter/X</a><a class="net-link" href="https://www.instagram.com/_recondite_/" target="_blank" rel="noopener">Instagram</a><a class="net-link" href="https://youtube.com/channel/UCsXvY1UIH6CG5-RNAy9kUxw?si=R18VYPSVzr1FJEyu" target="_blank" rel="noopener">YouTube</a><a class="net-link" href="https://recondite-music.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a><a class="net-link" href="https://soundcloud.com/recondite_music" target="_blank" rel="noopener">SoundCloud</a><a class="net-link" href="https://www.discogs.com/artist/2120212" target="_blank" rel="noopener">Discogs</a></div></div>
+    <div class="sidebar-card"><div class="sidebar-card-title">Artistas similares</div><div class="similar-list"><div class="similar-item">Dominik Eulberg</div><div class="similar-item">Woo York</div><div class="similar-item">Mind Against</div><div class="similar-item">Christian Löffler</div><div class="similar-item">Efdemin</div></div></div>
+  </aside>
+</div>
+
+<div class="lyrics-modal" id="lyricsModal">
+  <div class="lyrics-box">
+    <button class="lyrics-close" onclick="closeLyrics()">✕ cerrar</button>
+    <div class="lyrics-song-title" id="lyricsSongTitle"></div>
+    <div class="lyrics-artist" id="lyricsArtist">Recondite</div>
+    <div class="lyrics-body" id="lyricsBody"></div>
+    <div class="lyrics-source" id="lyricsSource"></div>
+  </div>
+</div>
+
+<script>
+const LYRICS={};
+function toggleTL(id,has,e){
+  if(has==='0')return;
+  const p=document.getElementById(id);if(!p)return;
+  const open=p.classList.contains('open');
+  document.querySelectorAll('.tracklist-panel.open').forEach(x=>x.classList.remove('open'));
+  if(!open)p.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  const s=e.target.closest('.tl-song.has-lyrics');if(!s)return;
+  e.stopPropagation();
+  const sid=s.dataset.songId;if(!sid||!LYRICS[sid])return;
+  const d=LYRICS[sid];
+  document.getElementById('lyricsSongTitle').textContent=d.title||'—';
+  document.getElementById('lyricsBody').textContent=d.lyrics||'';
+  document.getElementById('lyricsSource').textContent=d.source?'Fuente: '+d.source:'';
+  document.getElementById('lyricsModal').classList.add('open');
+});
+function closeLyrics(){document.getElementById('lyricsModal').classList.remove('open');}
+document.getElementById('lyricsModal').addEventListener('click',function(e){if(e.target===this)closeLyrics();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLyrics();});
+</script>
+</body></html>
